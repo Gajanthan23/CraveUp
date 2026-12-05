@@ -15,7 +15,7 @@ This document records the core architectural and technical decisions approved du
 | `DEC-001` | Navigation Architecture | React Navigation (`native-stack` + `bottom-tabs`) with explicit TypeScript param lists; no Expo Router | Phase 03 – Phase 05 | Approved — Not Yet Implemented |
 | `DEC-002` | Smart Search Strategy | 400 ms debounce, mode-specific TheMealDB endpoints, client-side category filtering on non-empty search, `null` → `[]` normalization, stale-response protection | Phase 05 – Phase 06 | Approved — Not Yet Implemented |
 | `DEC-003` | Simulated Registration & Token Persistence | DummyJSON `POST /users/add` → limitation notice → redirect to Login; real login via DummyJSON credentials; actual tokens persisted only in Expo SecureStore | Phase 04 | Approved — Not Yet Implemented |
-| `DEC-004` | Optional Bonus Feature | Persistent Dark Mode; centralized theme tokens planned from Phase 03; toggle & persistence built only after compulsory scope is verified | Phase 03 (tokens) & Phase 07 (bonus toggle) | Approved — Not Yet Implemented |
+| `DEC-004` | Optional Bonus Feature | Persistent Dark Mode; centralized theme tokens planned from Phase 03; toggle & persistence built only after compulsory scope is verified | Phase 03 (tokens) & Phase 11 — Persistent Dark Mode (bonus toggle) | Approved — Not Yet Implemented |
 | `DEC-005` | User-Scoped Favourite Ownership | Persist favourites in `AsyncStorage` keyed by authenticated user ID; clear in-memory favourites on logout without deleting saved collection; never store tokens with favourites | Phase 08 — Favourites and Persistence | Approved — Not Yet Implemented |
 
 ---
@@ -134,7 +134,7 @@ During Phase 02.1 planning, an initial draft floated creating a locally generate
 
 - **Status:** Approved — Not Yet Implemented
 - **Related Requirements:** `UI-01`, `NAV-03`, `BONUS-01`
-- **Planned Implementation Phase:** Phase 03 (centralized theme token architecture supporting Light/Dark palettes) and Phase 07 (Dark Mode appearance toggle and persistence — only after compulsory functionality is verified)
+- **Planned Implementation Phase:** Phase 03 (centralized theme token architecture supporting Light/Dark palettes) and **Phase 11 — Persistent Dark Mode** (appearance toggle and persistence — only after compulsory functionality is verified)
 
 ### Context
 The assignment rubric offers up to 5 additional bonus marks for **one** selected bonus feature. Adding unverified bonus functionality prematurely risks destabilizing core compulsory features before the submission deadline.
@@ -155,11 +155,11 @@ The assignment rubric offers up to 5 additional bonus marks for **one** selected
 
 ### Trade-offs
 - Dark Mode remains unavailable in early development builds until compulsory functionality passes verification in Phase 06.
-- Requires verifying WCAG AA contrast across both Light and Dark palettes once implemented in Phase 07.
+- Requires verifying WCAG AA contrast across both Light and Dark palettes once implemented in Phase 11 — Persistent Dark Mode.
 
 ### Verification Strategy
 - Phase 03 code review confirming screens consume semantic theme tokens rather than hardcoded hex colours.
-- Phase 07 manual test on a physical iPhone (Expo Go): toggle Light ↔ Dark mode in Profile, inspect every screen (Home, Smart Search, Recipe Details, Favourites, Profile, and Login/Register after logout) for contrast and readability, force-close Expo Go, reopen CraveUp, and confirm the chosen theme persists.
+- Phase 11 manual test on a physical iPhone (Expo Go): toggle Light ↔ Dark mode in Profile, inspect every screen (Home, Smart Search, Recipe Details, Favourites, Profile, and Login/Register after logout) for contrast and readability, force-close Expo Go, reopen CraveUp, and confirm the chosen theme persists.
 
 ---
 

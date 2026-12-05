@@ -246,9 +246,9 @@ flowchart TD
 - **Expected Result:** User lands on `Login`, back navigation cannot return to authenticated screens, and restarting the app remains logged out.
 - **Requirement IDs:** `AUTH-05`, `NAV-01`, `NAV-03`
 
-### Flow 16 — Persistent Dark Mode *(Optional Bonus — `DEC-004`, Phase 07)*
+### Flow 16 — Persistent Dark Mode *(Optional Bonus — `DEC-004`, Phase 11 — Persistent Dark Mode)*
 - **Trigger:** User opens the `Profile` tab and toggles the **Dark Mode** appearance switch.
-- **Preconditions:** Compulsory features are complete and verified (Phase 07 gate per `DEC-004`); user is on `Profile`.
+- **Preconditions:** Compulsory features are complete and verified (Phase 11 gate per `DEC-004`); user is on `Profile`.
 - **Main Interaction Steps:**
   1. Redux `theme` slice flips mode (`light` ↔ `dark`), updating centralized theme tokens across all screens, cards, inputs, Feather icons, status bar style, and React Navigation `Theme` container.
   2. Preference is persisted to `AsyncStorage` (separate from SecureStore).

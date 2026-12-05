@@ -5,7 +5,7 @@
 This document maps every CraveUp requirement defined in [product-requirements.md](./product-requirements.md) to the official **IN3210 Mobile Applications Development — Assignment 2** marking rubric.
 
 - Only the official top-level rubric categories and mark totals are listed below; **no unofficial sub-mark breakdowns are invented**.
-- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.4** (planning and design documentation only — application features have not yet been built).
+- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.5** (planning and design documentation only — application features have not yet been built).
 - Every requirement will transition to `Completed` only after implementation and verification on a physical iPhone (Expo Go) and/or automated checks.
 
 ---
@@ -33,14 +33,14 @@ This document maps every CraveUp requirement defined in [product-requirements.md
 > **Note:** Phase numbers below represent the planned incremental execution roadmap for CraveUp and align with the approved choices in [technical-decisions.md](./technical-decisions.md).
 
 - **Phase 00 – 01:** Expo Go connectivity, Fast Refresh verification, and GitHub repository initialization *(completed prior to Phase 02)*.
-- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, and visual design system *(in progress — currently Phase 02.4)*.
+- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, visual design system, and screen specifications *(in progress — currently Phase 02.5)*.
 - **Phase 03:** Core project architecture, design tokens, Redux Toolkit store setup, ESLint, and navigation scaffolding.
 - **Phase 04:** Authentication (DummyJSON login, simulated registration, validation, SecureStore persistence, logout).
 - **Phase 05:** TheMealDB recipe discovery feed, recipe cards, loading/error/empty states, and independent Recipe Details screen.
 - **Phase 06:** Smart Search twist (debounced search, category filter chips, combined filtering, no-results state).
-- **Phase 07:** Optional Bonus — Persistent Dark Mode (only after compulsory functionality is verified per `DEC-004`).
 - **Phase 08:** Favourites and Persistence (`DEC-005`), automated tests (≥ 3 meaningful tests), full ESLint/TypeScript verification, and physical iPhone QA pass.
-- **Phase 09:** Final `README.md` (with screenshots and student-authored Key Decisions), finalized `AI_USAGE.md`, and ≤ 3-minute narrated demo video.
+- **Phase 09 – 10:** Final `README.md` (with screenshots and student-authored Key Decisions), finalized `AI_USAGE.md`, and ≤ 3-minute narrated demo video.
+- **Phase 11 — Persistent Dark Mode:** Optional Bonus — Persistent Dark Mode (implemented only after compulsory functionality is verified per `DEC-004`).
 
 ---
 
@@ -85,4 +85,4 @@ This document maps every CraveUp requirement defined in [product-requirements.md
 | `DOC-02` | Complete `README.md` with setup steps, architecture, screenshots, state-management justification, and ≥ 3 student-authored Key Decisions. | Git history, README and Key decisions | Phase 09 | `README.md` clearly covers all required sections and includes genuine device screenshots and student-written Key Decisions. | Manual document review against assignment checklist | Not Started |
 | `DOC-03` | Truthful `AI_USAGE.md` documenting AI assistance and ≥ 1 genuine correction example. | Git history, README and Key decisions | Phase 02 – Phase 09 | `AI_USAGE.md` accurately records AI usage per phase and includes at least one real, non-fabricated correction once it occurs during development. | Manual document review for accuracy and honesty | In Progress |
 | `DEMO-01` | Narrated demo video (maximum 3 minutes) demonstrating the live app. | Demo video | Phase 09 | Video is ≤ 3:00, clearly narrated, and demonstrates auth, discovery, Smart Search, details, favourites persistence, and optional bonus feature on device. | Final video playback, duration check (≤ 3:00), and audio clarity check | Not Started |
-| `BONUS-01` | *(Optional Bonus)* Persistent Dark Mode across all screens and navigation chrome. | Optional Bonus (up to +5 additional marks) | Phase 07 | Toggling Dark Mode updates every screen, card, input, icon, and tab/header bar via theme tokens and persists across full app restarts. | Manual toggle + full app restart test on physical iPhone | Not Started |
+| `BONUS-01` | *(Optional Bonus)* Persistent Dark Mode across all screens and navigation chrome. | Optional Bonus (up to +5 additional marks) | Phase 11 — Persistent Dark Mode | Toggling Dark Mode updates every screen, card, input, icon, and tab/header bar via theme tokens and persists across full app restarts. | Manual toggle + full app restart test on physical iPhone | Not Started |

@@ -1,6 +1,6 @@
 # CraveUp — Visual Identity and Design System
 
-> **Design Status:** Phase 02.4 visual design specification (design tokens and guidelines only — no runtime theme files implemented yet). Aligned with `UI-01`–`UI-04` and `DEC-004` (centralized theme tokens implemented in Phase 03; Persistent Dark Mode toggle and persistence implemented in Phase 07 only after compulsory functionality is verified).
+> **Design Status:** Phase 02.4 visual design specification (design tokens and guidelines only — no runtime theme files implemented yet). Aligned with `UI-01`–`UI-04` and `DEC-004` (centralized theme tokens implemented in Phase 03; Persistent Dark Mode toggle and persistence implemented in Phase 11 — Persistent Dark Mode only after compulsory functionality is verified).
 
 ---
 
@@ -162,7 +162,7 @@ All critical foreground/background and interactive-boundary pairings were calcul
 | Retry / refresh | `refresh-cw` | `20` |
 | Error / offline indicator | `alert-circle` or `wifi-off` | `24` |
 | Empty / no results indicator | `search` or `book-open` | `24` |
-| Dark mode toggle (Phase 07 bonus) | `moon` / `sun` | `20` |
+| Dark mode toggle (Phase 11 bonus) | `moon` / `sun` | `20` |
 | Logout action | `log-out` | `20` |
 | Failed image fallback | `image` | `24` |
 

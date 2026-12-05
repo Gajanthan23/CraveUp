@@ -91,6 +91,25 @@ This document provides a truthful, chronological record of how AI tools were use
   - `docs/design/user-flows.md`
   - `AI_USAGE.md`
 
+### Phase 02.5 — Authentication Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed the finalized Phase 02.4 design tokens and component contracts.
+  - Drafted `docs/design/screen-specifications.md` detailing Login and Registration screen layouts, Login validation constraints (no registration complexity rules on login; passwords never auto-trimmed), clearly labelled proposed Registration validation rules, all interaction states, and `DEC-003` compliance (DummyJSON `POST /users/add` with limitation notice and redirect to Login, no artificial tokens/sessions, and no non-functional social login or forgot-password controls).
+  - Created a self-contained static HTML wireframe preview (`docs/design/wireframes/auth-preview.html`) using a state selector covering all 7 Login/Registration states plus Light and Dark theme switching, reusing finalized CSS custom properties and Feather SVG icons with zero external frameworks or API calls.
+  - Verified inline JS syntax and all 8 state render paths statically via Node.js; live Chrome DevTools visual inspection remained unavailable in this session and was not claimed.
+  - Corrected all stale `Phase 07` Dark Mode references across the planning and design documentation to **Phase 11 — Persistent Dark Mode**.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/auth-preview.html`
+  - `docs/design/design-system.md`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/design/wireframes/design-system-preview.html`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
