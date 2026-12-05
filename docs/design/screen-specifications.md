@@ -1,6 +1,6 @@
 # CraveUp — Screen Specifications
 
-> **Design Status:** Phase 02.5 – Phase 02.6 screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), `DEC-001`, `DEC-002`, and `DEC-003`. These are pre-implementation design specifications only; **no React Native screens, Redux state, or API integrations have been implemented yet**.
+> **Design Status:** Phase 02.5 – Phase 02.7 screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), `DEC-001`–`DEC-003`, and `DEC-005`. These are pre-implementation design specifications only; **no React Native screens, Redux state, normalization utilities, or API integrations have been implemented yet**.
 
 ---
 
@@ -168,3 +168,91 @@ Neither a `400 ms` debounce nor RTK Query caching alone automatically prevents e
 | 10 | **Network / API Error & Retry** | Active query rejects (`isError`) | `ErrorState` (`wifi-off` / `alert-circle` icon, plain-language connectivity message, `"Try Again"` button calling `refetch()`); clearly distinct from Empty/No-Results. |
 | 11 | **Failed Recipe Image** | Card `strMealThumb` missing or triggers `onError` | Card stays intact; `16:10` image slot renders `imagePlaceholder` with centered Feather `image` icon (`24`, `textSecondary`). |
 | 12 | **Favourite Persistence Failure** | `AsyncStorage` write rejects during `FavouriteButton` toggle | Heart toggles safely in Redux session state without crashing; non-blocking inline/toast-style error banner informs the user that saving locally failed and can be retried. |
+
+---
+
+## 4. Recipe Details Screen (`MainStack.RecipeDetails`)
+
+### 4.1 Purpose & Layout Structure
+
+Displays complete, independently fetched recipe details in a **continuous vertical scrolling** editorial layout with clearly separated **Ingredients** and **Instructions** sections (no redundant sub-tabs or internal section navigation).
+
+Vertical layout hierarchy inside `ScreenContainer` (`scrollable: true`, safe-area-aware):
+
+1. **Navigation Header (Safe-Area Aware):** Top bar anchored cleanly below the top safe area containing an accessible Feather `arrow-left` back button (`48 × 48` target, `accessibilityLabel="Go back"`) on the left and a sibling `FavouriteButton` (`48 × 48`, Feather `heart`) on the right. Bottom tabs are hidden because `RecipeDetails` lives on `MainStack` outside `MainTabs`.
+2. **Hero Recipe Image:** Full-width `4:3` (or `16:10` on wider viewports) authentic TheMealDB photograph (`resizeMode="cover"`, `cardRadius: 16` or full-bleed top frame) over `imagePlaceholder`. If `imageUrl` is null or `onError` fires, renders a centered Feather `image` icon (`24`, `textSecondary`) with fallback copy inside `imagePlaceholder`.
+3. **Title & Factual Metadata:** Dish title (`h2`, `22/600`, wraps cleanly across multiple lines without clipping) followed by optional `category` and `cuisine` (`strArea`) pills/subtitle rendered **only when supplied** by TheMealDB.
+4. **Favourite Persistence Notice *(conditional)*:** Non-blocking inline `errorSurface`/`error` notice if `AsyncStorage` fails while persisting a favourite toggle.
+5. **Ingredients Section:** `SectionHeader` (`"Ingredients"` + item count when present) followed by structured two-column rows (`surface` card with subtle `border` dividers) pairing each ingredient name (`flex: 1`, `body`, `textPrimary`) with its corresponding measurement (`textSecondary`, right-aligned on wide rows or cleanly wrapped beneath/beside on narrow screens so long ingredient and measurement strings never overflow horizontally).
+6. **Instructions Section:** `SectionHeader` (`"Instructions"`) followed by preserved meaningful paragraphs rendered in comfortable `body` typography (`16/400`, `lineHeight: 24`, paragraph gap `12–16`).
+7. **Optional Source Link:** Shown only when `sourceUrl` is a valid `http:` or `https:` URL returned by TheMealDB; styled as a secondary/ghost `AppButton` with Feather `external-link` (`minHeight: 48`) opening the URL externally via `Linking.openURL`.
+8. **Explicit Scope Restraint:** Never invent cooking times, calories, ratings, difficulty levels, nutritional values, or serving sizes; do not add cooking timers, shopping lists, meal planners, or social sharing feeds.
+
+### 4.2 Navigation & Data Contracts (`DEC-001`, `NAV-05`, `API-04`)
+
+- **Route Contract:** Strictly `RecipeDetails: { mealId: string }` on `MainStack`, reachable from both `Home` and `Favourites`. Bottom tabs stay hidden; native back navigation returns directly to the originating tab without resetting tab state.
+- **Endpoint & Caching:** Independently requests `GET https://www.themealdb.com/api/json/v1/1/lookup.php?i=<mealId>` via RTK Query (`useGetMealByIdQuery(mealId, { skip: !isValidMealId })`). RTK Query may reuse a valid cached entry for the same `mealId` without re-fetching unnecessarily.
+- **Error & Edge-Case Distinction:**
+
+| Condition | Classification | Planned Handling |
+| :--- | :--- | :--- |
+| Missing, blank, or non-numeric `mealId` | Invalid / Missing ID | Skip API request; render **Recipe Not Found** state with Go Back button. |
+| `{ meals: null }`, `{ meals: [] }`, or no returned record with `idMeal === mealId` | Legitimate Not Found | Render **Recipe Not Found** `EmptyState` (`book-open` icon, `"Recipe not found"`, Go Back action) — distinct from network errors. |
+| Non-object JSON or missing required `idMeal` / `strMeal` | Unexpected Malformed Payload | Treat as data error (not legitimate not-found); render `ErrorState` explaining unexpected data format with Retry and Go Back. |
+| Offline, timeout, DNS, or HTTP `5xx` failure | Temporary Network / API Error | Render `ErrorState` (`wifi-off` / `alert-circle` icon) with working **Retry** (`refetch()`) and Go Back. |
+| Missing optional fields (`strCategory`, `strArea`, `strSource`, empty ingredients/instructions) | Partial Valid Recipe | Render available fields cleanly; omit absent metadata/source; display concise missing-ingredients or missing-instructions fallback notices where applicable. |
+
+### 4.3 Recipe Normalization Contract (Documentation Only — Planned for Phase 07)
+
+```ts
+// Documentation-only normalized model (planned implementation: Phase 07)
+export type RecipeIngredient = {
+  name: string;
+  measure: string | null;
+};
+
+export type NormalizedRecipeDetails = {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  category?: string;
+  cuisine?: string;
+  ingredients: RecipeIngredient[];
+  instructions: string[];
+  sourceUrl?: string;
+};
+```
+
+- **Ingredient & Measurement Rules (`strIngredient1`–`20` & `strMeasure1`–`20`):**
+  1. Iterate indices `1` through `20`, strictly preserving index-matched `(strIngredientN, strMeasureN)` pairings.
+  2. Ignore any slot where `strIngredientN` is `null`, `undefined`, or whitespace-only after trimming.
+  3. Trim leading and trailing whitespace from both ingredient names and measurements.
+  4. Preserve valid ingredients whose corresponding measurement is `null`, `undefined`, or blank (`measure: null`); **never invent missing measurements** (e.g., never inject `"to taste"`).
+- **Instructions & Metadata Rules:**
+  - Normalize `\r\n` to `\n`, split into meaningful non-empty trimmed paragraphs (`instructions: string[]`), and **do not arbitrarily split paragraphs into fabricated numbered steps**.
+  - Trim optional `strCategory`, `strArea`, and `strSource`; omit blank values and accept `sourceUrl` only if it starts with `http://` or `https://`.
+- **Planned Independently Testable Utility (Phase 07 — Not Yet Implemented):**
+  - Implement normalization as a pure TypeScript module isolated from React Native UI so Jest can test it directly.
+  - Planned automated test cases: (1) valid paired ingredients/measurements, (2) skipping `null`/`undefined`/whitespace-only ingredient slots, (3) preserving valid ingredients with missing/blank measurements as `measure: null`, (4) trimming messy whitespace on names/measurements, (5) preserving meaningful instruction paragraphs without inventing numbered steps, and (6) graceful handling of missing optional category/cuisine/source URL fields.
+
+### 4.4 Favourite Interactions (`DEC-005`)
+
+- **Single Shared Source of Truth:** `RecipeDetails` reads `isFavourite` from the shared Redux `favourites` slice (by `mealId`) and dispatches add/remove actions directly to Redux — **never** maintaining an independent local component favourite state as the source of truth.
+- **Duplicate Prevention & Sync:** Adding a favourite checks `mealId` uniqueness in the slice; toggling updates `Home`, `RecipeDetails`, and `Favourites` instantaneously.
+- **User-Scoped Persistence:** Persisted under the authenticated user's ID in `AsyncStorage` (`Phase 08`, `DEC-005`), completely separate from SecureStore auth tokens.
+- **Accessibility & Failure Feedback:** `FavouriteButton` (`48 × 48`) announces `accessibilityRole="button"`, `accessibilityState={{ selected: isFavourite }}`, and dynamic `accessibilityLabel` (`"Add <name> to favourites"` / `"Remove <name> from favourites"`). If `AsyncStorage` persistence fails, session state stays safe and a non-blocking warning banner notifies the user without crashing.
+
+### 4.5 Recipe Details Screen-State Matrix
+
+| # | State | Condition | UI Presentation & Recovery |
+| :-: | :--- | :--- | :--- |
+| 1 | **Initial Loading** | `lookup.php?i=<mealId>` in flight with no cached `currentData` | Header with active Back button + centered `LoadingState` (`"Loading recipe..."`); `FavouriteButton` hidden/disabled until recipe resolves. |
+| 2 | **Successful Recipe Retrieval** | Normalized recipe resolved with valid `id` and `name` | Hero image, title, optional category/cuisine, active `FavouriteButton`, Ingredients list, Instructions paragraphs, optional Source link. |
+| 3 | **Network / API Error with Retry** | Lookup rejects due to offline/timeout/`5xx` (or malformed payload) | Header with Back button + `ErrorState` (`wifi-off`/`alert-circle`, clear message, `"Try Again"` calling `refetch()`). |
+| 4 | **Recipe Not Found** | Invalid `mealId`, `{ meals: null }`, `[]`, or no matching `idMeal` | Header with Back button + `EmptyState` (`book-open`, `"Recipe not found"`, `"Go Back"` button) — visually distinct from API errors. |
+| 5 | **Missing Ingredients** | Valid recipe whose normalized `ingredients` array is `[]` | Ingredients section renders a calm inline empty notice (`"Ingredient details are not available for this recipe."`) while still showing Instructions. |
+| 6 | **Missing Instructions** | Valid recipe whose normalized `instructions` array is `[]` | Instructions section renders a calm inline empty notice (`"Cooking instructions are not available for this recipe."`) while still showing Ingredients. |
+| 7 | **Failed Recipe Image** | `imageUrl` is null or image `onError` fires | Hero frame keeps its aspect ratio with `imagePlaceholder` background and centered Feather `image` icon (`24`, `textSecondary`) — zero layout jump. |
+| 8 | **Saved Favourite** | `mealId` present in Redux `favourites` slice | Header `FavouriteButton` shows filled/accented Feather `heart` (`favouriteActive`) with `surfaceSubtle` ring and `selected: true`. |
+| 9 | **Unsaved Favourite** | `mealId` absent from Redux `favourites` slice | Header `FavouriteButton` shows outlined Feather `heart` (`textPrimary`) with `selected: false`. |
+| 10 | **Favourite Persistence Failure** | `AsyncStorage` write fails after toggling favourite | Redux session state remains intact; non-blocking `errorSurface` notice warns that local saving failed and allows retry. |
