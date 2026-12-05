@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveUp — Authentication Wireframe Preview</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --color-primary: #BA4828;
+      --color-primary-pressed: #96381F;
+      --color-on-primary: #FFFFFF;
+      --color-background: #FAF7F2;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F2ECE4;
+      --color-text-primary: #211D19;
+      --color-text-secondary: #746B62;
+      --color-placeholder: #746B62;
+      --color-border: #E5DDD4;
+      --color-border-interactive: #8F857A;
+      --color-focus-border: #BA4828;
+      --color-disabled-bg: #EAE4DC;
+      --color-disabled-fg: #635B53;
+      --color-success: #28734F;
+      --color-success-surface: #EAF5EF;
+      --color-error: #B83232;
+      --color-error-surface: #FCEEEE;
+      --color-image-placeholder: #EDE6DC;
+      --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-primary: #F28A65;
+      --color-primary-pressed: #D97653;
+      --color-on-primary: #171512;
+      --color-background: #171512;
+      --color-surface: #24211E;
+      --color-surface-subtle: #2F2B27;
+      --color-text-primary: #FAF7F2;
+      --color-text-secondary: #BDB3A8;
+      --color-placeholder: #A89E93;
+      --color-border: #403A34;
+      --color-border-interactive: #8A8177;
+      --color-focus-border: #F28A65;
+      --color-disabled-bg: #2E2A26;
+      --color-disabled-fg: #9E958B;
+      --color-success: #75C99B;
+      --color-success-surface: #1B2E24;
+      --color-error: #FF8585;
+      --color-error-surface: #331E1E;
+      --color-image-placeholder: #2F2B27;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-system);
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .shell { grid-template-columns: 320px 1fr; padding: 32px 24px 64px; }
+    }
+
+    /* Control Panel */
+    .controls {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ref-badge {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .controls h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; }
+    .controls p { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+    .group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); margin-bottom: 6px; }
+
+    .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .state-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .ctrl-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn.centered { justify-content: center; text-align: center; }
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* Mobile Preview Stage */
+    .stage {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .device {
+      width: 100%;
+      max-width: 390px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border-interactive);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .safe-top {
+      padding: 12px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .screen-scroll {
+      padding: 12px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .safe-bottom {
+      padding: 10px 0 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .home-indicator {
+      width: 124px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-border-interactive);
+      opacity: 0.6;
+    }
+
+    /* Screen Typography & Elements */
+    .brand-row { display: flex; flex-direction: column; gap: 4px; }
+    .wordmark { margin: 0; font-size: 32px; font-weight: 700; line-height: 40px; letter-spacing: -0.02em; }
+    .wordmark span { color: var(--color-primary); }
+    .tagline { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+
+    .photo-slot {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      border-radius: 16px;
+      background: var(--color-image-placeholder);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .screen-heading { margin: 0; font-size: 28px; font-weight: 700; line-height: 36px; }
+    .screen-sub { margin: 4px 0 0; font-size: 16px; line-height: 24px; color: var(--color-text-secondary); }
+
+    .back-btn {
+      width: 48px;
+      height: 48px;
+      margin-left: -12px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--color-text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 20px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+    }
+
+    .banner.is-error {
+      background: var(--color-error-surface);
+      border-color: var(--color-error);
+      color: var(--color-error);
+    }
+
+    .banner.is-success {
+      background: var(--color-success-surface);
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+
+    .form { display: flex; flex-direction: column; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--color-text-primary); }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      padding: 0 12px 0 16px;
+      border-radius: 12px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-interactive);
+      gap: 8px;
+    }
+
+    .input-wrap:focus-within { border: 2px solid var(--color-focus-border); }
+    .input-wrap.is-error { border: 1.5px solid var(--color-error); }
+    .input-wrap.is-disabled { background: var(--color-disabled-bg); border-color: var(--color-border); }
+
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 24px;
+    }
+
+    .input-wrap.is-disabled input { color: var(--color-disabled-fg); }
+    .input-wrap input::placeholder { color: var(--color-placeholder); }
+
+    .eye-btn {
+      width: 48px;
+      height: 48px;
+      margin-right: -8px;
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .field-error { font-size: 14px; line-height: 20px; color: var(--color-error); }
+
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-primary:hover { background: var(--color-primary-pressed); }
+    .btn-primary:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-fg); cursor: not-allowed; }
+
+    .btn-ghost {
+      min-height: 48px;
+      background: transparent;
+      color: var(--color-primary);
+    }
+
+    .btn-ghost:disabled { color: var(--color-disabled-fg); cursor: not-allowed; }
+
+    .demo-card {
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+    }
+
+    .demo-card strong { color: var(--color-text-primary); }
+    .demo-creds {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--color-text-primary);
+    }
+
+    .switch-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .icon-24 { width: 24px; height: 24px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="controls" aria-label="Wireframe state and theme controls">
+      <div>
+        <h1>Auth Wireframes</h1>
+        <p>Phase 02.5 static preview using finalized design tokens.</p>
+      </div>
+
+      <div class="ref-badge" role="note">
+        Static design reference only — not a live app. Forms do not submit to any API or collect real credentials.
+      </div>
+
+      <div>
+        <div class="group-label">Appearance</div>
+        <div class="toggle-row" role="group" aria-label="Theme mode">
+          <button class="ctrl-btn centered" id="themeLight" type="button" aria-pressed="true" onclick="setTheme('light')">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            Light
+          </button>
+          <button class="ctrl-btn centered" id="themeDark" type="button" aria-pressed="false" onclick="setTheme('dark')">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            Dark
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Login States</div>
+        <div class="state-list" id="loginStates">
+          <button class="ctrl-btn" data-state="login-default" type="button" aria-pressed="true">1. Login — Default</button>
+          <button class="ctrl-btn" data-state="login-validation" type="button" aria-pressed="false">2. Login — Validation Errors</button>
+          <button class="ctrl-btn" data-state="login-submitting" type="button" aria-pressed="false">3. Login — Submitting</button>
+          <button class="ctrl-btn" data-state="login-api-error" type="button" aria-pressed="false">4. Login — API Error</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Registration States (DEC-003)</div>
+        <div class="state-list" id="registerStates">
+          <button class="ctrl-btn" data-state="register-default" type="button" aria-pressed="false">5. Register — Default</button>
+          <button class="ctrl-btn" data-state="register-validation" type="button" aria-pressed="false">6. Register — Validation Errors</button>
+          <button class="ctrl-btn" data-state="register-success" type="button" aria-pressed="false">7. Register — Simulated Success</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="device" aria-label="Mobile screen preview (390px max width)">
+        <div class="safe-top" aria-hidden="true">
+          <span>9:41</span>
+          <span>Safe Area &middot; iOS Preview</span>
+        </div>
+        <div class="screen-scroll" id="screenRoot"></div>
+        <div class="safe-bottom" aria-hidden="true">
+          <div class="home-indicator"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ICONS = {
+      eye: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+      arrowLeft: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+      alertCircle: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      checkCircle: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      info: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+      image: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+    };
+
+    function fieldHtml({ id, label, type = 'text', value = '', placeholder = '', error = '', disabled = false, password = false }) {
+      const wrapCls = ['input-wrap', error ? 'is-error' : '', disabled ? 'is-disabled' : ''].filter(Boolean).join(' ');
+      const toggle = password
+        ? `<button class="eye-btn" type="button" ${disabled ? 'disabled' : ''} aria-label="Toggle ${label} visibility" onclick="togglePassword('${id}', this)">${ICONS.eye}</button>`
+        : '';
+      return `
+        <div class="field">
+          <label for="${id}">${label}</label>
+          <div class="${wrapCls}">
+            <input id="${id}" type="${password ? 'password' : type}" value="${value}" placeholder="${placeholder}" ${disabled ? 'disabled' : ''} autocomplete="off" />
+            ${toggle}
+          </div>
+          ${error ? `<span class="field-error" role="alert">${error}</span>` : ''}
+        </div>`;
+    }
+
+    function renderLogin(mode) {
+      const isVal = mode === 'login-validation';
+      const isSub = mode === 'login-submitting';
+      const isErr = mode === 'login-api-error';
+      const notice = mode === 'login-from-register'
+        ? `<div class="banner is-success" role="status">${ICONS.checkCircle}<div>Registration simulated via DummyJSON. Accounts are not saved permanently — please sign in using supported DummyJSON credentials below.</div></div>`
+        : '';
+      const apiErr = isErr
+        ? `<div class="banner is-error" role="alert">${ICONS.alertCircle}<div>Invalid username or password. Please check your credentials and try again.</div></div>`
+        : '';
+
+      return `
+        <div class="brand-row">
+          <h2 class="wordmark">Crave<span>Up</span></h2>
+          <p class="tagline">Discover. Cook. Enjoy.</p>
+        </div>
+        <div class="photo-slot">${ICONS.image}<span>Optional Restrained Culinary Photo Placeholder (Editorial Framing)</span></div>
+        <div>
+          <h3 class="screen-heading">Welcome back</h3>
+          <p class="screen-sub">Sign in to discover recipes and sync your saved favourites.</p>
+        </div>
+        ${notice}
+        ${apiErr}
+        <form class="form" onsubmit="return false;">
+          ${fieldHtml({
+            id: 'login-user',
+            label: 'Username',
+            value: isSub || isErr ? 'emilys' : '',
+            placeholder: 'Enter DummyJSON username',
+            error: isVal ? 'Username is required.' : '',
+            disabled: isSub
+          })}
+          ${fieldHtml({
+            id: 'login-pass',
+            label: 'Password',
+            value: isSub ? 'emilyspass' : (isErr ? 'wrongpass' : ''),
+            placeholder: 'Enter password',
+            error: isVal ? 'Password is required.' : '',
+            disabled: isSub,
+            password: true
+          })}
+          <button class="btn btn-primary" type="submit" ${isSub ? 'disabled aria-busy="true"' : ''}>
+            ${isSub ? '<span class="spinner" aria-hidden="true"></span>Signing in...' : 'Sign in'}
+          </button>
+        </form>
+        <div class="demo-card">
+          <strong>DummyJSON Demo Account (For Testing)</strong>
+          <div class="demo-creds">Username: emilys &middot; Password: emilyspass</div>
+        </div>
+        <div class="switch-row">
+          <span>New to CraveUp?</span>
+          <button class="btn btn-ghost" type="button" ${isSub ? 'disabled' : ''} onclick="setState('register-default')">Create account</button>
+        </div>`;
+    }
+
+    function renderRegister(mode) {
+      const isVal = mode === 'register-validation';
+      const isOk = mode === 'register-success';
+
+      const successBanner = isOk
+        ? `<div class="banner is-success" role="status">${ICONS.checkCircle}<div><strong>Simulated Registration Complete</strong><br/>DummyJSON does not permanently create new accounts, and no artificial session was created. Return to Sign in with supported DummyJSON credentials.</div></div>
+           <button class="btn btn-primary" type="button" onclick="setState('login-from-register')">Continue to Sign in</button>`
+        : '';
+
+      return `
+        <div>
+          <button class="back-btn" type="button" aria-label="Back to Login" onclick="setState('login-default')">${ICONS.arrowLeft}</button>
+          <h3 class="screen-heading">Create account</h3>
+          <p class="screen-sub">Register a demo profile to explore the onboarding flow.</p>
+        </div>
+        <div class="banner" role="note">
+          ${ICONS.info}
+          <div><strong>Simulated Registration (DEC-003):</strong> Uses DummyJSON <code>POST /users/add</code>. New accounts are not permanently saved; actual sign-in requires supported DummyJSON credentials.</div>
+        </div>
+        ${successBanner}
+        <form class="form" onsubmit="return false;">
+          ${fieldHtml({ id: 'reg-first', label: 'First name', value: isOk ? 'Kavindu' : '', placeholder: 'e.g. Kavindu', error: isVal ? 'First name is required.' : '', disabled: isOk })}
+          ${fieldHtml({ id: 'reg-last', label: 'Last name', value: isOk ? 'Perera' : '', placeholder: 'e.g. Perera', error: isVal ? 'Last name is required.' : '', disabled: isOk })}
+          ${fieldHtml({ id: 'reg-user', label: 'Username', value: isVal ? 'ab' : (isOk ? 'kavindu23' : ''), placeholder: '3-30 characters', error: isVal ? 'Username must be between 3 and 30 characters.' : '', disabled: isOk })}
+          ${fieldHtml({ id: 'reg-email', label: 'Email', type: 'email', value: isVal ? 'kavindu@invalid' : (isOk ? 'kavindu@example.com' : ''), placeholder: 'name@example.com', error: isVal ? 'Enter a valid email address.' : '', disabled: isOk })}
+          ${fieldHtml({ id: 'reg-pass', label: 'Password', value: isVal ? 'short' : (isOk ? 'craveup2026' : ''), placeholder: 'Minimum 8 characters', error: isVal ? 'Password must be at least 8 characters.' : '', disabled: isOk, password: true })}
+          ${fieldHtml({ id: 'reg-confirm', label: 'Confirm password', value: isVal ? 'mismatch' : (isOk ? 'craveup2026' : ''), placeholder: 'Re-enter password', error: isVal ? 'Passwords do not match.' : '', disabled: isOk, password: true })}
+          ${isOk ? '' : '<button class="btn btn-primary" type="submit">Create account</button>'}
+        </form>
+        <div class="switch-row">
+          <span>Already have an account?</span>
+          <button class="btn btn-ghost" type="button" onclick="setState('login-default')">Return to Login</button>
+        </div>`;
+    }
+
+    function togglePassword(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      btn.innerHTML = showing ? ICONS.eye : ICONS.eyeOff;
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeLight').setAttribute('aria-pressed', String(theme === 'light'));
+      document.getElementById('themeDark').setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+
+    function setState(state) {
+      document.querySelectorAll('[data-state]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-state') === state));
+      });
+      const root = document.getElementById('screenRoot');
+      root.innerHTML = state.startsWith('register') ? renderRegister(state) : renderLogin(state);
+    }
+
+    document.querySelectorAll('[data-state]').forEach((btn) => {
+      btn.addEventListener('click', () => setState(btn.getAttribute('data-state')));
+    });
+
+    setState('login-default');
+  </script>
+</body>
+</html>
