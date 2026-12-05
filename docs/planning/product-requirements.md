@@ -15,7 +15,7 @@
 | **Framework & Language** | React Native with Expo (SDK 58) and TypeScript |
 | **Primary Testing Target** | Physical iPhone via Expo Go |
 | **Repository URL** | https://github.com/Gajanthan23/CraveUp.git |
-| **Current Project Phase** | Phase 02.1 — Product Requirements & Rubric Traceability |
+| **Current Project Phase** | Phase 02.2 — Target Users, PACT Analysis & Technical Decisions |
 
 ### Requirement Classification Key
 
@@ -66,11 +66,11 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 | ID | Classification | Requirement Description |
 | :--- | :--- | :--- |
 | `AUTH-01` | `[Compulsory]` | Users can log in with username and password using the DummyJSON authentication API (`POST /auth/login`). |
-| `AUTH-02` | `[Compulsory]` | Users can access a registration screen to create an account. Registration is **simulated** (via client-side simulation or DummyJSON's non-persistent `POST /users/add` endpoint) and must clearly inform users that newly registered accounts are not permanently stored by the public DummyJSON service. |
+| `AUTH-02` | `[Compulsory]` | Users can access a registration screen to create an account using DummyJSON's non-persistent `POST /users/add` endpoint. After simulated registration succeeds, the app clearly informs users that newly registered accounts are not permanently stored by DummyJSON and redirects to Login; no artificial tokens or simulated local sessions are created (see `DEC-003` in [technical-decisions.md](./technical-decisions.md)). |
 | `AUTH-03` | `[Compulsory]` | Login and registration forms perform client-side input validation (required fields, minimum length/format rules) and render clear, human-readable error messages for both validation failures and API authentication errors (e.g., invalid credentials or network failure). |
 | `AUTH-04` | `[Compulsory]` | Upon successful authentication, the access token (and session metadata as needed) is securely persisted using **Expo SecureStore** (`expo-secure-store`) so the user remains signed in across app restarts. |
 | `AUTH-05` | `[Compulsory]` | Users can log out at any time, clearing all persisted tokens from Expo SecureStore, resetting authentication state in Redux, and immediately returning to the unauthenticated navigation flow. |
-| `AUTH-06` | `[Compulsory]` | The authenticated user's name (e.g., first/full name returned by DummyJSON or entered during simulated registration) is displayed within the authenticated interface. |
+| `AUTH-06` | `[Compulsory]` | The authenticated user's name (returned by DummyJSON upon login) is displayed within the authenticated interface. |
 
 ### 6.2 Navigation and Typed Routing
 
@@ -111,7 +111,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 
 | ID | Classification | Requirement Description |
 | :--- | :--- | :--- |
-| `SEARCH-01` | `[Compulsory]` | The Home screen provides a **debounced** recipe search input (e.g., 350–500 ms debounce) so API requests are not fired on every keystroke, along with a quick clear-query button. |
+| `SEARCH-01` | `[Compulsory]` | The Home screen provides a **debounced** recipe search input (**400 ms** debounce per `DEC-002`) so API requests are not fired on every keystroke, along with a quick clear-query button. |
 | `SEARCH-02` | `[Compulsory]` | Interactive **category filter chips** (populated from TheMealDB categories, plus an `"All"` option) allow users to filter recipes by meal category with clear active/inactive styling. |
 | `SEARCH-03` | `[Compulsory]` | **Combined search and category filtering** work seamlessly together: entering a search keyword while a category chip is selected (or selecting a category while a search query is active) returns only recipes matching both criteria. |
 | `SEARCH-04` | `[Compulsory]` | When no recipes match the active search query and/or category filter, a meaningful **no-results state** is displayed explaining why no items matched and offering a one-tap action to clear the search and filters. |
@@ -122,7 +122,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 | :--- | :--- | :--- |
 | `UI-01` | `[Compulsory]` | Colours, typography scales, border radii, and spacing values are defined in centralized design tokens (`src/theme/`) rather than hardcoded ad-hoc values across screens. |
 | `UI-02` | `[Compulsory]` | **Feather icons** (`@expo/vector-icons/Feather`) are used consistently across navigation tabs, search controls, favourite buttons, error/empty states, and profile actions. |
-| `UI-03` | `[Compulsory]` | Layouts are responsive across mobile screen widths, respect iOS safe areas (notch/Dynamic Island and home indicator), and provide accessible touch targets (at least 44×44 pt). |
+| `UI-03` | `[Compulsory]` | Layouts are responsive across mobile screen widths, respect iOS/Android safe areas (notch/Dynamic Island and home indicator), and provide accessible touch targets (at least 44×44 pt on iOS and 48×48 dp on Android). |
 | `UI-04` | `[Proposed Enhancement]` | Forms (Login, Register) and Search inputs handle the iOS software keyboard gracefully (`KeyboardAvoidingView`, dismiss-on-scroll/tap) and images handle loading/fallback cleanly without layout shift. |
 | `BONUS-01` | `[Optional Bonus]` | **Persistent Dark Mode:** Users can toggle between Light and Dark themes (accessible from the Profile tab), applied consistently across all screens, cards, inputs, icons, and navigation bars using centralized theme tokens, and persisted across app restarts. |
 
@@ -143,7 +143,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 
 ## 7. Non-Functional Requirements
 
-- **Performance:** Recipe list scrolling must remain smooth (`FlatList` with stable `keyExtractor` and memoized item rendering where appropriate); search requests must be debounced (350–500 ms) and RTK Query caching must avoid redundant network fetches when revisiting already-loaded recipes or categories.
+- **Performance:** Recipe list scrolling must remain smooth (`FlatList` with stable `keyExtractor` and memoized item rendering where appropriate); search requests must be debounced (400 ms per `DEC-002`) and RTK Query caching must avoid redundant network fetches when revisiting already-loaded recipes or categories.
 - **Reliability & Fault Tolerance:** All external network calls (DummyJSON and TheMealDB) must gracefully handle offline conditions, HTTP errors, malformed/empty payloads, and missing optional fields (such as empty ingredient slots or missing area tags) without crashing.
 - **Maintainability:** Clear separation of concerns via feature-based folders, typed API adapters/parsers (e.g., transforming TheMealDB's `strIngredient1..20` and `strMeasure1..20` into a typed array), and centralized design tokens.
 - **Platform Compatibility:** Full compatibility with **Expo Go (SDK 58)** on a physical iPhone without requiring custom native modules, ejected `ios/`/`android/` folders, or local Xcode builds.
@@ -163,7 +163,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 
 ## 9. Accessibility Requirements
 
-- **Touch Target Size:** Interactive elements (tab icons, favourite heart buttons, category filter chips, retry/clear buttons, form submit buttons) must provide a minimum tappable area of **44×44 pt** (using padding or `hitSlop` where icons are visually smaller). `[Compulsory]`
+- **Touch Target Size:** Interactive elements (tab icons, favourite heart buttons, category filter chips, retry/clear buttons, form submit buttons) must provide a minimum tappable area of **44×44 pt on iOS** and **48×48 dp on Android** (using padding or `hitSlop` where icons are visually smaller). `[Compulsory]`
 - **Contrast & Readability:** Text and interactive controls must maintain clear contrast ratios (targeting WCAG 2.1 AA: ≥ 4.5:1 for normal text, ≥ 3:1 for large text/icons) across Light Mode and optional Dark Mode.
 - **Screen Reader Semantics:** Icon-only controls (such as favourite toggles, clear search button, and back buttons) must define meaningful `accessibilityRole`, `accessibilityLabel`, and `accessibilityState` attributes (e.g., indicating whether a recipe is currently favourited or a category chip is selected).
 - **Dynamic Text & Layout Resilience:** Text containers must avoid fixed clipping heights that break when longer recipe titles wrap across two lines or when system font sizes increase.
@@ -200,8 +200,8 @@ To keep CraveUp focused, realistic, and strictly aligned with IN3210 Assignment 
 - **Primary Endpoints:**
   - `POST https://dummyjson.com/auth/login` — Authenticates an existing DummyJSON user and returns `accessToken`, `refreshToken`, and user profile fields (`id`, `username`, `firstName`, `lastName`, `email`, `image`).
   - `GET https://dummyjson.com/auth/me` — *(Optional validation)* Retrieves the authenticated user profile using a Bearer token.
-  - `POST https://dummyjson.com/users/add` — *(Optional simulated registration endpoint)* Returns a simulated created user response (`id: 209`, etc.) without writing to a real database.
-- **Critical Registration Note:** **DummyJSON registration is simulated.** Newly registered accounts are **not** permanently created or stored by the public DummyJSON API, meaning a newly registered username/password cannot subsequently authenticate against `POST /auth/login` on DummyJSON's server. CraveUp will handle simulated registration cleanly on the client (validating inputs, simulating a session or informing the user clearly, and documenting valid DummyJSON test credentials in the README and login screen helper text where appropriate).
+  - `POST https://dummyjson.com/users/add` — Simulated registration endpoint (`DEC-003`) returning a mock created-user response without writing to a persistent database.
+- **Critical Registration Note (`DEC-003`):** **DummyJSON registration is simulated.** Newly registered accounts are **not** permanently created or stored by the public DummyJSON API, meaning a newly registered username/password cannot subsequently authenticate against `POST /auth/login` on DummyJSON's server. After successful simulated registration via `POST /users/add`, CraveUp clearly informs the user of this limitation and redirects to Login. CraveUp does **not** create artificial authentication tokens or a simulated local authenticated session; actual login uses supported DummyJSON credentials, and actual tokens are persisted exclusively in Expo SecureStore.
 
 ### 11.2 TheMealDB Public API (`https://www.themealdb.com/api/json/v1/1`)
 
@@ -215,13 +215,13 @@ To keep CraveUp focused, realistic, and strictly aligned with IN3210 Assignment 
 
 ## 12. Known Limitations and Technical Constraints
 
-1. **DummyJSON Simulated Registration Persistence:** Because DummyJSON is a mock REST API, accounts created via registration do not persist on DummyJSON's backend. A simulated local registration session (with a locally generated/mock token persisted in SecureStore) or explicit guidance to sign in with valid DummyJSON demo credentials must be clearly documented so behavior is transparent and predictable.
-2. **TheMealDB Single-Parameter Filtering Constraint:** TheMealDB does not provide a single server-side endpoint that filters by both `search query` and `category` simultaneously. Combined Smart Search will therefore apply a deterministic strategy (e.g., querying by search term via `search.php?s=<query>` — which includes `strCategory` on each item — and filtering client-side by the selected category chip, or filtering category results by title substring when only category summaries are loaded). Exact query orchestration will be finalized in Phase 02 architecture design.
+1. **DummyJSON Simulated Registration Persistence (`DEC-003`):** Because DummyJSON is a mock REST API, accounts submitted via `POST /users/add` do not persist on DummyJSON's backend. CraveUp clearly communicates this limitation after simulated registration and redirects to Login; actual login requires supported DummyJSON credentials, and no artificial tokens or simulated local sessions are created.
+2. **TheMealDB API Constraints & Smart Search Orchestration (`DEC-002`):** The free TheMealDB API does not provide a complete paginated recipe catalogue or a combined search-and-category endpoint. CraveUp uses a 400 ms debounce and deterministic query routing: default recipe collection when search is empty and category is `"All"`, `filter.php?c=<category>` when search is empty and a specific category is selected, and `search.php?s=<query>` with client-side category filtering when search is non-empty — normalizing `meals: null` to `[]` and ensuring outdated responses cannot overwrite results for the current query.
 3. **TheMealDB Summary vs. Full Payload Shape:** `filter.php?c=<category>` returns only `idMeal`, `strMeal`, and `strMealThumb` (omitting area/instructions). Recipe cards must gracefully display the active category label when summary items are shown, while Recipe Details always calls `lookup.php?i=<recipeId>` independently for complete data.
 4. **TheMealDB Ingredient Schema:** Ingredients and measurements are returned as 20 numbered string pairs (`strIngredient1..20`, `strMeasure1..20`) that may contain empty strings, whitespace, or `null`. A dedicated TypeScript parser must normalize and filter valid pairs.
 5. **Public API Availability:** Both DummyJSON and TheMealDB are free public third-party APIs; transient latency or downtime requires robust loading, timeout/error, and retry handling.
 6. **Expo Go Runtime Constraints:** All chosen libraries must remain compatible with Expo Go (SDK 58) on iOS without requiring custom native builds.
-7. **Navigation Library Decision (Pending Phase 02.2):** The workspace uses the Expo `blank-typescript` template (`index.ts` + `App.tsx`). The exact typed navigation implementation (React Navigation native-stack + bottom-tabs vs. Expo Router) will be finalized during Phase 02 architecture design to best satisfy typed parameters, separate Auth/Main stacks, and Expo Go SDK 58 compatibility.
+7. **Navigation Library Architecture (`DEC-001`):** CraveUp uses **React Navigation** (`@react-navigation/native-stack` and `@react-navigation/bottom-tabs`) with explicit TypeScript route parameter definitions rather than migrating the existing `blank-typescript` project to Expo Router.
 
 ---
 
