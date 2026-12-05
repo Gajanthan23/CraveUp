@@ -1,0 +1,190 @@
+# AI Usage Log — CraveUp
+
+- **Project:** CraveUp (Food & Recipes Discovery App)
+- **Module:** IN3210 Mobile Applications Development — Assignment 2
+- **Student Index:** 234065
+- **AI Assistant Used:** Antigravity AI Coding Assistant
+
+## Policy and Transparency Statement
+
+This document provides a truthful, chronological record of how AI tools were used during the planning, design, implementation, and verification of CraveUp. All entries reflect actual work performed. No usage records or correction examples are fabricated, and every generated artifact, architectural choice, and code change is reviewed and verified by the student.
+
+---
+
+## Chronological AI Assistance Log
+
+### Phase 00 & Phase 01 — Environment Setup, Expo Go Verification, and GitHub Initialization (2026-12-04)
+
+- **How AI Was Used:**
+  - Checked Windows 11 environment prerequisites (identifying missing Node.js/npm and installing Node.js LTS via `winget`), verified current iOS Expo Go compatibility (Expo SDK 58), scaffolded the `blank-typescript` Expo project, configured `slug: "craveup"` in `app.json`, updated `App.tsx` to verify Expo Go connection and Fast Refresh on a physical iPhone, tightened `.gitignore`, and connected the local repository to `https://github.com/Gajanthan23/CraveUp.git`.
+- **Human Verification & Actions:**
+  - Approved installation/network commands, authenticated Expo CLI and Expo Go on physical iPhone, scanned the QR code to confirm live app loading and Fast Refresh on device, and authenticated Git Credential Manager to push `main` to GitHub.
+
+### Phase 02.1 — Product Requirements and Rubric Traceability (2026-12-04)
+
+- **How AI Was Used:**
+  - Verified clean Git state on `main`, synchronized with `origin/main` (`--ff-only`), and created the feature documentation branch `docs/02-product-design`.
+  - Structured and drafted `docs/planning/product-requirements.md` from the student's assignment specification, explicitly separating compulsory assignment requirements, proposed enhancements (such as the Profile tab), the optional bonus feature (Persistent Dark Mode), and technical implementation decisions, while documenting DummyJSON's simulated registration behavior and TheMealDB API constraints.
+  - Structured and drafted `docs/planning/rubric-traceability.md` mapping every requirement ID (`AUTH-*`, `NAV-*`, `API-*`, `STATE-*`, `FAV-*`, `SEARCH-*`, `UI-*`, `QUALITY-*`, `DOC-*`, `DEMO-*`, `BONUS-*`) to the exact official marking rubric categories, planned phases, acceptance criteria, verification methods, and truthful current implementation status.
+  - Created this initial `AI_USAGE.md` log and verified documentation formatting and Git hygiene (`git status`, `git diff --check`) before making separate scoped commits.
+- **Files Produced / Updated:**
+  - `docs/planning/product-requirements.md`
+  - `docs/planning/rubric-traceability.md`
+  - `AI_USAGE.md`
+- **Human Review & Ownership:**
+  - The student defined the assignment scope, compulsory twist, exclusions, and rubric structure, and reviews all planning documents on the `docs/02-product-design` branch before any pull request merge into `main`.
+
+### Phase 02.2 — Target Users, PACT Analysis, and Technical Decisions (2026-12-04)
+
+- **How AI Was Used:**
+  - Verified clean Git state and synchronization on `docs/02-product-design` against `origin/docs/02-product-design`, and read existing Phase 02.1 planning documentation.
+  - Drafted `docs/planning/user-analysis.md` documenting three proposed target user groups, three explicitly assumption-based provisional personas (with no fabricated research data), a full PACT analysis mapped to UI/UX requirements, realistic hypothetical usage scenarios, UCD principles, measurable usability criteria (including 44 pt iOS / 48 dp Android touch targets), and explicit research limitations.
+  - Documented the four approved technical decisions (`DEC-001` Navigation, `DEC-002` Smart Search strategy, `DEC-003` Simulated registration & SecureStore policy, and `DEC-004` Optional dark mode bonus) in `docs/planning/technical-decisions.md` with context, alternatives, rationale, trade-offs, phases, and verification strategies.
+  - Aligned `docs/planning/product-requirements.md` and `docs/planning/rubric-traceability.md` with `DEC-001`–`DEC-004` while preserving all requirement IDs and truthful `Not Started` statuses for unimplemented features.
+- **Files Produced / Updated:**
+  - `docs/planning/user-analysis.md`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/product-requirements.md`
+  - `docs/planning/rubric-traceability.md`
+  - `AI_USAGE.md`
+- **Human Decisions & Review:**
+  - The student resolved the Phase 02.1 open questions by approving React Navigation (`DEC-001`), the 400 ms debounced Smart Search orchestration (`DEC-002`), the DummyJSON `POST /users/add` + redirect-to-Login flow with real tokens only (`DEC-003`), and gating Persistent Dark Mode until after compulsory features pass verification (`DEC-004`).
+
+### Phase 02.3 — Information Architecture and User Flows (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing Phase 02.1–02.2 planning documents.
+  - Drafted `docs/design/navigation.md` detailing the 7-screen inventory, React Navigation hierarchy (`RootNavigator` → `SessionLoading` / `AuthStack` / `MainStack` with `MainTabs` and `RecipeDetails`), documentation-only TypeScript param contracts (`mealId: string`), authentication session validation and error-distinction rules, and a Mermaid navigation diagram.
+  - Drafted `docs/design/user-flows.md` covering all 16 end-to-end user flows, startup and Smart Search Mermaid diagrams, RTK Query `currentData`/active-argument stale-result safeguards, proposed user-scoped favourite ownership (`DEC-005`), and the 9-state application screen-state matrix.
+  - Aligned `docs/planning/product-requirements.md`, `docs/planning/rubric-traceability.md`, `docs/planning/technical-decisions.md`, and `docs/planning/user-analysis.md` to use `mealId` consistently, tighten `DEC-002` stale-result protection, and record proposed `DEC-005`.
+- **Files Produced / Updated:**
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/planning/product-requirements.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/user-analysis.md`
+  - `AI_USAGE.md`
+- **Human Decisions & Review:**
+  - The student defined the target navigation hierarchy, canonical `mealId` parameter contract, strict separation between invalid auth and temporary network errors during bootstrap, explicit stale-result verification requirements, and proposed user-scoped favourite ownership. No runtime code was modified and no user testing or rendering checks were claimed.
+
+### Phase 02.4 — Visual Identity and Design System (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and ran an external (outside-repo) Node.js WCAG 2.1 relative-luminance contrast calculation script across all proposed Light and Dark theme token pairings.
+  - Drafted `docs/design/design-system.md` documenting CraveUp's Contemporary Culinary Editorial identity, finalized Light/Dark semantic tokens, WCAG 2.1 contrast verification results (`46/46` passing checks), native system typography scale, spacing/radii/control-sizing tokens (`touchTargetMin: 48`), Feather-only iconography rules, and authentic TheMealDB food photography guidelines.
+  - Drafted `docs/design/component-specifications.md` defining reusable design contracts for 11 UI components (`AppButton`, `AppTextInput`, `ScreenContainer`, `RecipeCard` with non-nested sibling `FavouriteButton`, `SearchBar`, `FilterChip`, `FavouriteButton`, `LoadingState`, `ErrorState`, `EmptyState`, and `SectionHeader`).
+  - Created a self-contained static HTML visual reference (`docs/design/wireframes/design-system-preview.html`) using CSS custom properties and mock recipe cards with zero CDN or framework dependencies; verified inline JS syntax and zero external URLs statically (live Chrome DevTools visual inspection was attempted but unavailable because the `chrome_devtools` MCP server was not connected in this session).
+  - Updated `DEC-005` across planning and design documents to reflect its accepted planning status (`Approved — Not Yet Implemented`) and corrected implementation phase (`Phase 08 — Favourites and Persistence`).
+- **Factual WCAG Contrast Token Adjustments (Measured During Phase 02.4 Design Verification):**
+  - *Dark `onPrimary`:* Measured `#FFFFFF` on Dark `primary` (`#F28A65`) at `2.44:1` (fails WCAG AA `4.5:1`). Set Dark `onPrimary` and `selectedChipText` to `#171512`, yielding `7.46:1` on `#F28A65` and `5.78:1` on `#D97653` (Light `onPrimary` remains `#FFFFFF` at `5.19:1` / `7.29:1`).
+  - *Interactive vs. Decorative Borders:* Measured Light `border` (`#E5DDD4`) at `1.26:1`/`1.34:1` and Dark `border` (`#403A34`) at `1.63:1`/`1.43:1` against `background`/`surface` (fails WCAG 1.4.11 `3.0:1` for interactive boundaries). Kept `border` strictly for subtle non-interactive dividers and added `borderInteractive` (`#8F857A` light → `3.39:1`/`3.62:1`; `#8A8177` dark → `4.76:1`/`4.18:1`).
+  - *Light Disabled Text Legibility:* Adjusted initial Light `disabledForeground` from `#6E665E` (`4.46:1` on `#EAE4DC`) to `#635B53` (`5.28:1`).
+  - *Note:* These contrast token adjustments resulted from automated WCAG 2.1 calculations during design authoring and are recorded factually without claiming separate manual student review beyond the approved Phase 02.4 direction.
+- **Files Produced / Updated:**
+  - `docs/design/design-system.md`
+  - `docs/design/component-specifications.md`
+  - `docs/design/wireframes/design-system-preview.html`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `AI_USAGE.md`
+
+### Phase 02.5 — Authentication Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed the finalized Phase 02.4 design tokens and component contracts.
+  - Drafted `docs/design/screen-specifications.md` detailing Login and Registration screen layouts, Login validation constraints (no registration complexity rules on login; passwords never auto-trimmed), clearly labelled proposed Registration validation rules, all interaction states, and `DEC-003` compliance (DummyJSON `POST /users/add` with limitation notice and redirect to Login, no artificial tokens/sessions, and no non-functional social login or forgot-password controls).
+  - Created a self-contained static HTML wireframe preview (`docs/design/wireframes/auth-preview.html`) using a state selector covering all 7 Login/Registration states plus Light and Dark theme switching, reusing finalized CSS custom properties and Feather SVG icons with zero external frameworks or API calls.
+  - Verified inline JS syntax and all 8 state render paths statically via Node.js; live Chrome DevTools visual inspection remained unavailable in this session and was not claimed.
+  - Corrected all stale `Phase 07` Dark Mode references across the planning and design documentation to **Phase 11 — Persistent Dark Mode**.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/auth-preview.html`
+  - `docs/design/design-system.md`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/design/wireframes/design-system-preview.html`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `AI_USAGE.md`
+
+### Phase 02.6 — Home and Smart Search Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing design-system, component, navigation, and decision documents.
+  - Extended `docs/design/screen-specifications.md` with the Home screen specification, RecipeCard API-payload guidance (summary vs. full responses, no per-card `lookup.php` calls, sibling non-nested `FavouriteButton`), Smart Search interaction rules (`400 ms` debounce, whitespace normalization, `DEC-002` query routing, `currentData` / `isFetching` / `rawQuery`-vs-`debouncedQuery` stale-result protection), and the 12-state Home screen-state matrix; added a targeted responsive layout note to `RecipeCard` in `docs/design/component-specifications.md`.
+  - Created a self-contained static HTML wireframe (`docs/design/wireframes/home-preview.html`) using finalized CSS custom properties, Feather SVGs, Light/Dark switching, 360px/390px/680px responsive viewport switching (1-col & 2-col), 6 selectable states, and clearly labelled local mock search/category filtering (with simulated local 400 ms preview debounce distinct from runtime RTK Query).
+  - Verified `home-preview.html` statically via Node.js (zero external URLs, valid inline JS syntax, and 6/6 mock filter assertions passing); live Chrome DevTools visual inspection remained unavailable in this session and was not claimed.
+  - Tightened `AuthStackParamList.Login` in `docs/design/navigation.md` (and aligned `user-flows.md` / `screen-specifications.md`) to use a typed predefined `LoginNoticeCode` union (`'registration_simulated' | 'session_expired'`) prohibiting credentials/tokens/private data in route params, and scheduled authentication feature testing for Phase 05 across `rubric-traceability.md` and `technical-decisions.md`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/component-specifications.md`
+  - `docs/design/wireframes/home-preview.html`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `AI_USAGE.md`
+
+### Phase 02.6V — Physical iPhone Verification of Expo Go & Static Previews (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git status on `docs/02-product-design` (`338b59b`), detected the updated laptop Wi-Fi IPv4 (`172.20.10.2`), restarted Expo Go (`exp://172.20.10.2:8081`) with an updated scannable QR code artifact, and served strictly allowlisted static HTML files from `docs/design/wireframes/` via a temporary local Node.js HTTP script outside the repository (`http://172.20.10.2:8080`).
+- **Human Verification Scope:**
+  - The student confirmed on their physical iPhone that Expo Go connectivity (`App.tsx` verification screen) and the existing static HTML design previews (`design-system-preview.html`, `auth-preview.html`, `home-preview.html`) were satisfactory. This was **design preview and Expo Go connectivity verification only**, not native React Native feature testing.
+
+### Phase 02.7 — Recipe Details Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing design-system, navigation, user-flow, and planning specifications.
+  - Extended `docs/design/screen-specifications.md` with Section 4 — Recipe Details screen design (`MainStack.RecipeDetails` outside bottom tabs, continuous scrolling layout, `{ mealId: string }` route contract, `lookup.php?i=<mealId>` endpoint and error/malformed/not-found distinction, Phase 07 normalization contract for `strIngredient1..20`/`strMeasure1..20` and preserved instruction paragraphs, `DEC-005` shared Redux favourite rules, and the 10-state screen matrix).
+  - Created a self-contained static HTML visual reference (`docs/design/wireframes/details-preview.html`) using finalized CSS custom properties, Feather SVGs, Light/Dark switching, 360px/390px/680px viewports, interactive favourite toggling, and 7 selectable screen states with clearly labelled mock content and zero external dependencies or API calls.
+  - Verified `details-preview.html` statically via an outside-repo Node.js script (zero external asset URLs, valid inline JS syntax, all 7 state render paths and null-measurement handling passing); live Chrome DevTools rendering remained unavailable in this session and physical iPhone confirmation of `details-preview.html` is pending student review.
+  - Aligned `docs/planning/rubric-traceability.md` (`NAV-05`, `API-04`, `API-05` scheduled for Phase 07 Recipe Details & normalization utility; statuses kept `Not Started`) and updated the local outside-repo HTTP preview server allowlist to serve `details-preview.html`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/details-preview.html`
+  - `docs/planning/rubric-traceability.md`
+  - `AI_USAGE.md`
+
+### Phase 02.8 — Favourites and Profile Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing planning, navigation, user-flow, and screen specifications.
+  - Extended `docs/design/screen-specifications.md` with Section 5 (Favourites screen design, `SavedRecipeSummary` model, `craveup:favourites:<userId>` user-scoped `AsyncStorage` persistence contract, rollback-with-retry on write failure, serialized stale-write protection, and state matrix) and Section 6 (Profile screen design, read-only DummyJSON identity with avatar initials fallback, `DEC-004` Phase 11 Dark Mode appearance settings, and confirmed logout with truthful SecureStore failure recovery).
+  - Created a combined self-contained HTML wireframe (`docs/design/wireframes/favourites-profile-preview.html`) supporting 4 Favourites states (including interactive mock removal and Explore recipes CTA) and 6 Profile/Logout states (including initials fallback, Light/Dark switch, logout confirmation, loading, error+retry, and simulated signed-out view) with Feather SVGs, finalized tokens, and zero external dependencies or API/token handling.
+  - Verified `favourites-profile-preview.html` statically via an outside-repo Node.js script (zero external assets, valid inline JS syntax, all 10 states + empty-removal fallback + initials badge + logout retry passing); live Chrome DevTools rendering remained unavailable in this session, and physical iPhone verification of both `details-preview.html` (Phase 02.7) and `favourites-profile-preview.html` (Phase 02.8) remains pending student confirmation.
+  - Aligned `craveup:favourites:<userId>`, honest persistence rollback/stale-write rules, and truthful logout failure handling across `docs/planning/technical-decisions.md`, `docs/design/user-flows.md`, and `docs/planning/rubric-traceability.md`, and updated the outside-repo local HTTP preview server allowlist to serve `favourites-profile-preview.html`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/favourites-profile-preview.html`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/design/user-flows.md`
+  - `AI_USAGE.md`
+
+### Phase 02.9 — Final Design Review and Pull Request Preparation (2026-12-05)
+
+- **How AI Was Used:**
+  - Ran a cross-document consistency audit across all 15 Phase 02 files (`docs/planning/*`, `docs/design/*`, `docs/design/wireframes/*`, `AI_USAGE.md`), verifying 100-mark official rubric alignment (plus optional up-to-5-mark bonus), zero unimplemented features marked completed, zero modified runtime files (`App.tsx`, `app.json`, `package.json`, `package-lock.json`), `git diff main..HEAD --check`, and `npx tsc --noEmit`.
+  - Executed an outside-repo static audit script across all 5 HTML wireframes (inline JS syntax, zero external CDN/asset URLs, zero real API/storage calls, finalized Light/Dark tokens present, clear mock labels), inspected all 3 Mermaid blocks for structural syntax validity, and verified the existing Expo Go server remained healthy (`iOS Bundled 510ms`).
+  - Applied three targeted specification refinements: explicitly scheduled live verification of the default TheMealDB discovery endpoint (`GET /search.php?s=`) for Phase 06 (`DEC-002`), distinguished malformed stored data from temporary storage read failures, and ensured revision-tracked write serialization prevents failed earlier writes from rolling back newer successful favourite operations (`DEC-005`).
+  - Disclosed physical-device verification status accurately (student subsequently confirmed `details-preview.html` and `favourites-profile-preview.html` on physical iPhone in Safari alongside earlier Phase 02.6V confirmations of Expo Go connectivity and the first three static HTML previews; automated Chrome DevTools rendering remained unavailable and native React Native features remain unimplemented) and prepared the Phase 02 pull request (`docs/02-product-design` → `main`).
+- **Files Produced / Updated:**
+  - `docs/planning/technical-decisions.md`
+  - `docs/design/screen-specifications.md`
+  - `docs/planning/rubric-traceability.md`
+  - `AI_USAGE.md`
+
+---
+
+## Genuine AI Correction Examples
+
+### Correction 1 — Rejecting Local Simulated Authentication Sessions and Artificial Tokens (`DEC-003`)
+
+- **Phase & Traceability:** Identified during student review between Phase 02.1 (`941d724`) and Phase 02.2 (`cf8f4e5`, `ee8d788`).
+- **What AI Initially Suggested:** In Phase 02.1 (`docs/planning/product-requirements.md`, commit `941d724`), while documenting DummyJSON's non-persistent registration limitation, the AI proposed creating *"a simulated local registration session (with a locally generated/mock token persisted in SecureStore)"* as one implementation option.
+- **Why It Was Corrected:** The student reviewed this option and explicitly rejected generating artificial authentication tokens or creating a local simulated authenticated session. Minting fake client-side tokens undermines the integrity of real token persistence in Expo SecureStore, cannot be validated against DummyJSON, and blurs the distinction between simulated registration and real authentication.
+- **Corrected Approach:** Recorded in `docs/planning/technical-decisions.md` (`DEC-003`, commit `cf8f4e5`) and aligned across `docs/planning/product-requirements.md` and `docs/planning/rubric-traceability.md` (commit `ee8d788`): registration uses DummyJSON `POST /users/add`, clearly informs the user of the non-persistent limitation, and redirects to Login. Actual login requires supported DummyJSON credentials, and only real tokens returned by `POST /auth/login` are persisted in Expo SecureStore (never in `AsyncStorage`).

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveUp — Recipe Details Wireframe Preview</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --color-primary: #BA4828;
+      --color-primary-pressed: #96381F;
+      --color-on-primary: #FFFFFF;
+      --color-background: #FAF7F2;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F2ECE4;
+      --color-text-primary: #211D19;
+      --color-text-secondary: #746B62;
+      --color-border: #E5DDD4;
+      --color-border-interactive: #8F857A;
+      --color-disabled-bg: #EAE4DC;
+      --color-disabled-fg: #635B53;
+      --color-error: #B83232;
+      --color-error-surface: #FCEEEE;
+      --color-image-placeholder: #EDE6DC;
+      --color-favourite-active: #BA4828;
+      --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-primary: #F28A65;
+      --color-primary-pressed: #D97653;
+      --color-on-primary: #171512;
+      --color-background: #171512;
+      --color-surface: #24211E;
+      --color-surface-subtle: #2F2B27;
+      --color-text-primary: #FAF7F2;
+      --color-text-secondary: #BDB3A8;
+      --color-border: #403A34;
+      --color-border-interactive: #8A8177;
+      --color-disabled-bg: #2E2A26;
+      --color-disabled-fg: #9E958B;
+      --color-error: #FF8585;
+      --color-error-surface: #331E1E;
+      --color-image-placeholder: #2F2B27;
+      --color-favourite-active: #F28A65;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-system);
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .shell { grid-template-columns: 310px 1fr; padding: 28px 24px 64px; }
+    }
+
+    .controls {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .controls h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; }
+    .controls p { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+    .group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); margin-bottom: 6px; }
+
+    .ref-note {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .ref-note strong { color: var(--color-text-primary); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .state-col { display: flex; flex-direction: column; gap: 8px; }
+
+    .ctrl-btn {
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn.left { justify-content: flex-start; text-align: left; }
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* Device Frame (No bottom tabs — MainStack outside MainTabs) */
+    .stage { display: flex; justify-content: center; width: 100%; min-width: 0; }
+
+    .device {
+      width: 100%;
+      max-width: 390px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border-interactive);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.2s ease;
+    }
+
+    .device.width-360 { max-width: 360px; }
+    .device.width-390 { max-width: 390px; }
+    .device.width-680 { max-width: 680px; }
+
+    .safe-top {
+      padding: 12px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .nav-header {
+      padding: 4px 12px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-background);
+    }
+
+    .header-meta {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--color-text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.fav-surface {
+      border-color: var(--color-border-interactive);
+      background: var(--color-surface);
+    }
+
+    .nav-btn.fav-active {
+      border-color: var(--color-favourite-active);
+      background: var(--color-surface-subtle);
+      color: var(--color-favourite-active);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .screen-body {
+      padding: 16px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .hero-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      background: var(--color-image-placeholder);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      color: var(--color-text-secondary);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .device.width-680 .hero-frame { aspect-ratio: 16 / 9; }
+
+    .title-block { display: flex; flex-direction: column; gap: 10px; }
+    .recipe-title { margin: 0; font-size: 22px; font-weight: 600; line-height: 30px; }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .meta-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+    }
+
+    .banner-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--color-error-surface);
+      border: 1px solid var(--color-error);
+      color: var(--color-error);
+      font-size: 14px;
+      line-height: 20px;
+    }
+
+    .action-toast {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h3 { margin: 0; font-size: 18px; font-weight: 600; line-height: 24px; }
+    .section-head span { font-size: 13px; color: var(--color-text-secondary); }
+
+    .ing-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .ing-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px 16px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ing-row:last-child { border-bottom: none; }
+    .ing-name { font-size: 16px; font-weight: 500; line-height: 24px; color: var(--color-text-primary); }
+    .ing-measure { font-size: 14px; line-height: 20px; color: var(--color-text-secondary); text-align: right; }
+
+    .instructions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .instructions p { margin: 0; font-size: 16px; line-height: 24px; color: var(--color-text-primary); }
+
+    .inline-empty {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-secondary { background: var(--color-surface); color: var(--color-text-primary); border-color: var(--color-border-interactive); }
+
+    .state-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .state-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .state-badge.is-error { background: var(--color-error-surface); color: var(--color-error); }
+    .state-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 24px; }
+    .state-copy { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); max-width: 280px; }
+
+    .safe-bottom {
+      padding: 8px 0 12px;
+      display: flex;
+      justify-content: center;
+      background: var(--color-background);
+    }
+
+    .home-indicator {
+      width: 124px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-border-interactive);
+      opacity: 0.6;
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid var(--color-primary);
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-24 { width: 24px; height: 24px; }
+    .icon-filled { fill: currentColor; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="controls" aria-label="Recipe Details preview controls">
+      <div>
+        <h1>Recipe Details</h1>
+        <p>Phase 02.7 static wireframe (MainStack outside bottom tabs).</p>
+      </div>
+
+      <div class="ref-note" role="note">
+        <strong>Design Artifact Only:</strong> Static mock recipe data. No TheMealDB API calls, no Redux store, and no fabricated ratings, calories, or cooking times.
+      </div>
+
+      <div>
+        <div class="group-label">Theme</div>
+        <div class="row-2" role="group" aria-label="Theme mode">
+          <button class="ctrl-btn" id="btnLight" type="button" aria-pressed="true" onclick="setTheme('light')">Light</button>
+          <button class="ctrl-btn" id="btnDark" type="button" aria-pressed="false" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Viewport Width</div>
+        <div class="row-3" role="group" aria-label="Viewport width">
+          <button class="ctrl-btn" data-width="360" type="button" aria-pressed="false">360px</button>
+          <button class="ctrl-btn" data-width="390" type="button" aria-pressed="true">390px</button>
+          <button class="ctrl-btn" data-width="680" type="button" aria-pressed="false">680px</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Screen State</div>
+        <div class="state-col">
+          <button class="ctrl-btn left" data-mode="success" type="button" aria-pressed="true">1. Complete Recipe (Saved / Unsaved)</button>
+          <button class="ctrl-btn left" data-mode="failed-image" type="button" aria-pressed="false">2. Failed Hero Image Fallback</button>
+          <button class="ctrl-btn left" data-mode="missing-data" type="button" aria-pressed="false">3. Missing Ingredients &amp; Instructions</button>
+          <button class="ctrl-btn left" data-mode="fav-error" type="button" aria-pressed="false">4. Favourite Persistence Failure</button>
+          <button class="ctrl-btn left" data-mode="loading" type="button" aria-pressed="false">5. Initial Loading</button>
+          <button class="ctrl-btn left" data-mode="api-error" type="button" aria-pressed="false">6. Network / API Error + Retry</button>
+          <button class="ctrl-btn left" data-mode="not-found" type="button" aria-pressed="false">7. Recipe Not Found</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="device width-390" id="deviceFrame" aria-label="RecipeDetails mobile screen preview">
+        <div class="safe-top" aria-hidden="true">
+          <span>9:41</span>
+          <span>MainStack &middot; Tabs Hidden</span>
+        </div>
+
+        <header class="nav-header">
+          <button class="nav-btn" type="button" aria-label="Go back" onclick="notify('Back navigation -> returns to originating tab (Home or Favourites).')">
+            <svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <span class="header-meta">mealId: 52959</span>
+          <button class="nav-btn fav-surface" id="headerFavBtn" type="button" aria-label="Toggle favourite" onclick="toggleFavourite()">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+        </header>
+
+        <div class="screen-body" id="screenBody"></div>
+
+        <div class="safe-bottom" aria-hidden="true"><div class="home-indicator"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const MOCK_RECIPE = {
+      id: '52959',
+      name: 'Baked Salmon with Roasted Fennel Bulbs & Cherry Tomatoes',
+      category: 'Seafood',
+      cuisine: 'British',
+      ingredients: [
+        { name: 'Fennel', measure: '2 medium bulbs, thinly sliced' },
+        { name: 'Parsley', measure: '2 tbsp chopped' },
+        { name: 'Lemon', measure: 'Juice of 1' },
+        { name: 'Cherry Tomatoes', measure: '175g' },
+        { name: 'Olive Oil', measure: '1 tbsp' },
+        { name: 'Salmon Fillets', measure: '350g' },
+        { name: 'Freshly Cracked Black Pepper', measure: null }
+      ],
+      instructions: [
+        'Heat oven to 180C / fan 160C / gas 4. Trim the fronds from the fennel and set aside. Cut the bulbs in half, then slice each half into thin wedges.',
+        'Place the fennel and cherry tomatoes in a shallow roasting dish, drizzle with olive oil, and toss gently until evenly coated. Roast until the fennel begins to soften and caramelize around the edges.',
+        'Nestle the salmon fillets among the roasted vegetables, squeeze fresh lemon juice over the fish, and scatter chopped parsley and black pepper over the top. Return to the oven until the salmon flakes easily.'
+      ],
+      sourceUrl: 'https://www.themealdb.com/'
+    };
+
+    const ICONS = {
+      heart: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      heartFilled: '<svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      image: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+      external: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+      alert: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      book: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+    };
+
+    let state = {
+      mode: 'success',
+      isFavourite: true,
+      toast: ''
+    };
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+    }
+
+    function updateHeaderFav() {
+      const btn = document.getElementById('headerFavBtn');
+      const disabled = state.mode === 'loading' || state.mode === 'api-error' || state.mode === 'not-found';
+      btn.disabled = disabled;
+      btn.className = 'nav-btn fav-surface' + (!disabled && state.isFavourite ? ' fav-active' : '');
+      btn.setAttribute('aria-pressed', String(!disabled && state.isFavourite));
+      btn.setAttribute('aria-label', state.isFavourite ? `Remove ${MOCK_RECIPE.name} from favourites` : `Add ${MOCK_RECIPE.name} to favourites`);
+      btn.innerHTML = !disabled && state.isFavourite ? ICONS.heartFilled : ICONS.heart;
+    }
+
+    function renderStateHtml(mode, isFavourite, toast) {
+      if (mode === 'loading') {
+        return `<div class="state-panel"><div class="spinner" aria-hidden="true"></div><h3 class="state-title">Loading Recipe</h3><p class="state-copy">Retrieving full recipe details via lookup.php?i=52959...</p></div>`;
+      }
+
+      if (mode === 'api-error') {
+        return `<div class="state-panel"><div class="state-badge is-error">${ICONS.alert}</div><h3 class="state-title">Unable to Load Recipe</h3><p class="state-copy">A temporary network error prevented loading this dish. Check your connection and try again.</p><button class="btn btn-primary" type="button" onclick="setMode('success')">Try Again</button></div>`;
+      }
+
+      if (mode === 'not-found') {
+        return `<div class="state-panel"><div class="state-badge">${ICONS.book}</div><h3 class="state-title">Recipe Not Found</h3><p class="state-copy">No recipe matched the requested mealId. It may no longer be available.</p><button class="btn btn-secondary" type="button" onclick="notify('Back navigation -> returns to originating tab.')">Go Back</button></div>`;
+      }
+
+      const showMissing = mode === 'missing-data';
+      const failedImg = mode === 'failed-image';
+      const favError = mode === 'fav-error';
+
+      const heroText = failedImg
+        ? 'Failed Hero Image Fallback (Feather image icon)'
+        : '4:3 Authentic TheMealDB Hero Photo Placeholder (Mock Content)';
+
+      const ingredientsHtml = showMissing
+        ? `<div class="inline-empty">Ingredient details are not available for this recipe.</div>`
+        : `<div class="ing-card">${MOCK_RECIPE.ingredients.map((item) => `
+            <div class="ing-row">
+              <span class="ing-name">${item.name}</span>
+              ${item.measure ? `<span class="ing-measure">${item.measure}</span>` : ''}
+            </div>`).join('')}</div>`;
+
+      const instructionsHtml = showMissing
+        ? `<div class="inline-empty">Cooking instructions are not available for this recipe.</div>`
+        : `<div class="instructions">${MOCK_RECIPE.instructions.map((p) => `<p>${p}</p>`).join('')}</div>`;
+
+      return `
+        ${toast ? `<div class="action-toast" role="status">${toast}</div>` : ''}
+        ${favError ? `<div class="banner-error" role="alert">${ICONS.alert}<div>Could not save favourite to local storage. Your change remains active for this session; tap the heart to retry.</div></div>` : ''}
+        <div class="hero-frame">${ICONS.image}<span>${heroText}</span></div>
+        <div class="title-block">
+          <h2 class="recipe-title">${MOCK_RECIPE.name}</h2>
+          <div class="meta-row">
+            <span class="meta-pill">${MOCK_RECIPE.category}</span>
+            <span class="meta-pill">${MOCK_RECIPE.cuisine}</span>
+            <span class="meta-pill">${isFavourite ? 'Saved Favourite' : 'Not Saved'}</span>
+            <span class="meta-pill">Mock Recipe Content</span>
+          </div>
+        </div>
+        <section aria-labelledby="sec-ing">
+          <div class="section-head">
+            <h3 id="sec-ing">Ingredients</h3>
+            <span>${showMissing ? 'Unavailable' : `${MOCK_RECIPE.ingredients.length} items`}</span>
+          </div>
+          ${ingredientsHtml}
+        </section>
+        <section aria-labelledby="sec-inst">
+          <div class="section-head">
+            <h3 id="sec-inst">Instructions</h3>
+            <span>${showMissing ? 'Unavailable' : `${MOCK_RECIPE.instructions.length} paragraphs`}</span>
+          </div>
+          ${instructionsHtml}
+        </section>
+        <button class="btn btn-secondary" type="button" onclick="notify('Optional Source URL preview only — external navigation disabled in static wireframe.')">
+          ${ICONS.external}
+          <span>View Original Recipe Source (Optional)</span>
+        </button>`;
+    }
+
+    function render() {
+      updateHeaderFav();
+      document.getElementById('screenBody').innerHTML = renderStateHtml(state.mode, state.isFavourite, state.toast);
+    }
+
+    function toggleFavourite() {
+      state.isFavourite = !state.isFavourite;
+      state.toast = state.isFavourite
+        ? 'Mock toggle: Added mealId 52959 to shared Redux favourites (Phase 08).'
+        : 'Mock toggle: Removed mealId 52959 from shared Redux favourites (Phase 08).';
+      render();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.toast = '';
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode));
+      });
+      render();
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnLight').setAttribute('aria-pressed', String(theme === 'light'));
+      document.getElementById('btnDark').setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => setMode(b.getAttribute('data-mode')));
+    });
+
+    document.querySelectorAll('[data-width]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const w = b.getAttribute('data-width');
+        document.querySelectorAll('[data-width]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        document.getElementById('deviceFrame').className = `device width-${w}`;
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

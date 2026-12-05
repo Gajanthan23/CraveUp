@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveUp — Favourites &amp; Profile Wireframe Preview</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --color-primary: #BA4828;
+      --color-primary-pressed: #96381F;
+      --color-on-primary: #FFFFFF;
+      --color-background: #FAF7F2;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F2ECE4;
+      --color-text-primary: #211D19;
+      --color-text-secondary: #746B62;
+      --color-border: #E5DDD4;
+      --color-border-interactive: #8F857A;
+      --color-disabled-bg: #EAE4DC;
+      --color-disabled-fg: #635B53;
+      --color-success: #28734F;
+      --color-success-surface: #EAF5EF;
+      --color-error: #B83232;
+      --color-error-surface: #FCEEEE;
+      --color-image-placeholder: #EDE6DC;
+      --color-favourite-active: #BA4828;
+      --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-primary: #F28A65;
+      --color-primary-pressed: #D97653;
+      --color-on-primary: #171512;
+      --color-background: #171512;
+      --color-surface: #24211E;
+      --color-surface-subtle: #2F2B27;
+      --color-text-primary: #FAF7F2;
+      --color-text-secondary: #BDB3A8;
+      --color-border: #403A34;
+      --color-border-interactive: #8A8177;
+      --color-disabled-bg: #2E2A26;
+      --color-disabled-fg: #9E958B;
+      --color-success: #75C99B;
+      --color-success-surface: #1B2E24;
+      --color-error: #FF8585;
+      --color-error-surface: #331E1E;
+      --color-image-placeholder: #2F2B27;
+      --color-favourite-active: #F28A65;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-system);
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .shell { grid-template-columns: 320px 1fr; padding: 28px 24px 64px; }
+    }
+
+    .controls {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .controls h1 { margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; }
+    .controls p { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+    .group-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); margin-bottom: 6px; }
+
+    .ref-note {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .ref-note strong { color: var(--color-text-primary); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .state-col { display: flex; flex-direction: column; gap: 6px; }
+
+    .ctrl-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn.left { justify-content: flex-start; text-align: left; }
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    /* Device Frame */
+    .stage { display: flex; justify-content: center; width: 100%; min-width: 0; }
+
+    .device {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border-interactive);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.2s ease;
+    }
+
+    .device.width-360 { max-width: 360px; }
+    .device.width-390 { max-width: 390px; }
+    .device.width-680 { max-width: 680px; }
+
+    .safe-top {
+      padding: 12px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .screen-body {
+      padding: 12px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .screen-title { margin: 0; font-size: 28px; font-weight: 700; line-height: 36px; }
+    .screen-sub { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--color-text-secondary); }
+    .count-row { font-size: 14px; font-weight: 600; color: var(--color-text-secondary); margin-top: 6px; }
+
+    .action-toast {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 20px;
+      border: 1px solid var(--color-error);
+      background: var(--color-error-surface);
+      color: var(--color-error);
+    }
+
+    .banner.is-success {
+      border-color: var(--color-success);
+      background: var(--color-success-surface);
+      color: var(--color-success);
+    }
+
+    /* Recipe Cards */
+    .recipe-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .device.width-680 .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .recipe-card {
+      position: relative;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .card-pressable {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .card-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--color-image-placeholder);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px;
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .card-body { padding: 14px 66px 14px 16px; min-height: 76px; }
+    .card-title { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 22px; }
+    .card-meta { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+    .mock-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--color-surface-subtle);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .fav-slot { position: absolute; right: 10px; bottom: 12px; }
+    .fav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid var(--color-favourite-active);
+      background: var(--color-surface-subtle);
+      color: var(--color-favourite-active);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Profile Cards */
+    .profile-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: var(--color-image-placeholder);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-secondary);
+      flex-shrink: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .avatar.is-initials {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    .user-name { margin: 0; font-size: 20px; font-weight: 700; line-height: 26px; }
+    .user-handle { margin: 2px 0 0; font-size: 14px; color: var(--color-text-secondary); }
+    .user-email { margin: 4px 0 0; font-size: 13px; color: var(--color-text-secondary); word-break: break-word; }
+
+    .section-head { margin: 0 0 8px; font-size: 18px; font-weight: 600; line-height: 24px; }
+
+    .setting-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+
+    .setting-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .setting-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; }
+    .setting-sub { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--color-text-secondary); }
+
+    .switch-btn {
+      width: 56px;
+      height: 34px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-surface-subtle);
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .switch-btn[aria-checked="true"] {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      justify-content: flex-end;
+    }
+
+    .switch-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      background: var(--color-on-primary);
+      border-color: transparent;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+    .btn-secondary { background: var(--color-surface); color: var(--color-text-primary); border-color: var(--color-border-interactive); }
+    .btn-destructive { background: var(--color-error-surface); color: var(--color-error); border-color: var(--color-error); }
+    .btn:disabled { background: var(--color-disabled-bg); border-color: var(--color-border); color: var(--color-disabled-fg); cursor: not-allowed; }
+
+    .brand-footer {
+      text-align: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .wordmark { margin: 0; font-size: 18px; font-weight: 700; }
+    .wordmark span { color: var(--color-primary); }
+    .tagline { margin: 2px 0 0; font-size: 13px; color: var(--color-text-secondary); }
+
+    /* Modal Dialog for Logout Confirm */
+    .dialog-card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border-interactive);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dialog-card h3 { margin: 0; font-size: 18px; font-weight: 700; }
+    .dialog-card p { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); }
+    .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* State Panel */
+    .state-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 16px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .state-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .state-badge.is-error { background: var(--color-error-surface); color: var(--color-error); }
+    .state-badge.is-success { background: var(--color-success-surface); color: var(--color-success); }
+    .state-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 24px; }
+    .state-copy { margin: 0; font-size: 14px; line-height: 20px; color: var(--color-text-secondary); max-width: 280px; }
+
+    /* Bottom Tabs */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: 6px 8px 4px;
+    }
+
+    .tab-item {
+      min-height: 50px;
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .tab-item.is-active { color: var(--color-primary); }
+
+    .safe-bottom {
+      background: var(--color-surface);
+      padding: 4px 0 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .safe-bottom.no-tabs { background: var(--color-background); }
+
+    .home-indicator {
+      width: 124px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--color-border-interactive);
+      opacity: 0.6;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-24 { width: 24px; height: 24px; }
+    .icon-filled { fill: currentColor; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="controls" aria-label="Favourites and Profile wireframe controls">
+      <div>
+        <h1>Favourites &amp; Profile</h1>
+        <p>Phase 02.8 combined wireframe using finalized design tokens.</p>
+      </div>
+
+      <div class="ref-note" role="note">
+        <strong>Design Artifact Only:</strong> Static mock data and simulated interactions. No API calls, no SecureStore/AsyncStorage access, and no token handling.
+      </div>
+
+      <div>
+        <div class="group-label">Theme (DEC-004 Phase 11 Bonus)</div>
+        <div class="row-2" role="group" aria-label="Theme mode">
+          <button class="ctrl-btn" id="btnLight" type="button" aria-pressed="true" onclick="setTheme('light')">Light</button>
+          <button class="ctrl-btn" id="btnDark" type="button" aria-pressed="false" onclick="setTheme('dark')">Dark</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Viewport Width</div>
+        <div class="row-3" role="group" aria-label="Viewport width">
+          <button class="ctrl-btn" data-width="360" type="button" aria-pressed="false">360px</button>
+          <button class="ctrl-btn" data-width="390" type="button" aria-pressed="true">390px</button>
+          <button class="ctrl-btn" data-width="680" type="button" aria-pressed="false">680px</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Favourites States (DEC-005)</div>
+        <div class="state-col">
+          <button class="ctrl-btn left" data-mode="fav-populated" type="button" aria-pressed="true">1. Favourites — Populated (Interactive)</button>
+          <button class="ctrl-btn left" data-mode="fav-empty" type="button" aria-pressed="false">2. Favourites — Empty Collection</button>
+          <button class="ctrl-btn left" data-mode="fav-loading" type="button" aria-pressed="false">3. Favourites — Restoring / Loading</button>
+          <button class="ctrl-btn left" data-mode="fav-storage-error" type="button" aria-pressed="false">4. Favourites — Storage Error</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="group-label">Profile &amp; Logout States</div>
+        <div class="state-col">
+          <button class="ctrl-btn left" data-mode="profile-default" type="button" aria-pressed="false">5. Profile — Authenticated Default</button>
+          <button class="ctrl-btn left" data-mode="profile-avatar-fallback" type="button" aria-pressed="false">6. Profile — Initials Avatar Fallback</button>
+          <button class="ctrl-btn left" data-mode="profile-logout-confirm" type="button" aria-pressed="false">7. Profile — Logout Confirmation</button>
+          <button class="ctrl-btn left" data-mode="profile-logout-loading" type="button" aria-pressed="false">8. Profile — Logout In Progress</button>
+          <button class="ctrl-btn left" data-mode="profile-logout-error" type="button" aria-pressed="false">9. Profile — Logout Error (Retry)</button>
+          <button class="ctrl-btn left" data-mode="profile-signed-out" type="button" aria-pressed="false">10. Simulated Signed-Out Transition</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="device width-390" id="deviceFrame" aria-label="Favourites and Profile mobile preview">
+        <div class="safe-top" aria-hidden="true">
+          <span>9:41</span>
+          <span id="safeLabel">MainTabs &middot; Favourites</span>
+        </div>
+
+        <div class="screen-body" id="screenBody"></div>
+
+        <nav class="tab-bar" id="tabBar" aria-label="Main bottom tabs">
+          <button class="tab-item" type="button" onclick="notify('Tab switch -> Home (MainTabs.Home)')">
+            <svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </button>
+          <button class="tab-item" id="tabFav" type="button" onclick="setMode('fav-populated')">
+            <svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Favourites</span>
+          </button>
+          <button class="tab-item" id="tabProf" type="button" onclick="setMode('profile-default')">
+            <svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </button>
+        </nav>
+        <div class="safe-bottom" id="safeBottom" aria-hidden="true"><div class="home-indicator"></div></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const INITIAL_MOCK_FAVOURITES = [
+      { mealId: '52959', name: 'Baked Salmon with Fennel & Tomatoes', category: 'Seafood', cuisine: 'British', imageFailed: false },
+      { mealId: '52772', name: 'Teriyaki Chicken Casserole', category: 'Chicken', cuisine: 'Japanese', imageFailed: false },
+      { mealId: '52844', name: 'Lasagne alla Bolognese', category: 'Pasta', cuisine: 'Italian', imageFailed: true }
+    ];
+
+    const MOCK_USER = {
+      id: 1,
+      displayName: 'Emily Johnson',
+      initials: 'EJ',
+      username: 'emilys',
+      email: 'emily.johnson@x.dummyjson.com'
+    };
+
+    const ICONS = {
+      heart: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      heartFilled: '<svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+      image: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+      alert: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+      check: '<svg class="icon icon-24" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+      moon: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      sun: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+      logout: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>'
+    };
+
+    let state = {
+      mode: 'fav-populated',
+      theme: 'light',
+      favourites: [...INITIAL_MOCK_FAVOURITES],
+      toast: ''
+    };
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+    }
+
+    function renderFavouritesHtml(mode, items, toast) {
+      const header = `
+        <div>
+          <h2 class="screen-title">Your favourites</h2>
+          <p class="screen-sub">Saved recipes ready whenever you cook.</p>
+          ${mode === 'fav-populated' && items.length > 0 ? `<div class="count-row">${items.length} saved ${items.length === 1 ? 'recipe' : 'recipes'} &middot; Key: craveup:favourites:1</div>` : ''}
+        </div>
+        ${toast ? `<div class="action-toast" role="status">${toast}</div>` : ''}`;
+
+      if (mode === 'fav-loading') {
+        return `${header}<div class="state-panel"><span class="spinner" style="color:var(--color-primary);width:24px;height:24px;" aria-hidden="true"></span><h3 class="state-title">Restoring Favourites</h3><p class="state-copy">Loading saved recipe summaries from local storage...</p></div>`;
+      }
+
+      if (mode === 'fav-storage-error') {
+        return `${header}
+          <div class="banner" role="alert">${ICONS.alert}<div>Could not read or save local favourites. Previous persisted state is preserved (no unconfirmed save reported).</div></div>
+          <div class="state-panel">
+            <div class="state-badge is-error">${ICONS.alert}</div>
+            <h3 class="state-title">Local Storage Error</h3>
+            <p class="state-copy">Unable to access saved favourites on this device right now.</p>
+            <button class="btn btn-primary" type="button" onclick="setMode('fav-populated')">Try Again</button>
+          </div>`;
+      }
+
+      if (mode === 'fav-empty' || items.length === 0) {
+        return `${header}
+          <div class="state-panel">
+            <div class="state-badge">${ICONS.heart}</div>
+            <h3 class="state-title">No Saved Favourites Yet</h3>
+            <p class="state-copy">Tap the heart on any recipe on Home or Recipe Details to keep it here.</p>
+            <button class="btn btn-primary" type="button" onclick="notify('Action -> Navigate to MainTabs.Home (Explore recipes)')">Explore recipes</button>
+            ${items.length === 0 ? '<button class="btn btn-secondary" type="button" onclick="restoreMockFavs()">Reset Mock Favourites</button>' : ''}
+          </div>`;
+      }
+
+      const cards = items.map((m) => `
+        <article class="recipe-card">
+          <button class="card-pressable" type="button" aria-label="Open recipe: ${m.name}" onclick="notify('Navigate -> RecipeDetails({ mealId: \\'${m.mealId}\\' })')">
+            <div class="card-thumb">${ICONS.image}<span>${m.imageFailed ? 'Failed Image Fallback (Feather image)' : '16:10 Authentic TheMealDB Photo Slot'}</span></div>
+            <div class="card-body">
+              <h3 class="card-title">${m.name}</h3>
+              <p class="card-meta">${m.category}${m.cuisine ? ' \u00b7 ' + m.cuisine : ''}</p>
+              <span class="mock-tag">Mock Saved Summary</span>
+            </div>
+          </button>
+          <div class="fav-slot">
+            <button class="fav-btn" type="button" aria-pressed="true" aria-label="Remove ${m.name} from favourites" onclick="removeMockFav('${m.mealId}')">${ICONS.heartFilled}</button>
+          </div>
+        </article>`).join('');
+
+      return `${header}<div class="recipe-grid">${cards}</div>`;
+    }
+
+    function renderProfileHtml(mode, theme, toast) {
+      if (mode === 'profile-signed-out') {
+        return `
+          <div class="state-panel">
+            <div class="state-badge is-success">${ICONS.check}</div>
+            <h2 class="state-title">Signed Out (Simulated)</h2>
+            <p class="state-copy">SecureStore token cleared, Redux auth &amp; in-memory favourites reset, persisted <code>craveup:favourites:1</code> preserved, and navigation switched to AuthStack (Login) with back navigation blocked.</p>
+            <button class="btn btn-primary" type="button" onclick="setMode('profile-default')">Return to Profile Preview</button>
+          </div>`;
+      }
+
+      const isInitials = mode === 'profile-avatar-fallback';
+      const isConfirm = mode === 'profile-logout-confirm';
+      const isLoading = mode === 'profile-logout-loading';
+      const isError = mode === 'profile-logout-error';
+      const isDark = theme === 'dark';
+
+      const avatarHtml = isInitials
+        ? `<div class="avatar is-initials" aria-label="Initials fallback ${MOCK_USER.initials}">${MOCK_USER.initials}</div>`
+        : `<div class="avatar" aria-label="API avatar placeholder">${ICONS.image}</div>`;
+
+      const confirmCard = isConfirm
+        ? `<div class="dialog-card" role="dialog" aria-labelledby="dlg-title">
+             <h3 id="dlg-title">Sign out of CraveUp?</h3>
+             <p>Your authentication token will be cleared from SecureStore. Saved favourites stay stored locally for @${MOCK_USER.username}.</p>
+             <div class="dialog-actions">
+               <button class="btn btn-secondary" type="button" onclick="setMode('profile-default')">Cancel</button>
+               <button class="btn btn-destructive" type="button" onclick="setMode('profile-signed-out')">Sign out</button>
+             </div>
+           </div>`
+        : '';
+
+      const errorBanner = isError
+        ? `<div class="banner" role="alert">${ICONS.alert}<div>Could not clear the stored session from SecureStore. You remain signed in so no token is left behind silently. Please retry sign-out.</div></div>`
+        : '';
+
+      return `
+        <div>
+          <h2 class="screen-title">Profile</h2>
+          <p class="screen-sub">Account details, appearance, and session controls.</p>
+        </div>
+        ${toast ? `<div class="action-toast" role="status">${toast}</div>` : ''}
+        ${errorBanner}
+        ${confirmCard}
+        <div class="profile-card">
+          ${avatarHtml}
+          <div style="min-width:0;">
+            <h3 class="user-name">${MOCK_USER.displayName}</h3>
+            <p class="user-handle">@${MOCK_USER.username} &middot; Mock Account</p>
+            <p class="user-email">${MOCK_USER.email}</p>
+          </div>
+        </div>
+        <section aria-labelledby="sec-appearance">
+          <h3 class="section-head" id="sec-appearance">Appearance</h3>
+          <div class="setting-card">
+            <div class="setting-left">
+              ${isDark ? ICONS.moon : ICONS.sun}
+              <div>
+                <p class="setting-title">Dark Mode</p>
+                <p class="setting-sub">Optional bonus (DEC-004, Phase 11)</p>
+              </div>
+            </div>
+            <button class="switch-btn" type="button" role="switch" aria-checked="${isDark}" aria-label="Toggle Dark Mode" ${isLoading ? 'disabled' : ''} onclick="setTheme('${isDark ? 'light' : 'dark'}')">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </section>
+        <button class="btn btn-destructive" type="button" ${isLoading ? 'disabled aria-busy="true"' : ''} onclick="setMode('${isError ? 'profile-logout-loading' : 'profile-logout-confirm'}')">
+          ${isLoading ? '<span class="spinner" aria-hidden="true"></span>Signing out...' : `${ICONS.logout}<span>${isError ? 'Retry Sign Out' : 'Sign out'}</span>`}
+        </button>
+        <footer class="brand-footer">
+          <p class="wordmark">Crave<span>Up</span></p>
+          <p class="tagline">Discover. Cook. Enjoy.</p>
+        </footer>`;
+    }
+
+    function render() {
+      const isFav = state.mode.startsWith('fav-');
+      const isSignedOut = state.mode === 'profile-signed-out';
+
+      document.getElementById('safeLabel').textContent = isSignedOut
+        ? 'AuthStack \u00b7 Signed Out'
+        : isFav ? 'MainTabs \u00b7 Favourites' : 'MainTabs \u00b7 Profile';
+
+      document.getElementById('tabBar').style.display = isSignedOut ? 'none' : 'grid';
+      document.getElementById('safeBottom').className = isSignedOut ? 'safe-bottom no-tabs' : 'safe-bottom';
+      document.getElementById('tabFav').className = 'tab-item' + (isFav ? ' is-active' : '');
+      document.getElementById('tabProf').className = 'tab-item' + (!isFav && !isSignedOut ? ' is-active' : '');
+
+      document.getElementById('screenBody').innerHTML = isFav
+        ? renderFavouritesHtml(state.mode, state.favourites, state.toast)
+        : renderProfileHtml(state.mode, state.theme, state.toast);
+    }
+
+    function removeMockFav(mealId) {
+      state.favourites = state.favourites.filter((m) => m.mealId !== mealId);
+      state.toast = `Mock removal: removed mealId ${mealId} from favourites.`;
+      render();
+    }
+
+    function restoreMockFavs() {
+      state.favourites = [...INITIAL_MOCK_FAVOURITES];
+      state.toast = 'Restored sample mock favourites.';
+      setMode('fav-populated');
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.toast = '';
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === mode));
+      });
+      render();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnLight').setAttribute('aria-pressed', String(theme === 'light'));
+      document.getElementById('btnDark').setAttribute('aria-pressed', String(theme === 'dark'));
+      render();
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => setMode(b.getAttribute('data-mode')));
+    });
+
+    document.querySelectorAll('[data-width]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const w = b.getAttribute('data-width');
+        document.querySelectorAll('[data-width]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        document.getElementById('deviceFrame').className = `device width-${w}`;
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
