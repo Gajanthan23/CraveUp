@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveUp — Visual Design System Reference</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --color-primary: #BA4828;
+      --color-primary-pressed: #96381F;
+      --color-on-primary: #FFFFFF;
+      --color-background: #FAF7F2;
+      --color-surface: #FFFFFF;
+      --color-surface-subtle: #F2ECE4;
+      --color-text-primary: #211D19;
+      --color-text-secondary: #746B62;
+      --color-placeholder: #746B62;
+      --color-border: #E5DDD4;
+      --color-border-interactive: #8F857A;
+      --color-focus-border: #BA4828;
+      --color-disabled-bg: #EAE4DC;
+      --color-disabled-fg: #635B53;
+      --color-chip-bg: #FFFFFF;
+      --color-chip-text: #211D19;
+      --color-selected-chip-bg: #BA4828;
+      --color-selected-chip-text: #FFFFFF;
+      --color-success: #28734F;
+      --color-success-surface: #EAF5EF;
+      --color-error: #B83232;
+      --color-error-surface: #FCEEEE;
+      --color-image-placeholder: #EDE6DC;
+      --color-favourite-active: #BA4828;
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-12: 48px;
+      --space-16: 64px;
+
+      --radius-card: 16px;
+      --radius-button: 14px;
+      --radius-input: 12px;
+      --radius-pill: 999px;
+      --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-primary: #F28A65;
+      --color-primary-pressed: #D97653;
+      --color-on-primary: #171512;
+      --color-background: #171512;
+      --color-surface: #24211E;
+      --color-surface-subtle: #2F2B27;
+      --color-text-primary: #FAF7F2;
+      --color-text-secondary: #BDB3A8;
+      --color-placeholder: #A89E93;
+      --color-border: #403A34;
+      --color-border-interactive: #8A8177;
+      --color-focus-border: #F28A65;
+      --color-disabled-bg: #2E2A26;
+      --color-disabled-fg: #9E958B;
+      --color-chip-bg: #24211E;
+      --color-chip-text: #FAF7F2;
+      --color-selected-chip-bg: #F28A65;
+      --color-selected-chip-text: #171512;
+      --color-success: #75C99B;
+      --color-success-surface: #1B2E24;
+      --color-error: #FF8585;
+      --color-error-surface: #331E1E;
+      --color-image-placeholder: #2F2B27;
+      --color-favourite-active: #F28A65;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-system);
+      background: var(--color-background);
+      color: var(--color-text-primary);
+      font-size: 16px;
+      line-height: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-5) var(--space-16);
+    }
+
+    .notice-bar {
+      background: var(--color-surface-subtle);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-input);
+      padding: var(--space-3) var(--space-4);
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-6);
+    }
+
+    .notice-bar strong { color: var(--color-text-primary); }
+
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-bottom: var(--space-6);
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: var(--space-8);
+    }
+
+    .wordmark {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 40px;
+      letter-spacing: -0.02em;
+      color: var(--color-text-primary);
+    }
+
+    .wordmark-accent { color: var(--color-primary); }
+
+    .tagline {
+      margin: var(--space-1) 0 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+    }
+
+    .theme-switch {
+      display: inline-flex;
+      gap: var(--space-2);
+      background: var(--color-surface);
+      padding: var(--space-1);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border-interactive);
+    }
+
+    .theme-btn {
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    section {
+      margin-bottom: var(--space-12);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 30px;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .swatch {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-input);
+      overflow: hidden;
+    }
+
+    .swatch-color {
+      height: 56px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: var(--space-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .swatch-meta {
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .swatch-name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    .swatch-hex {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--color-text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Typography */
+    .type-list {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .type-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .type-row:last-child { border-bottom: none; }
+
+    .type-spec {
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Spacing */
+    .spacing-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-4);
+      display: grid;
+      gap: var(--space-3);
+    }
+
+    .space-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+
+    .space-label {
+      width: 64px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .space-bar {
+      height: 14px;
+      border-radius: 4px;
+      background: var(--color-primary);
+    }
+
+    /* Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: var(--space-3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-button);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    .btn-primary:hover,
+    .btn-primary.is-pressed {
+      background: var(--color-primary-pressed);
+    }
+
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      border-color: var(--color-border-interactive);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-primary);
+    }
+
+    .btn-destructive {
+      background: var(--color-error-surface);
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
+
+    .btn-disabled {
+      background: var(--color-disabled-bg);
+      color: var(--color-disabled-fg);
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Inputs & SearchBar */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 52px;
+      padding: 0 var(--space-4);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-interactive);
+      border-radius: var(--radius-input);
+    }
+
+    .input-box.is-focused {
+      border: 2px solid var(--color-focus-border);
+    }
+
+    .input-box.is-error {
+      border: 1.5px solid var(--color-error);
+    }
+
+    .input-box.is-disabled {
+      background: var(--color-disabled-bg);
+      border-color: var(--color-border);
+      color: var(--color-disabled-fg);
+    }
+
+    .input-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--color-text-primary);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 24px;
+      width: 100%;
+    }
+
+    .input-box input::placeholder {
+      color: var(--color-placeholder);
+    }
+
+    .field-error {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-error);
+    }
+
+    .field-helper {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+    }
+
+    /* Filter Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .chip {
+      min-height: 48px;
+      padding: 0 var(--space-4);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-chip-bg);
+      color: var(--color-chip-text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      cursor: pointer;
+    }
+
+    .chip.is-selected {
+      background: var(--color-selected-chip-bg);
+      border-color: var(--color-selected-chip-bg);
+      color: var(--color-selected-chip-text);
+    }
+
+    .chip.is-disabled {
+      background: var(--color-disabled-bg);
+      border-color: var(--color-border);
+      color: var(--color-disabled-fg);
+      cursor: not-allowed;
+    }
+
+    /* Recipe Cards & FavouriteButton */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .recipe-card {
+      position: relative;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .recipe-card-main {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .recipe-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--color-image-placeholder);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--space-4);
+      text-align: center;
+    }
+
+    .recipe-body {
+      padding: var(--space-4);
+      padding-right: 68px;
+    }
+
+    .recipe-title {
+      margin: 0 0 var(--space-1);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 22px;
+      color: var(--color-text-primary);
+    }
+
+    .recipe-meta {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+    }
+
+    .mock-pill {
+      display: inline-block;
+      margin-top: var(--space-2);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--color-surface-subtle);
+      color: var(--color-text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+    }
+
+    .fav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid var(--color-border-interactive);
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+    }
+
+    .fav-btn.is-active {
+      border-color: var(--color-favourite-active);
+      background: var(--color-surface-subtle);
+      color: var(--color-favourite-active);
+    }
+
+    .fav-btn.is-plain {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .fav-btn.is-disabled {
+      background: var(--color-disabled-bg);
+      border-color: var(--color-border);
+      color: var(--color-disabled-fg);
+      cursor: not-allowed;
+    }
+
+    .recipe-card-fav-slot {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+    }
+
+    .fav-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-4);
+    }
+
+    .fav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    /* States */
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .state-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      padding: var(--space-6) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-3);
+    }
+
+    .state-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-surface-subtle);
+      color: var(--color-text-primary);
+    }
+
+    .state-icon.is-error {
+      background: var(--color-error-surface);
+      color: var(--color-error);
+    }
+
+    .state-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 24px;
+    }
+
+    .state-msg {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--color-text-secondary);
+      max-width: 280px;
+    }
+
+    /* Side-by-Side Theme Preview */
+    .dual-theme {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .theme-preview-box {
+      background: var(--color-background);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border-interactive);
+      border-radius: var(--radius-card);
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .icon-lg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .icon-filled {
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="notice-bar" role="note">
+      <strong>Static Design Reference Only:</strong> This self-contained HTML artifact previews CraveUp's Phase 02.4 finalized design tokens and component contracts. It is <strong>not</strong> the React Native runtime app, and all recipe cards show <strong>mock placeholder content</strong>.
+    </div>
+
+    <header class="hero">
+      <div>
+        <h1 class="wordmark">Crave<span class="wordmark-accent">Up</span></h1>
+        <p class="tagline">Discover. Cook. Enjoy. &middot; Contemporary Culinary Editorial</p>
+      </div>
+      <div class="theme-switch" role="group" aria-label="Theme preview mode">
+        <button class="theme-btn" id="btnLight" type="button" aria-pressed="true" onclick="setTheme('light')">Light Theme</button>
+        <button class="theme-btn" id="btnDark" type="button" aria-pressed="false" onclick="setTheme('dark')">Dark Theme</button>
+      </div>
+    </header>
+
+    <!-- 1. Colour Palette -->
+    <section aria-labelledby="sec-colors">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-colors">Colour Palette (Active Theme Tokens)</h2>
+        <p class="section-subtitle">WCAG 2.1 AA verified &middot; Toggle theme above to inspect both palettes</p>
+      </div>
+      <div class="swatch-grid" id="swatchGrid"></div>
+    </section>
+
+    <!-- 2. Side-by-Side Light & Dark Comparison -->
+    <section aria-labelledby="sec-dual">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-dual">Light &amp; Dark Theme Side-by-Side</h2>
+        <p class="section-subtitle">Dark Mode is the optional bonus feature (DEC-004, Phase 07)</p>
+      </div>
+      <div class="dual-theme">
+        <div class="theme-preview-box" data-theme="light">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Light Mode</strong>
+            <span class="section-subtitle">#FAF7F2 canvas</span>
+          </div>
+          <div class="chip-row">
+            <span class="chip is-selected" style="display:inline-flex;align-items:center;">All</span>
+            <span class="chip" style="display:inline-flex;align-items:center;">Seafood</span>
+          </div>
+          <button class="btn btn-primary" type="button">Sign In (onPrimary #FFFFFF)</button>
+          <div class="field-error">Invalid username or password.</div>
+        </div>
+        <div class="theme-preview-box" data-theme="dark">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>Dark Mode</strong>
+            <span class="section-subtitle">#171512 canvas</span>
+          </div>
+          <div class="chip-row">
+            <span class="chip is-selected" style="display:inline-flex;align-items:center;">All</span>
+            <span class="chip" style="display:inline-flex;align-items:center;">Seafood</span>
+          </div>
+          <button class="btn btn-primary" type="button">Sign In (onPrimary #171512)</button>
+          <div class="field-error">Invalid username or password.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Typography Scale -->
+    <section aria-labelledby="sec-type">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-type">Typography Scale</h2>
+        <p class="section-subtitle">Native platform system fonts with accessibility scaling preserved</p>
+      </div>
+      <div class="type-list">
+        <div class="type-row"><span style="font-size:32px;font-weight:700;line-height:40px;">Display — CraveUp</span><span class="type-spec">32 / 700 / LH 40</span></div>
+        <div class="type-row"><span style="font-size:28px;font-weight:700;line-height:36px;">Heading 1 — Discover Meals</span><span class="type-spec">28 / 700 / LH 36</span></div>
+        <div class="type-row"><span style="font-size:22px;font-weight:600;line-height:30px;">Heading 2 — Garlic Butter Salmon</span><span class="type-spec">22 / 600 / LH 30</span></div>
+        <div class="type-row"><span style="font-size:18px;font-weight:600;line-height:24px;">Heading 3 — Ingredients</span><span class="type-spec">18 / 600 / LH 24</span></div>
+        <div class="type-row"><span style="font-size:16px;font-weight:600;line-height:22px;">Card Title — Creamy Tomato Penne</span><span class="type-spec">16 / 600 / LH 22</span></div>
+        <div class="type-row"><span style="font-size:16px;font-weight:400;line-height:24px;">Body — Simmer gently for 15 minutes until fragrant.</span><span class="type-spec">16 / 400 / LH 24</span></div>
+        <div class="type-row"><span style="font-size:14px;font-weight:400;line-height:20px;color:var(--color-text-secondary);">Body Small — Seafood &middot; Mediterranean</span><span class="type-spec">14 / 400 / LH 20</span></div>
+        <div class="type-row"><span style="font-size:12px;font-weight:500;line-height:18px;color:var(--color-text-secondary);">Caption — 12 ingredients</span><span class="type-spec">12 / 500 / LH 18</span></div>
+        <div class="type-row"><span style="font-size:16px;font-weight:600;line-height:22px;color:var(--color-primary);">Button — Clear Search &amp; Filters</span><span class="type-spec">16 / 600 / LH 22</span></div>
+      </div>
+    </section>
+
+    <!-- 4. Spacing Scale -->
+    <section aria-labelledby="sec-spacing">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-spacing">Spacing &amp; Layout Tokens</h2>
+        <p class="section-subtitle">Screen inset: 20 &middot; Section gap: 24 &middot; Card gap: 12 &middot; Radii: 16/14/12 &middot; Min target: 48</p>
+      </div>
+      <div class="spacing-panel">
+        <div class="space-row"><span class="space-label">4px</span><div class="space-bar" style="width:8px;"></div></div>
+        <div class="space-row"><span class="space-label">8px</span><div class="space-bar" style="width:16px;"></div></div>
+        <div class="space-row"><span class="space-label">12px</span><div class="space-bar" style="width:24px;"></div></div>
+        <div class="space-row"><span class="space-label">16px</span><div class="space-bar" style="width:32px;"></div></div>
+        <div class="space-row"><span class="space-label">24px</span><div class="space-bar" style="width:48px;"></div></div>
+        <div class="space-row"><span class="space-label">32px</span><div class="space-bar" style="width:64px;"></div></div>
+        <div class="space-row"><span class="space-label">48px</span><div class="space-bar" style="width:96px;"></div></div>
+        <div class="space-row"><span class="space-label">64px</span><div class="space-bar" style="width:128px;"></div></div>
+      </div>
+    </section>
+
+    <!-- 5. Buttons -->
+    <section aria-labelledby="sec-buttons">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-buttons">Buttons (AppButton)</h2>
+        <p class="section-subtitle">Minimum height 52px &middot; Radius 14px</p>
+      </div>
+      <div class="btn-grid">
+        <button class="btn btn-primary" type="button">Primary Action</button>
+        <button class="btn btn-primary is-pressed" type="button">Primary Pressed</button>
+        <button class="btn btn-primary" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Signing In...</button>
+        <button class="btn btn-secondary" type="button">Secondary Action</button>
+        <button class="btn btn-ghost" type="button">Ghost Link</button>
+        <button class="btn btn-destructive" type="button">Log Out</button>
+        <button class="btn btn-disabled" type="button" disabled>Disabled Action</button>
+      </div>
+    </section>
+
+    <!-- 6. Form Inputs & SearchBar -->
+    <section aria-labelledby="sec-inputs">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-inputs">Form Inputs &amp; SearchBar</h2>
+        <p class="section-subtitle">Minimum height 52px &middot; Radius 12px &middot; High-contrast borderInteractive</p>
+      </div>
+      <div class="input-grid">
+        <div class="field">
+          <label class="field-label" for="inp-default">Username (Default)</label>
+          <div class="input-box"><input id="inp-default" type="text" placeholder="Enter DummyJSON username" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="inp-focus">Password (Focused)</label>
+          <div class="input-box is-focused"><input id="inp-focus" type="password" value="••••••••" aria-label="Password focused preview" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="inp-error">Email (Validation Error)</label>
+          <div class="input-box is-error"><input id="inp-error" type="email" value="invalid-email" /></div>
+          <span class="field-error">Please enter a valid email address.</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="inp-search">SearchBar (Populated)</label>
+          <div class="input-box">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="inp-search" type="search" value="Salmon" aria-label="Search recipes" />
+            <button type="button" aria-label="Clear search query" style="border:none;background:transparent;color:var(--color-text-secondary);min-width:36px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <span class="field-helper">400 ms debounce (DEC-002)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Filter Chips -->
+    <section aria-labelledby="sec-chips">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-chips">Category Filter Chips (FilterChip)</h2>
+        <p class="section-subtitle">48px touch target height &middot; Click chips to preview selection state</p>
+      </div>
+      <div class="chip-row" id="chipRow">
+        <button class="chip is-selected" type="button" aria-pressed="true">All</button>
+        <button class="chip" type="button" aria-pressed="false">Seafood</button>
+        <button class="chip" type="button" aria-pressed="false">Chicken</button>
+        <button class="chip" type="button" aria-pressed="false">Pasta</button>
+        <button class="chip" type="button" aria-pressed="false">Vegetarian</button>
+        <button class="chip is-disabled" type="button" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <!-- 8. Recipe Cards (Mock Content) & Favourite Buttons -->
+    <section aria-labelledby="sec-cards">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-cards">Recipe Cards &amp; Favourite Buttons (Mock Recipe Content)</h2>
+        <p class="section-subtitle">Sibling non-nested FavouriteButton &middot; No fabricated ratings, calories, or cook times</p>
+      </div>
+      <div class="card-grid" style="margin-bottom:var(--space-4);">
+        <article class="recipe-card">
+          <button class="recipe-card-main" type="button" aria-label="Open mock recipe: Teriyaki Salmon Casserole">
+            <div class="recipe-thumb">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>16:10 Authentic TheMealDB Photo Slot</span>
+            </div>
+            <div class="recipe-body">
+              <h3 class="recipe-title">Teriyaki Salmon Casserole</h3>
+              <p class="recipe-meta">Seafood &middot; Japanese</p>
+              <span class="mock-pill">Mock Recipe Content</span>
+            </div>
+          </button>
+          <div class="recipe-card-fav-slot">
+            <button class="fav-btn is-active" type="button" aria-label="Remove Teriyaki Salmon Casserole from favourites" aria-pressed="true">
+              <svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <article class="recipe-card">
+          <button class="recipe-card-main" type="button" aria-label="Open mock recipe: Spicy Arrabiata Penne">
+            <div class="recipe-thumb">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>16:10 Category Summary / Fallback Slot</span>
+            </div>
+            <div class="recipe-body">
+              <h3 class="recipe-title">Spicy Arrabiata Penne</h3>
+              <p class="recipe-meta">Vegetarian</p>
+              <span class="mock-pill">Mock Recipe Content</span>
+            </div>
+          </button>
+          <div class="recipe-card-fav-slot">
+            <button class="fav-btn" type="button" aria-label="Add Spicy Arrabiata Penne to favourites" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <div class="fav-showcase">
+        <div class="fav-item">
+          <button class="fav-btn" type="button" aria-label="Add to favourites">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span>Surface Default</span>
+        </div>
+        <div class="fav-item">
+          <button class="fav-btn is-active" type="button" aria-label="Remove from favourites" aria-pressed="true">
+            <svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span>Surface Active</span>
+        </div>
+        <div class="fav-item">
+          <button class="fav-btn is-plain is-active" type="button" aria-label="Plain active favourite" aria-pressed="true">
+            <svg class="icon icon-filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span>Plain Active</span>
+        </div>
+        <div class="fav-item">
+          <button class="fav-btn is-disabled" type="button" disabled aria-label="Disabled favourite">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </button>
+          <span>Disabled</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Loading, Error & Empty States -->
+    <section aria-labelledby="sec-states">
+      <div class="section-header">
+        <h2 class="section-title" id="sec-states">Async &amp; Feedback States</h2>
+        <p class="section-subtitle">LoadingState, ErrorState (Retry), and EmptyState / No Search Results</p>
+      </div>
+      <div class="state-grid">
+        <div class="state-card">
+          <div class="state-icon" style="color:var(--color-primary);">
+            <span class="spinner" style="width:24px;height:24px;border-width:3px;" aria-hidden="true"></span>
+          </div>
+          <h3 class="state-title">Loading Recipes</h3>
+          <p class="state-msg">Fetching fresh meal ideas from TheMealDB...</p>
+        </div>
+
+        <div class="state-card">
+          <div class="state-icon is-error">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h3 class="state-title">Unable to Load Recipes</h3>
+          <p class="state-msg">Check your Wi-Fi or mobile connection and try again.</p>
+          <button class="btn btn-primary" type="button">Try Again</button>
+        </div>
+
+        <div class="state-card">
+          <div class="state-icon">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <h3 class="state-title">No Matching Recipes</h3>
+          <p class="state-msg">No recipes matched &ldquo;sushi&rdquo; in Dessert.</p>
+          <button class="btn btn-secondary" type="button">Clear Search &amp; Filters</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const palettes = {
+      light: [
+        ['primary', '#BA4828', '#FFFFFF'],
+        ['primaryPressed', '#96381F', '#FFFFFF'],
+        ['onPrimary', '#FFFFFF', '#211D19'],
+        ['background', '#FAF7F2', '#211D19'],
+        ['surface', '#FFFFFF', '#211D19'],
+        ['textPrimary', '#211D19', '#FAF7F2'],
+        ['textSecondary', '#746B62', '#FFFFFF'],
+        ['border', '#E5DDD4', '#211D19'],
+        ['borderInteractive', '#8F857A', '#FFFFFF'],
+        ['disabledBg', '#EAE4DC', '#635B53'],
+        ['success', '#28734F', '#FFFFFF'],
+        ['error', '#B83232', '#FFFFFF'],
+      ],
+      dark: [
+        ['primary', '#F28A65', '#171512'],
+        ['primaryPressed', '#D97653', '#171512'],
+        ['onPrimary', '#171512', '#FAF7F2'],
+        ['background', '#171512', '#FAF7F2'],
+        ['surface', '#24211E', '#FAF7F2'],
+        ['textPrimary', '#FAF7F2', '#171512'],
+        ['textSecondary', '#BDB3A8', '#171512'],
+        ['border', '#403A34', '#FAF7F2'],
+        ['borderInteractive', '#8A8177', '#171512'],
+        ['disabledBg', '#2E2A26', '#9E958B'],
+        ['success', '#75C99B', '#171512'],
+        ['error', '#FF8585', '#171512'],
+      ]
+    };
+
+    function renderSwatches(theme) {
+      const grid = document.getElementById('swatchGrid');
+      grid.innerHTML = palettes[theme].map(([name, hex, ink]) => `
+        <div class="swatch">
+          <div class="swatch-color" style="background:${hex};color:${ink};">${hex}</div>
+          <div class="swatch-meta">
+            <div class="swatch-name">${name}</div>
+            <div class="swatch-hex">${hex}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnLight').setAttribute('aria-pressed', String(theme === 'light'));
+      document.getElementById('btnDark').setAttribute('aria-pressed', String(theme === 'dark'));
+      renderSwatches(theme);
+    }
+
+    document.getElementById('chipRow').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn || btn.disabled) return;
+      document.querySelectorAll('#chipRow .chip:not(:disabled)').forEach((c) => {
+        c.classList.remove('is-selected');
+        c.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('is-selected');
+      btn.setAttribute('aria-pressed', 'true');
+    });
+
+    renderSwatches('light');
+  </script>
+</body>
+</html>
