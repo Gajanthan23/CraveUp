@@ -296,9 +296,9 @@ export type SavedRecipeSummary = {
   - *Add / Remove & Duplicate Prevention:* Adding checks `mealId` uniqueness before inserting; removing filters by `mealId`; all three screens stay instantaneously synchronized.
   - *Startup Restoration & User Isolation:* After `/auth/me` validates the session and resolves `userId`, the app hydrates `craveup:favourites:<userId>`. Switching accounts loads only the newly signed-in user's collection.
   - *Logout Preservation:* Logout clears active **in-memory** Redux favourites without deleting `craveup:favourites:<userId>` on disk, so signing back into the same account restores saved recipes.
-  - *Missing or Malformed Storage Data:* Absent keys initialize cleanly to `[]`; corrupted JSON or invalid shapes are caught safely, normalized/reset to `[]` without crashing, and surfaced with a non-blocking recovery notice if appropriate.
-  - *Honest Persistence Failure Handling:* Never report a successful persistent save when `AsyncStorage.setItem` fails. Apply a deterministic **rollback-with-retry** strategy: revert Redux state to the last confirmed persisted snapshot and present a clear error notice with a **Retry** action so UI and storage never silently diverge.
-  - *Stale Async Write Prevention:* Serialize `AsyncStorage.setItem` operations per user (using an in-order write queue or monotonic revision counter) so a slower earlier write can never overwrite a newer favourite toggle.
+  - *Malformed Data vs. Temporary Storage Read Failures:* Absent keys initialize cleanly to `[]`. Distinguish **malformed stored data** (corrupted JSON or invalid schema → safely recover/normalize to `[]` without crashing, with a non-blocking recovery notice) from **temporary storage read failures** (`AsyncStorage.getItem` I/O exception → do **not** overwrite the stored key with `[]`; surface a retryable `ErrorState` so persisted favourites remain intact).
+  - *Honest Persistence Failure Handling:* Never report a successful persistent save when `AsyncStorage.setItem` fails. Apply a revision-tracked **rollback-with-retry** strategy: revert only if the failed write still corresponds to the latest pending revision, ensuring a failed earlier write **never** overwrites or rolls back a newer successful operation, while surfacing a clear error notice with a **Retry** action.
+  - *Stale Async Write Prevention:* Serialize `AsyncStorage.setItem` operations per user (in-order write queue with monotonic revision counter) so a slower earlier write cannot overwrite a newer favourite toggle.
 
 ### 5.3 Favourites Screen-State Matrix
 

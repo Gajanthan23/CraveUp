@@ -5,7 +5,7 @@
 This document maps every CraveUp requirement defined in [product-requirements.md](./product-requirements.md) to the official **IN3210 Mobile Applications Development — Assignment 2** marking rubric.
 
 - Only the official top-level rubric categories and mark totals are listed below; **no unofficial sub-mark breakdowns are invented**.
-- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.8** (planning and design documentation only — application features have not yet been built).
+- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.9** (planning and design review complete — application features have not yet been built).
 - Every requirement will transition to `Completed` only after implementation and verification on a physical iPhone (Expo Go) and/or automated checks.
 
 ---
@@ -33,7 +33,7 @@ This document maps every CraveUp requirement defined in [product-requirements.md
 > **Note:** Phase numbers below represent the planned incremental execution roadmap for CraveUp and align with the approved choices in [technical-decisions.md](./technical-decisions.md).
 
 - **Phase 00 – 01:** Expo Go connectivity, Fast Refresh verification, and GitHub repository initialization *(completed prior to Phase 02)*.
-- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, visual design system, and complete screen specifications *(in progress — currently Phase 02.8)*.
+- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, visual design system, complete screen specifications, and final PR review *(Phase 02.9 ready for PR review)*.
 - **Phase 03:** Core project architecture, design tokens, Redux Toolkit store setup, ESLint, and navigation scaffolding.
 - **Phase 04:** Authentication implementation (DummyJSON login, simulated registration, validation, SecureStore persistence, logout).
 - **Phase 05:** Authentication feature testing (validation tests, login/registration/SecureStore/logout verification) and TheMealDB recipe discovery feed.

@@ -86,6 +86,7 @@ Implement deterministic Smart Search orchestration powered by RTK Query and a **
 - When browsing a specific category with an empty search box, `filter.php?c=<category>` returns summary items without `strArea`, so recipe cards display the active category label gracefully while Recipe Details always fetches full details via `lookup.php?i=<id>`.
 
 ### Verification Strategy
+- Verify the actual live behaviour and payload shape of the default discovery endpoint (`GET /search.php?s=`) during **Phase 06** implementation (not yet executed against the live API during Phase 02).
 - Automated unit tests verifying `meals: null` normalization, combined search + category filtering logic, and debounce/filter edge cases.
 - Manual verification on a physical iPhone (Expo Go) testing rapid typing (400 ms debounce) and rapid query/category switches to confirm stale responses never overwrite current results, zero-result recovery with one-tap Clear/Reset, and offline Retry behavior.
 
@@ -175,7 +176,9 @@ CraveUp supports authentication via DummyJSON (where different demo users may si
 ### Selected Approach
 1. **User-Keyed Storage:** Persist each user's favourite recipe summaries (`SavedRecipeSummary`) in `AsyncStorage` keyed by the authenticated user's ID (`craveup:favourites:<userId>`).
 2. **Logout Cleanup:** On confirmed logout, clear active in-memory user-specific state (Redux `favourites` slice) without deleting the user's persisted `craveup:favourites:<userId>` collection.
-3. **Honest Failure & Stale-Write Protection:** Never claim a persistent save succeeded when `AsyncStorage.setItem` rejects; roll back to the last persisted state with Retry feedback, and serialize async writes per user so slower writes cannot overwrite newer favourite toggles.
+3. **Honest Failure, Storage Error Distinction & Stale-Write Protection:**
+   - Distinguish **malformed stored data** (corrupted JSON / invalid schema → safely normalize/recover to `[]` without crashing) from **temporary storage read failures** (`AsyncStorage.getItem` I/O error → preserve existing disk data and render retryable `ErrorState` without overwriting storage).
+   - Never claim a persistent save succeeded when `AsyncStorage.setItem` rejects; serialize async writes per user with revision tracking so failed earlier writes **cannot** overwrite or roll back newer successful operations.
 4. **Strict Token Separation:** Never store authentication tokens alongside favourites in `AsyncStorage`; tokens remain strictly isolated in Expo SecureStore (`DEC-003`).
 
 ### Alternatives Considered
