@@ -128,6 +128,27 @@ This document provides a truthful, chronological record of how AI tools were use
   - `docs/planning/technical-decisions.md`
   - `AI_USAGE.md`
 
+### Phase 02.6V — Physical iPhone Verification of Expo Go & Static Previews (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git status on `docs/02-product-design` (`338b59b`), detected the updated laptop Wi-Fi IPv4 (`172.20.10.2`), restarted Expo Go (`exp://172.20.10.2:8081`) with an updated scannable QR code artifact, and served strictly allowlisted static HTML files from `docs/design/wireframes/` via a temporary local Node.js HTTP script outside the repository (`http://172.20.10.2:8080`).
+- **Human Verification Scope:**
+  - The student confirmed on their physical iPhone that Expo Go connectivity (`App.tsx` verification screen) and the existing static HTML design previews (`design-system-preview.html`, `auth-preview.html`, `home-preview.html`) were satisfactory. This was **design preview and Expo Go connectivity verification only**, not native React Native feature testing.
+
+### Phase 02.7 — Recipe Details Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing design-system, navigation, user-flow, and planning specifications.
+  - Extended `docs/design/screen-specifications.md` with Section 4 — Recipe Details screen design (`MainStack.RecipeDetails` outside bottom tabs, continuous scrolling layout, `{ mealId: string }` route contract, `lookup.php?i=<mealId>` endpoint and error/malformed/not-found distinction, Phase 07 normalization contract for `strIngredient1..20`/`strMeasure1..20` and preserved instruction paragraphs, `DEC-005` shared Redux favourite rules, and the 10-state screen matrix).
+  - Created a self-contained static HTML visual reference (`docs/design/wireframes/details-preview.html`) using finalized CSS custom properties, Feather SVGs, Light/Dark switching, 360px/390px/680px viewports, interactive favourite toggling, and 7 selectable screen states with clearly labelled mock content and zero external dependencies or API calls.
+  - Verified `details-preview.html` statically via an outside-repo Node.js script (zero external asset URLs, valid inline JS syntax, all 7 state render paths and null-measurement handling passing); live Chrome DevTools rendering remained unavailable in this session and physical iPhone confirmation of `details-preview.html` is pending student review.
+  - Aligned `docs/planning/rubric-traceability.md` (`NAV-05`, `API-04`, `API-05` scheduled for Phase 07 Recipe Details & normalization utility; statuses kept `Not Started`) and updated the local outside-repo HTTP preview server allowlist to serve `details-preview.html`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/details-preview.html`
+  - `docs/planning/rubric-traceability.md`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
