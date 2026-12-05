@@ -75,7 +75,7 @@
     1. A primary `Pressable` wrapping the recipe image and title/metadata body (`onPress={() => onPress(mealId)}`).
     2. A sibling `FavouriteButton` placed in an independent action slot (either top-right overlaid container outside the card `Pressable`, or in a dedicated right-hand sibling column beside the title block) so tapping the favourite action **never** bubbles to or unintentionally triggers `RecipeDetails` navigation.
 - **Accessibility Requirements:** Card `Pressable` exposes `accessibilityRole="button"` and `accessibilityLabel="Open recipe: <title>"`; sibling `FavouriteButton` exposes its own independent button label and favourite state; image errors remain gracefully accessible without broken alt text.
-- **Responsive Behaviour:** Full-width fluid card (`width: '100%'`) separated by `cardGap` (`12`); `aspectRatio: 1.6` scales cleanly across screen widths; dish title wraps up to 2 lines (`numberOfLines={2}`) with flexible container height.
+- **Responsive Behaviour:** Single-column full-width cards (`width: '100%'`) on compact and regular portrait phones (`< 600` pt/dp), transitioning to a two-column grid (`flex: 1` per column with `cardGap: 12` horizontal/vertical spacing) on wider mobile/tablet viewports (`≥ 600` pt/dp). `aspectRatio: 1.6` scales cleanly across widths; dish title wraps up to 2 lines (`numberOfLines={2}`) with flexible container height. Never fire per-card `lookup.php` detail requests from a list to fill omitted `filter.php` fields.
 
 ---
 

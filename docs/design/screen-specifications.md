@@ -1,6 +1,6 @@
 # CraveUp — Screen Specifications
 
-> **Design Status:** Phase 02.5 authentication screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), `DEC-001`, and `DEC-003`. These are pre-implementation design specifications only; **no React Native screens or authentication APIs have been implemented yet**.
+> **Design Status:** Phase 02.5 – Phase 02.6 screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), `DEC-001`, `DEC-002`, and `DEC-003`. These are pre-implementation design specifications only; **no React Native screens, Redux state, or API integrations have been implemented yet**.
 
 ---
 
@@ -101,4 +101,70 @@ Vertical scrollable hierarchy (top to bottom, `screenPaddingHorizontal: 20`, fie
 | **Submitting** | `"Create account"` displays loading spinner (`"Creating account..."`); inputs and back/login links disabled while `POST /users/add` is in flight. |
 | **API Error** | Loading stops; `errorSurface` banner shows clear network/API failure message while preserving entered values for easy retry. |
 | **Successful Simulated Registration** | `POST /users/add` succeeds; **no artificial token** and **no fake authenticated session** are created (`DEC-003`). `successSurface` banner confirms simulated registration and clearly restates DummyJSON's non-persistence limitation. |
-| **Return to Login** | User is returned to `AuthStack.Login` (automatically after confirmation or via `"Continue to Sign in"` CTA) with `{ notice }` reminding them to sign in using supported DummyJSON credentials. |
+| **Return to Login** | User is returned to `AuthStack.Login` (automatically after confirmation or via `"Continue to Sign in"` CTA) with `{ notice: 'registration_simulated' }` reminding them to sign in using supported DummyJSON credentials. |
+
+---
+
+## 3. Home Screen (`MainTabs.Home`)
+
+### 3.1 Purpose & Layout Structure
+
+Primary recipe discovery and Smart Search tab rendered inside `MainTabs` (`Home`, `Favourites`, `Profile`).
+
+Vertical layout hierarchy inside `ScreenContainer` (`padded: true`, owning a single `FlatList` with `ListHeaderComponent` so the search header scrolls naturally with the collection):
+
+1. **Brand & User Header:** Compact row displaying the `CraveUp` wordmark (`h2`, `22/600`, terracotta accent on `"Up"`) and authenticated user greeting (`"Hi, <firstName>"`, `bodySmall`, `textSecondary`), followed by the discovery heading `"What are you craving?"` (`h1`, `28/700`).
+2. **SearchBar (`SEARCH-01`):** Full-width editorial search input (`minHeight: 52`, `inputRadius: 12`, leading Feather `search`, conditional trailing clear `x` button ≥ `48 × 48` when `rawQuery.length > 0`).
+3. **Category Filter Chips (`SEARCH-02`):** Horizontally scrollable `FilterChip` strip (`minHeight: 48`, `gap: 8`) starting with **`"All"` selected by default**, followed by real category names fetched from TheMealDB (`GET /list.php?c=list` or `GET /categories.php`). No horizontal viewport overflow on compact phones.
+4. **Results SectionHeader:** Displays contextual title (e.g., `"Discover Recipes"`, `"Seafood Recipes"`, `"Results for \"salmon\""`, or `"Salmon in Seafood"`) and actual item count (e.g., `"8 recipes"`) **only when displayed results correspond to the current settled query**.
+5. **Responsive Recipe Collection (`FlatList`):**
+   - **Compact / Regular Portrait Mobile (`< 600` pt/dp):** Single-column full-width `RecipeCard` stack (`cardGap: 12`).
+   - **Wider Viewports (`≥ 600` pt/dp):** Responsive two-column `RecipeCard` grid (`numColumns={2}`, `cardGap: 12`).
+   - Tapping a card navigates via `navigation.navigate('RecipeDetails', { mealId })` passing **only** `{ mealId: string }`.
+   - *Optional UX Enhancement (not compulsory):* Lightweight pull-to-refresh (`RefreshControl`) may be added during Phase 06 to re-run the active query cleanly.
+6. **Bottom Tab Navigation:** Persistent `MainTabs` bar with Feather icons (`Home` active in `primary`, `Favourites`, `Profile`), ≥ `48`-unit targets, and safe-area bottom inset.
+7. **Explicit Scope Restraint:** No promotional hero carousels, ordering/cart controls, star ratings, cooking times, or calorie/nutrition badges unsupported by TheMealDB.
+
+### 3.2 RecipeCard Behaviour on Home
+
+Follows the `RecipeCard` contract in [component-specifications.md](./component-specifications.md#4-recipecard):
+
+- **API Payload Awareness:** Full results from `search.php?s=...` display `strCategory` and `strArea` (e.g., `"Seafood · Japanese"`). Summary results from `filter.php?c=<category>` omit `strArea` and display the active category label cleanly without firing per-card `lookup.php` detail requests or inventing missing fields.
+- **Photography & Failure Handling:** `16:10` `resizeMode="cover"` thumbnails over `imagePlaceholder`; missing/failed images fall back to a centered Feather `image` icon (`24`, `textSecondary`).
+- **Favourite Isolation:** `FavouriteButton` (`48 × 48`, Feather `heart`) sits as a non-nested sibling to the card `Pressable` so saving/unsaving never triggers `RecipeDetails` navigation; long titles wrap up to 2 lines cleanly without colliding with the favourite slot.
+
+### 3.3 Smart Search Interaction Design (`DEC-002`)
+
+| Aspect | Specification |
+| :--- | :--- |
+| **Input & Normalization** | `rawQuery` updates immediately on every keystroke for zero typing lag. Trimmed empty or whitespace-only text (`rawQuery.trim() === ''`) is normalized to `""` (treated as no search). |
+| **Debounce (`400 ms`)** | A `400 ms` debounce updates `debouncedQuery` from `rawQuery.trim()`. Tapping the clear (`x`) button immediately resets both `rawQuery` and `debouncedQuery` to `""` without waiting 400 ms. |
+| **Query Routing** | 1) `debouncedQuery === '' && category === 'All'` → `GET /search.php?s=` (default discovery subset; free API is not a complete paginated catalogue).<br/>2) `debouncedQuery === '' && category !== 'All'` → `GET /filter.php?c=<category>`.<br/>3) `debouncedQuery !== ''` → `GET /search.php?s=<debouncedQuery>`, then filter returned meals client-side by `strCategory === category` when `category !== 'All'`. |
+| **Category Chip Responsiveness** | Tapping a category chip while `debouncedQuery !== ''` immediately re-filters the active name-search results locally without triggering a new name-search network request. Tapping a chip while `debouncedQuery === ''` switches cleanly between `filter.php` and default `search.php?s=`. |
+| **Null & Error Separation** | `transformResponse` normalizes TheMealDB `meals: null` into `[]`. Rejected network/HTTP errors (`isError`) render `ErrorState` + Retry — clearly separated from legitimate zero-match `[]` results (`EmptyState`). |
+| **Recovery Actions** | `SearchBar` provides clear-search (`x`) to reset text only; `EmptyState` (no results) provides one-tap `"Clear Search & Filters"` resetting both search text and active category to `"All"`. |
+
+#### Stale-Result Protection (`currentData`, `isFetching`, and `rawQuery` vs. `debouncedQuery`)
+
+Neither a `400 ms` debounce nor RTK Query caching alone automatically prevents every stale-UI scenario:
+
+1. **Pending Debounce Gap (`isDebouncing = rawQuery.trim() !== debouncedQuery`):** Immediately after the user edits text, the previous query's results are still in memory while the 400 ms timer is counting down. Never relabel old cards or old result counts under the new `rawQuery` string; show a subtle pending/searching indicator or keep labels bound strictly to settled results until the debounced query resolves.
+2. **In-Flight Argument Transition (`currentData` vs. `data`):** In RTK Query hooks (`useSearchMealsQuery`, `useGetMealsByCategoryQuery`), `data` retains the *previous* argument's cached payload while a new argument is loading, whereas **`currentData`** is `undefined` until the exact active argument resolves. Home must derive displayed recipes from **`currentData`** (not `data`): whenever `currentData === undefined && isFetching`, render the search-loading state rather than showing old meals under a new search heading or category chip.
+3. **Rapid Query Verification:** Phase 06 implementation and QA must explicitly verify rapid text edits and fast category switching to confirm older responses never overwrite newer results.
+
+### 3.4 Home Screen-State Matrix
+
+| # | State | Condition | UI Presentation & Recovery |
+| :-: | :--- | :--- | :--- |
+| 1 | **Initial Loading** | First Home load with no settled `currentData` (`isLoading`) | `SearchBar` and header remain anchored; centered `LoadingState` (`"Loading recipes..."`) occupies the list region. |
+| 2 | **Default Recipe Results** | `debouncedQuery === ''`, `category === 'All'`, `currentData.length > 0` | `"All"` chip active; `SectionHeader` (`"Discover Recipes"` + count); responsive `RecipeCard` list. |
+| 3 | **Debouncing / Search Pending** | `rawQuery.trim() !== debouncedQuery` | Subtle inline pending indicator (`SearchBar` or results status caption `"Searching..."`); never displays a misleading new query heading over old cards. |
+| 4 | **Search Loading** | `isFetching && currentData === undefined` for active search/category | Search bar and category chips stay interactive; compact `LoadingState` replaces stale cards until exact `currentData` resolves. |
+| 5 | **Search Results** | `debouncedQuery !== ''`, `category === 'All'`, `currentData.length > 0` | `SectionHeader` shows query + count; cards display full `strCategory` / `strArea` metadata; clear (`x`) available. |
+| 6 | **Selected Category Results** | `debouncedQuery === ''`, `category !== 'All'`, `currentData.length > 0` | Active category chip highlighted (`selectedChipBackground` / `selectedChipText`); summary cards show active category label cleanly. |
+| 7 | **Combined Search & Category** | `debouncedQuery !== ''`, `category !== 'All'`, filtered `currentData.length > 0` | Both search text and active chip visibly set; `SectionHeader` shows `"<query> in <category>"` + filtered count. |
+| 8 | **No Matching Recipes** | Settled query (`debouncedQuery !== ''` or `category !== 'All'`) yields `0` items | `EmptyState` (`search` icon, active query/category copy, one-tap `"Clear Search & Filters"` button restoring default list). |
+| 9 | **Empty Default Collection** | Settled default discovery (`''` + `'All'`) returns `0` items without error | `EmptyState` (`book-open` icon, `"No recipes available right now"`, `"Refresh"` action calling `refetch()`). |
+| 10 | **Network / API Error & Retry** | Active query rejects (`isError`) | `ErrorState` (`wifi-off` / `alert-circle` icon, plain-language connectivity message, `"Try Again"` button calling `refetch()`); clearly distinct from Empty/No-Results. |
+| 11 | **Failed Recipe Image** | Card `strMealThumb` missing or triggers `onError` | Card stays intact; `16:10` image slot renders `imagePlaceholder` with centered Feather `image` icon (`24`, `textSecondary`). |
+| 12 | **Favourite Persistence Failure** | `AsyncStorage` write rejects during `FavouriteButton` toggle | Heart toggles safely in Redux session state without crashing; non-blocking inline/toast-style error banner informs the user that saving locally failed and can be retried. |
