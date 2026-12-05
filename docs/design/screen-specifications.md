@@ -1,6 +1,6 @@
 # CraveUp — Screen Specifications
 
-> **Design Status:** Phase 02.5 – Phase 02.7 screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), `DEC-001`–`DEC-003`, and `DEC-005`. These are pre-implementation design specifications only; **no React Native screens, Redux state, normalization utilities, or API integrations have been implemented yet**.
+> **Design Status:** Phase 02.5 – Phase 02.8 screen design contracts aligned with [design-system.md](./design-system.md), [component-specifications.md](./component-specifications.md), [navigation.md](./navigation.md), and `DEC-001`–`DEC-005`. These are pre-implementation design specifications only; **no React Native screens, Redux slices, storage services, or API integrations have been implemented yet**.
 
 ---
 
@@ -167,7 +167,7 @@ Neither a `400 ms` debounce nor RTK Query caching alone automatically prevents e
 | 9 | **Empty Default Collection** | Settled default discovery (`''` + `'All'`) returns `0` items without error | `EmptyState` (`book-open` icon, `"No recipes available right now"`, `"Refresh"` action calling `refetch()`). |
 | 10 | **Network / API Error & Retry** | Active query rejects (`isError`) | `ErrorState` (`wifi-off` / `alert-circle` icon, plain-language connectivity message, `"Try Again"` button calling `refetch()`); clearly distinct from Empty/No-Results. |
 | 11 | **Failed Recipe Image** | Card `strMealThumb` missing or triggers `onError` | Card stays intact; `16:10` image slot renders `imagePlaceholder` with centered Feather `image` icon (`24`, `textSecondary`). |
-| 12 | **Favourite Persistence Failure** | `AsyncStorage` write rejects during `FavouriteButton` toggle | Heart toggles safely in Redux session state without crashing; non-blocking inline/toast-style error banner informs the user that saving locally failed and can be retried. |
+| 12 | **Favourite Persistence Failure** | `AsyncStorage` write rejects during `FavouriteButton` toggle | Do not report a persistent save; roll back to last persisted state (or mark unsaved with Retry) and display a clear inline `errorSurface` notice so UI and storage remain truthful and consistent. |
 
 ---
 
@@ -255,4 +255,109 @@ export type NormalizedRecipeDetails = {
 | 7 | **Failed Recipe Image** | `imageUrl` is null or image `onError` fires | Hero frame keeps its aspect ratio with `imagePlaceholder` background and centered Feather `image` icon (`24`, `textSecondary`) — zero layout jump. |
 | 8 | **Saved Favourite** | `mealId` present in Redux `favourites` slice | Header `FavouriteButton` shows filled/accented Feather `heart` (`favouriteActive`) with `surfaceSubtle` ring and `selected: true`. |
 | 9 | **Unsaved Favourite** | `mealId` absent from Redux `favourites` slice | Header `FavouriteButton` shows outlined Feather `heart` (`textPrimary`) with `selected: false`. |
-| 10 | **Favourite Persistence Failure** | `AsyncStorage` write fails after toggling favourite | Redux session state remains intact; non-blocking `errorSurface` notice warns that local saving failed and allows retry. |
+| 10 | **Favourite Persistence Failure** | `AsyncStorage` write fails after toggling favourite | Do not claim the save persisted; roll back to last persisted state (or surface an explicit Retry action) with an `errorSurface` notice keeping Redux state and storage consistent. |
+
+---
+
+## 5. Favourites Screen (`MainTabs.Favourites`)
+
+### 5.1 Purpose & Layout Structure
+
+Displays the authenticated user's saved recipes in a calm, distraction-free collection reusing `Home`'s visual rhythm and `RecipeCard` contract.
+
+Vertical layout hierarchy inside `ScreenContainer` (`padded: true`, owning a single `FlatList`):
+
+1. **Screen Header:** Heading **`"Your favourites"`** (`h1`, `28/700`), concise supporting text (`body`, `textSecondary`, e.g., *"Saved recipes ready whenever you cook."*), and actual saved-recipe count (e.g., `"3 saved recipes"`, shown when populated).
+2. **Persistence Error Banner *(conditional)*:** Clear `errorSurface`/`error` notice with Feather `alert-circle` and **Retry** action if reading or writing favourites fails.
+3. **Responsive Saved Collection (`FlatList`):** Reuses `RecipeCard` with the exact same responsive layout as `Home` (single-column `< 600` pt/dp, two-column `≥ 600` pt/dp, `cardGap: 12`):
+   - Authentic `16:10` recipe image over `imagePlaceholder` with Feather `image` failed-image fallback.
+   - Dish title (2-line wrap) and available factual metadata (`category` / `cuisine` only).
+   - Non-nested sibling `FavouriteButton` (`48 × 48`, Feather `heart`) removing the recipe from the saved collection without triggering Details navigation.
+   - Tapping the card pressable region navigates to `RecipeDetails({ mealId })` passing strictly `{ mealId: string }`.
+4. **Bottom Tab Navigation:** Persistent `MainTabs` bar with `Favourites` selected (`primary`).
+5. **Explicit Scope Restraint:** Do **not** add search inputs, sorting dropdowns, custom collections/folders, or extra filtering controls inside `Favourites`.
+
+### 5.2 Favourites Data & Persistence Contract (`DEC-005` — Planned for Phase 08)
+
+```ts
+// Documentation-only summary model (planned implementation: Phase 08)
+export type SavedRecipeSummary = {
+  mealId: string;
+  name: string;
+  imageUrl: string | null;
+  category?: string;
+  cuisine?: string;
+};
+```
+
+- **Why Summary Data Is Stored:** Persisting `SavedRecipeSummary` allows `Favourites` to render immediately after an app restart without issuing `N` individual `lookup.php?i=<mealId>` API calls. Opening any card still passes strictly `{ mealId }` to `RecipeDetails` for full ingredient/instruction retrieval.
+- **Single Source of Truth & Storage Key:** A single shared Redux `favourites` slice drives `Home`, `RecipeDetails`, and `Favourites`. Persistence uses `@react-native-async-storage/async-storage` under the user-scoped key **`craveup:favourites:<userId>`** (strictly isolated per authenticated user ID; authentication tokens are **never** stored alongside favourites).
+- **Operational Guarantees:**
+  - *Add / Remove & Duplicate Prevention:* Adding checks `mealId` uniqueness before inserting; removing filters by `mealId`; all three screens stay instantaneously synchronized.
+  - *Startup Restoration & User Isolation:* After `/auth/me` validates the session and resolves `userId`, the app hydrates `craveup:favourites:<userId>`. Switching accounts loads only the newly signed-in user's collection.
+  - *Logout Preservation:* Logout clears active **in-memory** Redux favourites without deleting `craveup:favourites:<userId>` on disk, so signing back into the same account restores saved recipes.
+  - *Missing or Malformed Storage Data:* Absent keys initialize cleanly to `[]`; corrupted JSON or invalid shapes are caught safely, normalized/reset to `[]` without crashing, and surfaced with a non-blocking recovery notice if appropriate.
+  - *Honest Persistence Failure Handling:* Never report a successful persistent save when `AsyncStorage.setItem` fails. Apply a deterministic **rollback-with-retry** strategy: revert Redux state to the last confirmed persisted snapshot and present a clear error notice with a **Retry** action so UI and storage never silently diverge.
+  - *Stale Async Write Prevention:* Serialize `AsyncStorage.setItem` operations per user (using an in-order write queue or monotonic revision counter) so a slower earlier write can never overwrite a newer favourite toggle.
+
+### 5.3 Favourites Screen-State Matrix
+
+| State | Condition | UI Presentation & Recovery |
+| :--- | :--- | :--- |
+| **Populated Collection** | Hydrated, `items.length > 0` | `"Your favourites"` heading, supporting text, live count, responsive `RecipeCard` list with active `FavouriteButton` removal and `mealId` navigation. |
+| **Empty Collection** | Hydrated, `items.length === 0` | `EmptyState` (Feather `heart` icon, guidance copy, `"Explore recipes"` `AppButton` switching to `Home` tab). |
+| **Restoring / Loading** | Initial `AsyncStorage` hydration in progress | Centered `LoadingState` (`"Loading your favourites..."`) without flashing the empty state prematurely. |
+| **Local Storage Failure** | `AsyncStorage.getItem` or `setItem` rejects | Read error shows `ErrorState` with `"Try Again"` re-reading `craveup:favourites:<userId>`; write error rolls back to last persisted state and displays an `errorSurface` notice with Retry. |
+| **Failed Recipe Image** | Saved `imageUrl` missing or fails `onError` | Card stays intact; `16:10` image area renders `imagePlaceholder` + centered Feather `image` icon (`24`). |
+
+---
+
+## 6. Profile Screen (`MainTabs.Profile`)
+
+### 6.1 Purpose & Layout Structure
+
+Displays read-only authenticated user identity, optional appearance settings (`DEC-004`), and secure session sign-out.
+
+Vertical layout hierarchy inside `ScreenContainer` (`scrollable: true`, `padded: true`, `sectionSpacing: 24`):
+
+1. **Screen Header:** Heading **`"Profile"`** (`h1`, `28/700`).
+2. **Account Identity Card (`surface`, `border`, `cardRadius: 16`):**
+   - **Avatar:** Circular `64 × 64` API-provided avatar image (`user.image`) over `imagePlaceholder`; if missing or `onError` fires, renders an accessible **initials fallback** circle (e.g., `"EJ"` derived from `firstName` + `lastName`, `surfaceSubtle`/`primary` high-contrast styling).
+   - **Identity Copy:** Authenticated user's display name (`h2`, `22/600`), `@username` (`bodySmall`, `textSecondary`), and read-only account fields supplied by DummyJSON (e.g., email when present). Never invent missing profile attributes and **never display authentication tokens, passwords, or unnecessary personal information**.
+3. **Appearance Section (`DEC-004` — Optional Bonus Deferred to Phase 11):**
+   - `SectionHeader` (`"Appearance"`).
+   - Accessible Dark Mode toggle row (`surface`, `border`, `cardRadius: 16`, `minHeight: 52`) with Feather `moon`/`sun` icon (`20`), `"Dark Mode"` label, supporting caption, and accessible switch (`accessibilityRole="switch"`, `accessibilityState={{ checked: isDark }}`).
+4. **Session / Sign-Out Action:**
+   - Optional logout-error banner (`errorSurface`/`error`) if SecureStore token clearing fails.
+   - Full-width destructive `AppButton` (`variant="destructive"`, label `"Sign out"`, Feather `log-out`, `minHeight: 52`).
+5. **Footer Branding:** Restrained `CraveUp` wordmark (`h3` / `body`) and tagline `"Discover. Cook. Enjoy."` (`bodySmall`, `textSecondary`).
+6. **Bottom Tab Navigation:** Persistent `MainTabs` bar with `Profile` selected (`primary`).
+7. **Explicit Scope Restraint:** Do **not** include non-functional profile editing, password-reset forms, or notification settings.
+
+### 6.2 Authentication & Logout Consistency (`DEC-003`, `DEC-005`)
+
+- **Logout Confirmation:** Tapping `"Sign out"` opens a clear confirmation prompt (`"Sign out of CraveUp?"` with `"Cancel"` and `"Sign out"` actions) to prevent accidental sign-outs.
+- **Confirmed Logout Sequence:**
+  1. Enter **Logout In Progress** state (`"Signing out..."`, controls disabled).
+  2. Delete the stored token from **Expo SecureStore** (`SecureStore.deleteItemAsync`).
+  3. **If SecureStore deletion fails:** Do **not** fake a successful logout or transition away while the token may remain stored. Exit loading into a clear **Logout Error** banner explaining that secure session clearing failed, offering **Retry Sign Out**.
+  4. **Once SecureStore deletion succeeds:** Clear active Redux auth state (`unauthenticated`, `user = null`), clear active in-memory user-specific favourites (while preserving `craveup:favourites:<userId>` in `AsyncStorage`), reset auth API cache, and let `RootNavigator` unmount `MainStack` and mount `AuthStack` (`Login`) — preventing back-navigation into any authenticated screen.
+- **Implementation Phasing:** Core authentication and logout implementation belong to **Phase 05**; favourites-specific in-memory clearing and persistence integration complete in **Phase 08**.
+
+### 6.3 Appearance Settings (`DEC-004` — Optional Bonus, Phase 11)
+
+- Switches cleanly between the verified Light and Dark semantic palettes in [design-system.md](./design-system.md) across all screens, cards, inputs, icons, status bar, and React Navigation chrome.
+- Persists user preference in `AsyncStorage` (e.g., `craveup:theme`, separate from SecureStore) and restores it at startup, defaulting safely to `light` if storage is empty or unreadable.
+- **Status:** Deferred to **Phase 11 — Persistent Dark Mode** after all compulsory functionality is complete and verified; **not implemented**.
+
+### 6.4 Profile Screen-State Matrix
+
+| State | Condition | UI Presentation & Recovery |
+| :--- | :--- | :--- |
+| **Authenticated Default** | Valid session in Redux | Displays user avatar (or initials fallback), display name, `@username`, read-only email, Appearance section, `"Sign out"` button, and CraveUp branding. |
+| **Avatar Fallback** | `user.image` absent or fails `onError` | Clean circular initials badge (`firstName` + `lastName` initials, or first letter of username) with zero broken-image icon clutter. |
+| **Dark Mode Toggle *(Phase 11 Bonus)*** | User toggles Appearance switch | Updates theme tokens immediately across the UI and persists preference to `AsyncStorage`. |
+| **Logout Confirmation** | User taps `"Sign out"` | Confirmation dialog with `"Cancel"` (dismisses safely) and `"Sign out"` (starts secure sign-out). |
+| **Logout In Progress** | SecureStore token deletion executing | `"Sign out"` shows loading spinner (`"Signing out..."`), preventing duplicate taps or tab switching. |
+| **Logout Failure** | `SecureStore.deleteItemAsync` throws | Stays on `Profile`, shows `errorSurface` banner explaining session clearing failed, and provides `"Retry Sign Out"` — never fabricating a successful logout. |
+| **Signed Out** | SecureStore cleared & Redux reset | `MainStack` unmounts and `AuthStack` (`Login`) mounts cleanly; back gesture cannot return to `Profile`. |
