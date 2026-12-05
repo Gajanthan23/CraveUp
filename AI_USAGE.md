@@ -110,6 +110,24 @@ This document provides a truthful, chronological record of how AI tools were use
   - `docs/planning/technical-decisions.md`
   - `AI_USAGE.md`
 
+### Phase 02.6 — Home and Smart Search Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing design-system, component, navigation, and decision documents.
+  - Extended `docs/design/screen-specifications.md` with the Home screen specification, RecipeCard API-payload guidance (summary vs. full responses, no per-card `lookup.php` calls, sibling non-nested `FavouriteButton`), Smart Search interaction rules (`400 ms` debounce, whitespace normalization, `DEC-002` query routing, `currentData` / `isFetching` / `rawQuery`-vs-`debouncedQuery` stale-result protection), and the 12-state Home screen-state matrix; added a targeted responsive layout note to `RecipeCard` in `docs/design/component-specifications.md`.
+  - Created a self-contained static HTML wireframe (`docs/design/wireframes/home-preview.html`) using finalized CSS custom properties, Feather SVGs, Light/Dark switching, 360px/390px/680px responsive viewport switching (1-col & 2-col), 6 selectable states, and clearly labelled local mock search/category filtering (with simulated local 400 ms preview debounce distinct from runtime RTK Query).
+  - Verified `home-preview.html` statically via Node.js (zero external URLs, valid inline JS syntax, and 6/6 mock filter assertions passing); live Chrome DevTools visual inspection remained unavailable in this session and was not claimed.
+  - Tightened `AuthStackParamList.Login` in `docs/design/navigation.md` (and aligned `user-flows.md` / `screen-specifications.md`) to use a typed predefined `LoginNoticeCode` union (`'registration_simulated' | 'session_expired'`) prohibiting credentials/tokens/private data in route params, and scheduled authentication feature testing for Phase 05 across `rubric-traceability.md` and `technical-decisions.md`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/component-specifications.md`
+  - `docs/design/wireframes/home-preview.html`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples

@@ -23,7 +23,7 @@ Vertical content hierarchy (top to bottom, `sectionSpacing: 24`, form field gap 
 
 1. **Brand Header:** `CraveUp` wordmark (`display`, `32/700`, terracotta accent on `"Up"`) and tagline `"Discover. Cook. Enjoy."` (`bodySmall`, `textSecondary`), optionally paired with a restrained, compact culinary photography header band (`imagePlaceholder` fallback, `cardRadius: 16`, no decorative overlays or fabricated ratings).
 2. **Welcome Intro:** Heading `"Welcome back"` (`h1`, `28/700`) and concise supporting text (`body`, `textSecondary`).
-3. **Contextual Notice Banner *(conditional)*:** Displays either a `successSurface`/`success` banner when redirected from simulated Registration (`route.params?.notice`) or an `errorSurface`/`error` banner when redirected after an expired session (`401`/`403`).
+3. **Contextual Notice Banner *(conditional)*:** Maps the optional predefined `route.params?.notice` (`LoginNoticeCode`: `'registration_simulated' | 'session_expired'`) to static UI copy — rendering a `successSurface`/`success` banner after simulated registration or an `errorSurface`/`error` banner after an expired session. Never accepts credentials, tokens, or private user data via route params.
 4. **Login Form (`AppTextInput`):**
    - **Username:** Visible label `"Username"`, `autoCapitalize="none"`, `autoCorrect={false}`, `returnKeyType="next"`, `textContentType="username"`.
    - **Password:** Visible label `"Password"`, `secureTextEntry` toggled via trailing Feather `eye` / `eye-off` button (`48 × 48` hit area), `returnKeyType="done"`, `textContentType="password"`.

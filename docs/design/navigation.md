@@ -58,8 +58,10 @@ import type { NavigatorScreenParams, CompositeScreenProps } from '@react-navigat
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
+export type LoginNoticeCode = 'registration_simulated' | 'session_expired';
+
 export type AuthStackParamList = {
-  Login: { notice?: string } | undefined;
+  Login: { notice?: LoginNoticeCode } | undefined;
   Register: undefined;
 };
 
@@ -92,7 +94,7 @@ export type MainTabScreenProps<T extends keyof MainTabParamList> =
 
 - `RecipeDetails` accepts **strictly `{ mealId: string }`** (matching TheMealDB's `idMeal`).
 - Complete recipe objects (`strMeal`, `strInstructions`, etc.) are **never** serialized into route parameters; `RecipeDetails` independently fetches the meal record via RTK Query (`lookup.php?i=<mealId>`).
-- `Login` optionally accepts `{ notice?: string }` so `Register` can redirect to `Login` with a clear simulated-registration banner without global alert hacks.
+- `Login` optionally accepts only a predefined `LoginNoticeCode` identifier (`{ notice?: 'registration_simulated' | 'session_expired' }`), mapped to static UI copy inside `Login`. Passwords, tokens, registration credentials, and private user information must **never** be passed in route parameters.
 
 ---
 

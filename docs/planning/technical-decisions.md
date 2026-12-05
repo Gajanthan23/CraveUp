@@ -14,7 +14,7 @@ This document records the core architectural and technical decisions approved du
 | :--- | :--- | :--- | :--- | :--- |
 | `DEC-001` | Navigation Architecture | React Navigation (`native-stack` + `bottom-tabs`) with explicit TypeScript param lists; no Expo Router | Phase 03 – Phase 05 | Approved — Not Yet Implemented |
 | `DEC-002` | Smart Search Strategy | 400 ms debounce, mode-specific TheMealDB endpoints, client-side category filtering on non-empty search, `null` → `[]` normalization, stale-response protection | Phase 05 – Phase 06 | Approved — Not Yet Implemented |
-| `DEC-003` | Simulated Registration & Token Persistence | DummyJSON `POST /users/add` → limitation notice → redirect to Login; real login via DummyJSON credentials; actual tokens persisted only in Expo SecureStore | Phase 04 | Approved — Not Yet Implemented |
+| `DEC-003` | Simulated Registration & Token Persistence | DummyJSON `POST /users/add` → limitation notice → redirect to Login; real login via DummyJSON credentials; actual tokens persisted only in Expo SecureStore | Phase 04 (impl) & Phase 05 (auth testing) | Approved — Not Yet Implemented |
 | `DEC-004` | Optional Bonus Feature | Persistent Dark Mode; centralized theme tokens planned from Phase 03; toggle & persistence built only after compulsory scope is verified | Phase 03 (tokens) & Phase 11 — Persistent Dark Mode (bonus toggle) | Approved — Not Yet Implemented |
 | `DEC-005` | User-Scoped Favourite Ownership | Persist favourites in `AsyncStorage` keyed by authenticated user ID; clear in-memory favourites on logout without deleting saved collection; never store tokens with favourites | Phase 08 — Favourites and Persistence | Approved — Not Yet Implemented |
 
@@ -95,7 +95,7 @@ Implement deterministic Smart Search orchestration powered by RTK Query and a **
 
 - **Status:** Approved — Not Yet Implemented
 - **Related Requirements:** `AUTH-01`, `AUTH-02`, `AUTH-03`, `AUTH-04`, `AUTH-05`, `AUTH-06`
-- **Planned Implementation Phase:** Phase 04 (Authentication, Validation, and SecureStore Persistence)
+- **Planned Implementation Phase:** Phase 04 (Authentication, Validation, and SecureStore implementation) and **Phase 05** (Authentication feature testing)
 
 ### Context
 The assignment requires both Login and Registration flows powered by DummyJSON, secure token persistence via Expo SecureStore, and honest handling of DummyJSON's mock-API behavior. DummyJSON's `POST /users/add` endpoint simulates creating a user and returns a mock response, but it does **not** persist new users to DummyJSON's database — so a newly registered account cannot subsequently authenticate through `POST /auth/login`.
@@ -121,9 +121,9 @@ During Phase 02.1 planning, an initial draft floated creating a locally generate
 ### Trade-offs
 - Users completing the simulated registration form must log in on the Login screen using supported DummyJSON credentials rather than signing in with their newly submitted username/password. Clear in-app helper messaging and README documentation mitigate any confusion.
 
-### Verification Strategy
-- Automated unit tests covering Login and Register validation rules.
-- Manual end-to-end tests on a physical iPhone (Expo Go):
+### Verification Strategy (Scheduled for Phase 05)
+- Automated unit tests covering Login and Register validation rules (Phase 05).
+- Manual end-to-end tests on a physical iPhone (Expo Go) during Phase 05:
   - Submit valid Register form → confirm `POST /users/add` succeeds, limitation notice is displayed clearly, no token is written to SecureStore, and app redirects to Login.
   - Log in with valid DummyJSON credentials → confirm actual token is persisted in SecureStore, user name is displayed, session survives full app restart, and Logout clears SecureStore completely.
 - Static code review confirming tokens are never written to `AsyncStorage`.

@@ -96,7 +96,7 @@ flowchart TD
   1. Client-side validation checks required fields (e.g., first name, last name, username, email format, password length).
   2. App sends validated payload to DummyJSON `POST /users/add`.
   3. On simulated success (`200`/`201`), app creates **no artificial token** and **no simulated local authenticated session**.
-  4. App redirects to `Login` passing `{ notice }` explaining that registration is simulated by DummyJSON (new accounts are not saved server-side) and directing the user to sign in with supported DummyJSON credentials.
+  4. App redirects to `Login` passing only the predefined notice code `{ notice: 'registration_simulated' }` (never passing passwords, tokens, credentials, or private user fields in route params), prompting `Login` to display static guidance explaining DummyJSON's non-persistence and directing the user to sign in with supported DummyJSON credentials.
 - **Alternative / Error Paths:**
   - *Validation failure:* Inline error messages prevent submission.
   - *Network/API failure:* Displays recoverable error on `Register` without clearing user inputs.
