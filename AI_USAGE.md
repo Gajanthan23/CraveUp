@@ -149,6 +149,22 @@ This document provides a truthful, chronological record of how AI tools were use
   - `docs/planning/rubric-traceability.md`
   - `AI_USAGE.md`
 
+### Phase 02.8 — Favourites and Profile Screen Design (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing planning, navigation, user-flow, and screen specifications.
+  - Extended `docs/design/screen-specifications.md` with Section 5 (Favourites screen design, `SavedRecipeSummary` model, `craveup:favourites:<userId>` user-scoped `AsyncStorage` persistence contract, rollback-with-retry on write failure, serialized stale-write protection, and state matrix) and Section 6 (Profile screen design, read-only DummyJSON identity with avatar initials fallback, `DEC-004` Phase 11 Dark Mode appearance settings, and confirmed logout with truthful SecureStore failure recovery).
+  - Created a combined self-contained HTML wireframe (`docs/design/wireframes/favourites-profile-preview.html`) supporting 4 Favourites states (including interactive mock removal and Explore recipes CTA) and 6 Profile/Logout states (including initials fallback, Light/Dark switch, logout confirmation, loading, error+retry, and simulated signed-out view) with Feather SVGs, finalized tokens, and zero external dependencies or API/token handling.
+  - Verified `favourites-profile-preview.html` statically via an outside-repo Node.js script (zero external assets, valid inline JS syntax, all 10 states + empty-removal fallback + initials badge + logout retry passing); live Chrome DevTools rendering remained unavailable in this session, and physical iPhone verification of both `details-preview.html` (Phase 02.7) and `favourites-profile-preview.html` (Phase 02.8) remains pending student confirmation.
+  - Aligned `craveup:favourites:<userId>`, honest persistence rollback/stale-write rules, and truthful logout failure handling across `docs/planning/technical-decisions.md`, `docs/design/user-flows.md`, and `docs/planning/rubric-traceability.md`, and updated the outside-repo local HTTP preview server allowlist to serve `favourites-profile-preview.html`.
+- **Files Produced / Updated:**
+  - `docs/design/screen-specifications.md`
+  - `docs/design/wireframes/favourites-profile-preview.html`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/design/user-flows.md`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples

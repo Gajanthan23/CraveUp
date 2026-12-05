@@ -173,9 +173,10 @@ The assignment rubric offers up to 5 additional bonus marks for **one** selected
 CraveUp supports authentication via DummyJSON (where different demo users may sign in on the same device) and persistent favourites across app restarts. Storing all favourites under a single global `AsyncStorage` key would leak one user's saved recipes to another user after logout/login, whereas deleting all stored favourites on logout would discard a user's collection unnecessarily if they sign back in.
 
 ### Selected Approach
-1. **User-Keyed Storage:** Persist each user's favourite recipe summaries in `AsyncStorage` keyed by the authenticated user's ID (e.g., `craveup:favourites:user:<userId>`).
-2. **Logout Cleanup:** On logout, clear active in-memory user-specific state (Redux `favourites` slice) without deleting the user's persisted `AsyncStorage` collection.
-3. **Strict Token Separation:** Never store authentication tokens alongside favourites in `AsyncStorage`; tokens remain strictly isolated in Expo SecureStore (`DEC-003`).
+1. **User-Keyed Storage:** Persist each user's favourite recipe summaries (`SavedRecipeSummary`) in `AsyncStorage` keyed by the authenticated user's ID (`craveup:favourites:<userId>`).
+2. **Logout Cleanup:** On confirmed logout, clear active in-memory user-specific state (Redux `favourites` slice) without deleting the user's persisted `craveup:favourites:<userId>` collection.
+3. **Honest Failure & Stale-Write Protection:** Never claim a persistent save succeeded when `AsyncStorage.setItem` rejects; roll back to the last persisted state with Retry feedback, and serialize async writes per user so slower writes cannot overwrite newer favourite toggles.
+4. **Strict Token Separation:** Never store authentication tokens alongside favourites in `AsyncStorage`; tokens remain strictly isolated in Expo SecureStore (`DEC-003`).
 
 ### Alternatives Considered
 1. **Single global `AsyncStorage` key shared across all sessions:** Simpler, but mixes favourites across different DummyJSON accounts on the same device.

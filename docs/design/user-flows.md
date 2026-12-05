@@ -204,7 +204,7 @@ flowchart TD
   2. Heart icon state and accessibility state update instantaneously on the current screen and stay synchronized across `Home`, `RecipeDetails`, and `Favourites`.
   3. Updated favourites list for the active `userId` is persisted asynchronously to `AsyncStorage` (`DEC-005`).
 - **Alternative / Error Paths:**
-  - *`AsyncStorage` write fails:* Redux state remains usable for the current session while surfacing a non-blocking warning/fallback message explaining that local persistence failed (never crashing the app).
+  - *`AsyncStorage` write fails:* Do not report a persistent save; roll back to the last confirmed persisted state (or mark unsaved with Retry) and display a clear error notice while serializing async writes so stale writes never overwrite newer toggles.
 - **Expected Result:** Immediate, synchronized bookmark toggling across all screens with persistent local storage.
 - **Requirement IDs:** `FAV-01`, `FAV-03`, `STATE-01`, `STATE-02`, `UI-02`
 
@@ -242,7 +242,7 @@ flowchart TD
   2. App resets Redux auth state (`unauthenticated`, `user = null`), clears active in-memory user-specific state (in-memory favourites array and active search/filter state), and resets RTK Query auth cache while leaving the persisted user-keyed favourites entry intact in `AsyncStorage` (`DEC-005`).
   3. `RootNavigator` unmounts `MainStack` and mounts `AuthStack` (`Login`).
 - **Alternative / Error Paths:**
-  - *SecureStore delete throws an error:* App still clears in-memory auth state and retries/logs cleanup safely so the user is not trapped signed in.
+  - *SecureStore delete throws an error:* Do **not** fake a successful logout while the token may remain stored; stay on `Profile` with a clear logout-error banner and a **Retry Sign Out** action.
 - **Expected Result:** User lands on `Login`, back navigation cannot return to authenticated screens, and restarting the app remains logged out.
 - **Requirement IDs:** `AUTH-05`, `NAV-01`, `NAV-03`
 
@@ -276,8 +276,8 @@ RTK Query caches responses per serialized query argument, **but RTK Query cachin
 
 > **Status:** Approved Planning Decision — **Not Yet Implemented** (planned for **Phase 08 — Favourites and Persistence**).
 
-- **User-Scoped Persistence Key:** Persist favourites in `AsyncStorage` keyed by the authenticated DummyJSON user's ID (e.g., `craveup:favourites:user:<userId>`), rather than a single global key shared across accounts.
-- **Logout Behaviour:** On Logout, clear the **in-memory** Redux `favourites` slice (so no user-specific data remains active in memory or leaks to another user), while keeping the saved `AsyncStorage` record under `user:<userId>` intact so the user's favourites return if they log back in later.
+- **User-Scoped Persistence Key:** Persist favourites in `AsyncStorage` keyed by the authenticated DummyJSON user's ID (`craveup:favourites:<userId>`), rather than a single global key shared across accounts.
+- **Logout Behaviour:** On confirmed Logout, clear the **in-memory** Redux `favourites` slice (so no user-specific data remains active in memory or leaks to another user), while keeping the saved `AsyncStorage` record under `craveup:favourites:<userId>` intact so the user's favourites return if they log back in later.
 - **Strict Token Isolation:** Authentication tokens are **never** stored alongside favourites in `AsyncStorage`; tokens remain strictly isolated in **Expo SecureStore** (`DEC-003`).
 
 ---
