@@ -50,6 +50,24 @@ This document provides a truthful, chronological record of how AI tools were use
 - **Human Decisions & Review:**
   - The student resolved the Phase 02.1 open questions by approving React Navigation (`DEC-001`), the 400 ms debounced Smart Search orchestration (`DEC-002`), the DummyJSON `POST /users/add` + redirect-to-Login flow with real tokens only (`DEC-003`), and gating Persistent Dark Mode until after compulsory features pass verification (`DEC-004`).
 
+### Phase 02.3 — Information Architecture and User Flows (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and reviewed existing Phase 02.1–02.2 planning documents.
+  - Drafted `docs/design/navigation.md` detailing the 7-screen inventory, React Navigation hierarchy (`RootNavigator` → `SessionLoading` / `AuthStack` / `MainStack` with `MainTabs` and `RecipeDetails`), documentation-only TypeScript param contracts (`mealId: string`), authentication session validation and error-distinction rules, and a Mermaid navigation diagram.
+  - Drafted `docs/design/user-flows.md` covering all 16 end-to-end user flows, startup and Smart Search Mermaid diagrams, RTK Query `currentData`/active-argument stale-result safeguards, proposed user-scoped favourite ownership (`DEC-005`), and the 9-state application screen-state matrix.
+  - Aligned `docs/planning/product-requirements.md`, `docs/planning/rubric-traceability.md`, `docs/planning/technical-decisions.md`, and `docs/planning/user-analysis.md` to use `mealId` consistently, tighten `DEC-002` stale-result protection, and record proposed `DEC-005`.
+- **Files Produced / Updated:**
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `docs/planning/product-requirements.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/user-analysis.md`
+  - `AI_USAGE.md`
+- **Human Decisions & Review:**
+  - The student defined the target navigation hierarchy, canonical `mealId` parameter contract, strict separation between invalid auth and temporary network errors during bootstrap, explicit stale-result verification requirements, and proposed user-scoped favourite ownership. No runtime code was modified and no user testing or rendering checks were claimed.
+
 ---
 
 ## Genuine AI Correction Examples
