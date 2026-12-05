@@ -15,7 +15,7 @@
 | **Framework & Language** | React Native with Expo (SDK 58) and TypeScript |
 | **Primary Testing Target** | Physical iPhone via Expo Go |
 | **Repository URL** | https://github.com/Gajanthan23/CraveUp.git |
-| **Current Project Phase** | Phase 02.2 — Target Users, PACT Analysis & Technical Decisions |
+| **Current Project Phase** | Phase 02.3 — Information Architecture & User Flows |
 
 ### Requirement Classification Key
 
@@ -80,7 +80,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 | `NAV-02` | `[Compulsory]` | The authenticated experience provides a bottom tab navigator containing **Home** and **Favourites** tabs. |
 | `NAV-03` | `[Proposed Enhancement]` | The bottom tab navigator includes a dedicated **Profile** tab displaying the authenticated user's name/account details, app settings (including the optional dark mode switch), and the **Logout** control. |
 | `NAV-04` | `[Compulsory]` | All navigation routes and route parameters are strictly typed with TypeScript so invalid route names or mismatched parameter types fail at compile time. |
-| `NAV-05` | `[Compulsory]` | Navigating to the **Recipe Details** screen passes **only** the `recipeId` parameter (never the full recipe object); the Details screen independently retrieves the full recipe record using that ID. |
+| `NAV-05` | `[Compulsory]` | Navigating to the **Recipe Details** screen passes **only** the `mealId` parameter (never the full recipe object); the Details screen independently retrieves the full recipe record using that ID. |
 
 ### 6.3 Recipe Discovery and Details (API Integration)
 
@@ -89,7 +89,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 | `API-01` | `[Compulsory]` | The Home screen discovers and displays recipes retrieved from **TheMealDB** public API. |
 | `API-02` | `[Compulsory]` | Each recipe card displays the recipe image, recipe title, and concise supporting metadata/status (such as category, cuisine/area, or a short snippet/status indicator). |
 | `API-03` | `[Compulsory]` | All asynchronous API screens implement explicit **Loading**, **Error** (with a working **Retry** button), and **Empty** states. |
-| `API-04` | `[Compulsory]` | The Recipe Details screen independently fetches full recipe details from TheMealDB (`lookup.php?i=<recipeId>`) using the passed `recipeId`, with its own loading, error/retry, and not-found handling. |
+| `API-04` | `[Compulsory]` | The Recipe Details screen independently fetches full recipe details from TheMealDB (`lookup.php?i=<mealId>`) using the passed `mealId`, with its own loading, error/retry, and not-found handling. |
 | `API-05` | `[Compulsory]` | The Recipe Details screen parses and clearly displays the recipe's hero image, title, metadata (category/area), complete list of **ingredients with measurements**, and readable **cooking instructions**. |
 
 ### 6.4 State Management and Persistence
@@ -104,7 +104,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 | ID | Classification | Requirement Description |
 | :--- | :--- | :--- |
 | `FAV-01` | `[Compulsory]` | Users can add or remove any recipe from Favourites directly from both the **Home** recipe cards and the **Recipe Details** screen, with immediate visual state synchronization across all screens. |
-| `FAV-02` | `[Compulsory]` | The **Favourites** tab lists all saved recipes, supports navigating to Recipe Details (passing only `recipeId`) and removing recipes, and renders a clear empty state with guidance when no favourites exist. |
+| `FAV-02` | `[Compulsory]` | The **Favourites** tab lists all saved recipes, supports navigating to Recipe Details (passing only `mealId`) and removing recipes, and renders a clear empty state with guidance when no favourites exist. |
 | `FAV-03` | `[Compulsory]` | Saved favourites persist across complete application restarts (using `AsyncStorage` synchronized with Redux state). |
 
 ### 6.6 Compulsory Twist — Smart Search
@@ -175,7 +175,7 @@ Home cooks frequently struggle to decide what to prepare when browsing cluttered
 
 ### In Scope
 
-- **Compulsory Assignment Features:** DummyJSON login + simulated registration with validation and SecureStore persistence; separate Auth vs Main navigation with typed routes (`Home`, `Favourites`, `Recipe Details` receiving only `recipeId`); TheMealDB recipe discovery, details (ingredients, measurements, instructions), loading/error/retry/empty states; persistent Favourites toggled from Home and Details; Redux Toolkit + RTK Query; Smart Search (debounced search + category filter chips + combined filtering + no-results state); centralized design tokens + Feather icons + responsive accessible UI; strict TypeScript + feature-based architecture + ESLint + ≥ 3 automated tests; public GitHub history, README (with Key Decisions), truthful `AI_USAGE.md`, and ≤ 3-minute narrated demo video.
+- **Compulsory Assignment Features:** DummyJSON login + simulated registration with validation and SecureStore persistence; separate Auth vs Main navigation with typed routes (`Home`, `Favourites`, `Recipe Details` receiving only `mealId`); TheMealDB recipe discovery, details (ingredients, measurements, instructions), loading/error/retry/empty states; persistent Favourites toggled from Home and Details; Redux Toolkit + RTK Query; Smart Search (debounced search + category filter chips + combined filtering + no-results state); centralized design tokens + Feather icons + responsive accessible UI; strict TypeScript + feature-based architecture + ESLint + ≥ 3 automated tests; public GitHub history, README (with Key Decisions), truthful `AI_USAGE.md`, and ≤ 3-minute narrated demo video.
 - **Proposed Enhancements:** Dedicated `Profile` bottom tab for user identity display, settings, and Logout; keyboard-aware form handling and clean image fallback treatment.
 - **Optional Bonus (Single Selection):** Persistent Dark Mode powered by centralized theme tokens and persisted across restarts.
 
@@ -217,7 +217,7 @@ To keep CraveUp focused, realistic, and strictly aligned with IN3210 Assignment 
 
 1. **DummyJSON Simulated Registration Persistence (`DEC-003`):** Because DummyJSON is a mock REST API, accounts submitted via `POST /users/add` do not persist on DummyJSON's backend. CraveUp clearly communicates this limitation after simulated registration and redirects to Login; actual login requires supported DummyJSON credentials, and no artificial tokens or simulated local sessions are created.
 2. **TheMealDB API Constraints & Smart Search Orchestration (`DEC-002`):** The free TheMealDB API does not provide a complete paginated recipe catalogue or a combined search-and-category endpoint. CraveUp uses a 400 ms debounce and deterministic query routing: default recipe collection when search is empty and category is `"All"`, `filter.php?c=<category>` when search is empty and a specific category is selected, and `search.php?s=<query>` with client-side category filtering when search is non-empty — normalizing `meals: null` to `[]` and ensuring outdated responses cannot overwrite results for the current query.
-3. **TheMealDB Summary vs. Full Payload Shape:** `filter.php?c=<category>` returns only `idMeal`, `strMeal`, and `strMealThumb` (omitting area/instructions). Recipe cards must gracefully display the active category label when summary items are shown, while Recipe Details always calls `lookup.php?i=<recipeId>` independently for complete data.
+3. **TheMealDB Summary vs. Full Payload Shape:** `filter.php?c=<category>` returns only `idMeal`, `strMeal`, and `strMealThumb` (omitting area/instructions). Recipe cards must gracefully display the active category label when summary items are shown, while Recipe Details always calls `lookup.php?i=<mealId>` independently for complete data.
 4. **TheMealDB Ingredient Schema:** Ingredients and measurements are returned as 20 numbered string pairs (`strIngredient1..20`, `strMeasure1..20`) that may contain empty strings, whitespace, or `null`. A dedicated TypeScript parser must normalize and filter valid pairs.
 5. **Public API Availability:** Both DummyJSON and TheMealDB are free public third-party APIs; transient latency or downtime requires robust loading, timeout/error, and retry handling.
 6. **Expo Go Runtime Constraints:** All chosen libraries must remain compatible with Expo Go (SDK 58) on iOS without requiring custom native builds.
@@ -230,7 +230,7 @@ To keep CraveUp focused, realistic, and strictly aligned with IN3210 Assignment 
 CraveUp will be considered ready for final assignment submission only when all of the following criteria are verified on a physical iPhone (Expo Go) and in automated checks:
 
 - [ ] **Authentication:** Valid DummyJSON credentials log in successfully; invalid/empty inputs show clear validation/API errors; simulated registration validates inputs and clearly communicates its simulated nature; authentication token persists in Expo SecureStore across full app reloads; Logout clears SecureStore and Redux state and returns to the Auth flow; authenticated user's name is visible in the app.
-- [ ] **Navigation:** Unauthenticated users cannot access Home, Favourites, Profile, or Recipe Details; authenticated users can switch between Home, Favourites, and Profile bottom tabs; Recipe Details receives only `recipeId` with strict TypeScript route typing and loads recipe data independently.
+- [ ] **Navigation:** Unauthenticated users cannot access Home, Favourites, Profile, or Recipe Details; authenticated users can switch between Home, Favourites, and Profile bottom tabs; Recipe Details receives only `mealId` with strict TypeScript route typing and loads recipe data independently.
 - [ ] **Discovery & Details:** Home displays recipe cards (image, title, category/metadata) from TheMealDB; Loading, Error + Retry, and Empty states work cleanly; Recipe Details displays parsed ingredients with measurements and full cooking instructions.
 - [ ] **State & Favourites:** Redux Toolkit and RTK Query manage app and API state; recipes can be added/removed from Favourites on both Home and Recipe Details with immediate sync; Favourites tab lists saved items and persists across full app restarts.
 - [ ] **Smart Search (Twist):** Typing in search debounces requests; tapping category chips filters recipes; combining a search query and a category chip filters accurately by both criteria; zero-match combinations display a clear no-results state with reset/clear action.

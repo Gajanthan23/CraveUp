@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This document records the core architectural and technical decisions approved during **Phase 02.2** to resolve the open design questions identified in [product-requirements.md](./product-requirements.md).
+This document records the core architectural and technical decisions approved during **Phase 02.2** and proposed/refined in **Phase 02.3** to resolve the design questions identified in [product-requirements.md](./product-requirements.md) and [navigation.md](../design/navigation.md).
 
-> **Implementation Status Notice:** All decisions recorded below are **approved design choices** guiding upcoming implementation phases. They are **not** evidence of completed implementation; runtime code has not yet been modified.
+> **Implementation Status Notice:** All decisions recorded below are **approved or proposed design choices** guiding upcoming implementation phases. They are **not** evidence of completed implementation; runtime code has not yet been modified.
 
 ---
 
@@ -16,6 +16,7 @@ This document records the core architectural and technical decisions approved du
 | `DEC-002` | Smart Search Strategy | 400 ms debounce, mode-specific TheMealDB endpoints, client-side category filtering on non-empty search, `null` → `[]` normalization, stale-response protection | Phase 05 – Phase 06 | Approved — Not Yet Implemented |
 | `DEC-003` | Simulated Registration & Token Persistence | DummyJSON `POST /users/add` → limitation notice → redirect to Login; real login via DummyJSON credentials; actual tokens persisted only in Expo SecureStore | Phase 04 | Approved — Not Yet Implemented |
 | `DEC-004` | Optional Bonus Feature | Persistent Dark Mode; centralized theme tokens planned from Phase 03; toggle & persistence built only after compulsory scope is verified | Phase 03 (tokens) & Phase 07 (bonus toggle) | Approved — Not Yet Implemented |
+| `DEC-005` | User-Scoped Favourite Ownership | Persist favourites in `AsyncStorage` keyed by authenticated user ID; clear in-memory favourites on logout without deleting saved collection; never store tokens with favourites | Phase 06 | Proposed — Not Yet Implemented |
 
 ---
 
@@ -26,10 +27,10 @@ This document records the core architectural and technical decisions approved du
 - **Planned Implementation Phase:** Phase 03 (scaffolding & typed navigators), Phase 04 (Auth flow wiring), Phase 05 (Recipe Details route wiring)
 
 ### Context
-CraveUp was initialized with the Expo `blank-typescript` template (`index.ts` and `App.tsx`). The assignment requires a separate authentication navigation flow, bottom tabs (`Home`, `Favourites`, and the proposed `Profile` tab), a `RecipeDetails` screen receiving only `recipeId`, and strictly typed TypeScript route parameters.
+CraveUp was initialized with the Expo `blank-typescript` template (`index.ts` and `App.tsx`). The assignment requires a separate authentication navigation flow, bottom tabs (`Home`, `Favourites`, and the proposed `Profile` tab), a `RecipeDetails` screen receiving only `mealId`, and strictly typed TypeScript route parameters.
 
 ### Selected Approach
-Use **React Navigation** (`@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`) with explicit TypeScript route parameter list definitions (e.g., `AuthStackParamList`, `MainTabParamList`, and `MainStackParamList` where `RecipeDetails: { recipeId: string }`). Do **not** introduce Expo Router into the existing `blank-typescript` project.
+Use **React Navigation** (`@react-navigation/native`, `@react-navigation/native-stack`, `@react-navigation/bottom-tabs`) with explicit TypeScript route parameter list definitions (e.g., `AuthStackParamList`, `MainTabParamList`, and `MainStackParamList` where `RecipeDetails: { mealId: string }`). Do **not** introduce Expo Router into the existing `blank-typescript` project.
 
 ### Alternatives Considered
 1. **Migrating the existing `blank-typescript` project to Expo Router (file-based routing):** Requires rewriting the entry point (`expo-router/entry`), restructuring files into `src/app/`, configuring Metro/linking conventions, and adapting route param typing to string query-based `useLocalSearchParams`.
@@ -38,7 +39,7 @@ Use **React Navigation** (`@react-navigation/native`, `@react-navigation/native-
 ### Rationale
 - Fits the initialized `blank-typescript` project naturally with zero template migration risk or churn.
 - Makes separate Auth vs. Main conditional navigator trees explicit and straightforward to drive directly from Redux auth state.
-- Provides first-class compile-time TypeScript checking for route names and parameter shapes (`{ recipeId: string }`) without stringly-typed query parsing.
+- Provides first-class compile-time TypeScript checking for route names and parameter shapes (`{ mealId: string }`) without stringly-typed query parsing.
 - Fully compatible with Expo Go (SDK 58) on iOS via Expo-compatible `react-native-screens` and `react-native-safe-area-context`.
 
 ### Trade-offs
@@ -46,7 +47,7 @@ Use **React Navigation** (`@react-navigation/native`, `@react-navigation/native-
 - Deep-linking configuration is manual if ever needed in the future (not required for IN3210 Assignment 2 scope).
 
 ### Verification Strategy
-- Static type verification with `npx tsc --noEmit` confirming strict route and param typing (including verifying `RecipeDetails` accepts only `{ recipeId: string }`).
+- Static type verification with `npx tsc --noEmit` confirming strict route and param typing (including verifying `RecipeDetails` accepts only `{ mealId: string }`).
 - Manual testing on a physical iPhone (Expo Go) verifying Auth/Main isolation, bottom tab switching (`Home`, `Favourites`, `Profile`), native iOS back transitions, and safe-area alignment.
 
 ---
@@ -67,7 +68,7 @@ Implement deterministic Smart Search orchestration powered by RTK Query and a **
 2. **Empty search + Specific category selected:** Query TheMealDB's category-filter endpoint (`GET /filter.php?c=<category>`).
 3. **Non-empty search (regardless of category):** Query TheMealDB's name-search endpoint (`GET /search.php?s=<trimmedQuery>`) — which returns meal objects containing `strCategory` — and apply the selected category filter client-side when the active category is not `"All"`.
 4. **Null normalization:** Transform all `meals: null` API responses into empty arrays (`[]`) inside RTK Query `transformResponse` handlers so UI components never crash on null checks.
-5. **Stale-response protection:** Rely on RTK Query argument-keyed hooks (`useSearchMealsQuery(debouncedQuery, { skip })` / `useGetMealsByCategoryQuery(selectedCategory, { skip })`) so the UI always reads the cache entry matching the *current* debounced query and active category; any slower in-flight response for an older query updates only its own cache key and cannot overwrite the active view's results.
+5. **Stale-response protection:** Do **not** assume RTK Query caching alone eliminates stale UI results (for example, `data` in RTK Query hooks retains the previous argument's value while a new request is in flight). Implementation must explicitly select data corresponding strictly to the current active query arguments (e.g., reading `currentData` alongside `isFetching`) and verify rapid query changes so outdated responses cannot replace results for the current query.
 
 ### Alternatives Considered
 1. **Fetching `filter.php?c=<category>` and then issuing N parallel `lookup.php?i=<id>` calls before searching:** Causes excessive API requests, high latency on mobile networks, and potential rate-limiting issues on the free public API.
@@ -86,7 +87,7 @@ Implement deterministic Smart Search orchestration powered by RTK Query and a **
 
 ### Verification Strategy
 - Automated unit tests verifying `meals: null` normalization, combined search + category filtering logic, and debounce/filter edge cases.
-- Manual verification on a physical iPhone (Expo Go) testing rapid typing (400 ms debounce), switching categories, combined search + category queries, zero-result recovery with one-tap Clear/Reset, and offline Retry behavior.
+- Manual verification on a physical iPhone (Expo Go) testing rapid typing (400 ms debounce) and rapid query/category switches to confirm stale responses never overwrite current results, zero-result recovery with one-tap Clear/Reset, and offline Retry behavior.
 
 ---
 
@@ -159,3 +160,35 @@ The assignment rubric offers up to 5 additional bonus marks for **one** selected
 ### Verification Strategy
 - Phase 03 code review confirming screens consume semantic theme tokens rather than hardcoded hex colours.
 - Phase 07 manual test on a physical iPhone (Expo Go): toggle Light ↔ Dark mode in Profile, inspect every screen (Home, Smart Search, Recipe Details, Favourites, Profile, and Login/Register after logout) for contrast and readability, force-close Expo Go, reopen CraveUp, and confirm the chosen theme persists.
+
+---
+
+## DEC-005 — User-Scoped Persistent Favourites Ownership
+
+- **Status:** Proposed — Not Yet Implemented
+- **Related Requirements:** `FAV-01`, `FAV-02`, `FAV-03`, `AUTH-05`, `STATE-02`
+- **Planned Implementation Phase:** Phase 06 (Favourites & Persistence)
+
+### Context
+CraveUp supports authentication via DummyJSON (where different demo users may sign in on the same device) and persistent favourites across app restarts. Storing all favourites under a single global `AsyncStorage` key would leak one user's saved recipes to another user after logout/login, whereas deleting all stored favourites on logout would discard a user's collection unnecessarily if they sign back in.
+
+### Selected Approach
+1. **User-Keyed Storage:** Persist each user's favourite recipe summaries in `AsyncStorage` keyed by the authenticated user's ID (e.g., `craveup:favourites:user:<userId>`).
+2. **Logout Cleanup:** On logout, clear active in-memory user-specific state (Redux `favourites` slice) without deleting the user's persisted `AsyncStorage` collection.
+3. **Strict Token Separation:** Never store authentication tokens alongside favourites in `AsyncStorage`; tokens remain strictly isolated in Expo SecureStore (`DEC-003`).
+
+### Alternatives Considered
+1. **Single global `AsyncStorage` key shared across all sessions:** Simpler, but mixes favourites across different DummyJSON accounts on the same device.
+2. **Deleting persisted favourites on every logout:** Prevents cross-account leakage, but forces a returning user to lose their saved recipes after signing out and back in.
+
+### Rationale
+- Cleanly isolates user-specific data in memory and on disk while preserving a returning user's saved recipes across logout/login cycles.
+- Maintains strict separation between sensitive authentication tokens (SecureStore) and non-sensitive recipe bookmarks (`AsyncStorage`).
+
+### Trade-offs
+- Requires passing the authenticated `userId` when hydrating and persisting the `favourites` slice after login or session restoration.
+- Because DummyJSON demo accounts are public test users, persisted favourites remain device-local rather than cloud-synced.
+
+### Verification Strategy
+- Automated unit tests verifying favourites slice clearing on logout and user-keyed storage helper behavior.
+- Manual test on a physical iPhone (Expo Go): save favourites under User A → restart app (confirm restored) → logout → log in as User B (confirm User A's favourites do not appear) → log back in as User A (confirm User A's favourites restore cleanly).
