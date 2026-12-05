@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This document records the core architectural and technical decisions approved during **Phase 02.2** and proposed/refined in **Phase 02.3** to resolve the design questions identified in [product-requirements.md](./product-requirements.md) and [navigation.md](../design/navigation.md).
+This document records the core architectural and technical decisions approved during **Phase 02.2 – Phase 02.4** to resolve the design questions identified in [product-requirements.md](./product-requirements.md), [navigation.md](../design/navigation.md), and [design-system.md](../design/design-system.md).
 
-> **Implementation Status Notice:** All decisions recorded below are **approved or proposed design choices** guiding upcoming implementation phases. They are **not** evidence of completed implementation; runtime code has not yet been modified.
+> **Implementation Status Notice:** All decisions recorded below are **approved design choices** guiding upcoming implementation phases. They are **not** evidence of completed implementation; runtime code has not yet been modified.
 
 ---
 
@@ -16,7 +16,7 @@ This document records the core architectural and technical decisions approved du
 | `DEC-002` | Smart Search Strategy | 400 ms debounce, mode-specific TheMealDB endpoints, client-side category filtering on non-empty search, `null` → `[]` normalization, stale-response protection | Phase 05 – Phase 06 | Approved — Not Yet Implemented |
 | `DEC-003` | Simulated Registration & Token Persistence | DummyJSON `POST /users/add` → limitation notice → redirect to Login; real login via DummyJSON credentials; actual tokens persisted only in Expo SecureStore | Phase 04 | Approved — Not Yet Implemented |
 | `DEC-004` | Optional Bonus Feature | Persistent Dark Mode; centralized theme tokens planned from Phase 03; toggle & persistence built only after compulsory scope is verified | Phase 03 (tokens) & Phase 07 (bonus toggle) | Approved — Not Yet Implemented |
-| `DEC-005` | User-Scoped Favourite Ownership | Persist favourites in `AsyncStorage` keyed by authenticated user ID; clear in-memory favourites on logout without deleting saved collection; never store tokens with favourites | Phase 06 | Proposed — Not Yet Implemented |
+| `DEC-005` | User-Scoped Favourite Ownership | Persist favourites in `AsyncStorage` keyed by authenticated user ID; clear in-memory favourites on logout without deleting saved collection; never store tokens with favourites | Phase 08 — Favourites and Persistence | Approved — Not Yet Implemented |
 
 ---
 
@@ -165,9 +165,9 @@ The assignment rubric offers up to 5 additional bonus marks for **one** selected
 
 ## DEC-005 — User-Scoped Persistent Favourites Ownership
 
-- **Status:** Proposed — Not Yet Implemented
+- **Status:** Approved — Not Yet Implemented
 - **Related Requirements:** `FAV-01`, `FAV-02`, `FAV-03`, `AUTH-05`, `STATE-02`
-- **Planned Implementation Phase:** Phase 06 (Favourites & Persistence)
+- **Planned Implementation Phase:** Phase 08 — Favourites and Persistence
 
 ### Context
 CraveUp supports authentication via DummyJSON (where different demo users may sign in on the same device) and persistent favourites across app restarts. Storing all favourites under a single global `AsyncStorage` key would leak one user's saved recipes to another user after logout/login, whereas deleting all stored favourites on logout would discard a user's collection unnecessarily if they sign back in.

@@ -103,7 +103,7 @@ export type MainTabScreenProps<T extends keyof MainTabParamList> =
 2. Bootstrap reads the token from **Expo SecureStore** (`expo-secure-store`).
 3. **No token found:** Transition directly to `authStatus = 'unauthenticated'` → renders `AuthStack` (`Login`).
 4. **Token found:** Presence of a token in SecureStore is **not** treated as proof of a valid session. CraveUp validates the token against DummyJSON `GET https://dummyjson.com/auth/me` using the Bearer token:
-   - **Valid (`200 OK`):** Hydrate verified user profile into Redux, load that user's persisted favourites (proposed `DEC-005`), and set `authStatus = 'authenticated'` → mounts `MainStack`.
+   - **Valid (`200 OK`):** Hydrate verified user profile into Redux, load that user's persisted favourites (`DEC-005`), and set `authStatus = 'authenticated'` → mounts `MainStack`.
    - **Invalid / Expired (`401` / `403`):** Treat as expired/invalid authentication (Section 4.4).
    - **Network / Timeout / `5xx` Error:** Treat as a recoverable session error (Section 4.3).
 
@@ -126,7 +126,7 @@ If an authenticated DummyJSON request returns `401` / `403` while using the app,
 ### 4.5 Logout and Back-Navigation Prevention
 When the user taps **Logout** on `Profile`:
 1. Delete the authentication token from **Expo SecureStore**.
-2. Reset Redux auth state (`authStatus = 'unauthenticated'`, `user = null`) and clear active in-memory user-specific state (such as active favourites slice items and search filters) without deleting the user's persisted favourites collection in `AsyncStorage` (proposed `DEC-005`).
+2. Reset Redux auth state (`authStatus = 'unauthenticated'`, `user = null`) and clear active in-memory user-specific state (such as active favourites slice items and search filters) without deleting the user's persisted favourites collection in `AsyncStorage` (`DEC-005`).
 3. `RootNavigator` declaratively unmounts `MainStack` and mounts a fresh `AuthStack` rooted at `Login`.
 4. Because React Navigation destroys the unmounted `MainStack` history, pressing back (Android hardware back or iOS edge-swipe gesture) **cannot** return to `Home`, `Favourites`, `Profile`, or `RecipeDetails`.
 

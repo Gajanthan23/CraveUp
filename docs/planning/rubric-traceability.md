@@ -5,7 +5,7 @@
 This document maps every CraveUp requirement defined in [product-requirements.md](./product-requirements.md) to the official **IN3210 Mobile Applications Development — Assignment 2** marking rubric.
 
 - Only the official top-level rubric categories and mark totals are listed below; **no unofficial sub-mark breakdowns are invented**.
-- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.3** (planning and design documentation only — application features have not yet been built).
+- **No marks are claimed as earned** in this document. All implementation statuses reflect the truthful current state of the repository at **Phase 02.4** (planning and design documentation only — application features have not yet been built).
 - Every requirement will transition to `Completed` only after implementation and verification on a physical iPhone (Expo Go) and/or automated checks.
 
 ---
@@ -33,13 +33,13 @@ This document maps every CraveUp requirement defined in [product-requirements.md
 > **Note:** Phase numbers below represent the planned incremental execution roadmap for CraveUp and align with the approved choices in [technical-decisions.md](./technical-decisions.md).
 
 - **Phase 00 – 01:** Expo Go connectivity, Fast Refresh verification, and GitHub repository initialization *(completed prior to Phase 02)*.
-- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, and UI/UX design *(in progress — currently Phase 02.3)*.
+- **Phase 02:** Application planning, rubric traceability, user/PACT analysis, technical decisions, information architecture, and visual design system *(in progress — currently Phase 02.4)*.
 - **Phase 03:** Core project architecture, design tokens, Redux Toolkit store setup, ESLint, and navigation scaffolding.
 - **Phase 04:** Authentication (DummyJSON login, simulated registration, validation, SecureStore persistence, logout).
 - **Phase 05:** TheMealDB recipe discovery feed, recipe cards, loading/error/empty states, and independent Recipe Details screen.
-- **Phase 06:** Smart Search twist (debounced search, category filter chips, combined filtering, no-results state) and persistent Favourites.
-- **Phase 07:** Optional Bonus — Persistent Dark Mode (if core scope is complete and verified).
-- **Phase 08:** Automated tests (≥ 3 meaningful tests), full ESLint/TypeScript verification, and physical iPhone QA pass.
+- **Phase 06:** Smart Search twist (debounced search, category filter chips, combined filtering, no-results state).
+- **Phase 07:** Optional Bonus — Persistent Dark Mode (only after compulsory functionality is verified per `DEC-004`).
+- **Phase 08:** Favourites and Persistence (`DEC-005`), automated tests (≥ 3 meaningful tests), full ESLint/TypeScript verification, and physical iPhone QA pass.
 - **Phase 09:** Final `README.md` (with screenshots and student-authored Key Decisions), finalized `AI_USAGE.md`, and ≤ 3-minute narrated demo video.
 
 ---
@@ -65,10 +65,10 @@ This document maps every CraveUp requirement defined in [product-requirements.md
 | `API-04` | Recipe Details independently retrieves full recipe record via `lookup.php?i=<mealId>`. | API integration and data display, including loading, error and empty states | Phase 05 | Opening Details triggers ID-based lookup with dedicated loading, error/retry, and not-found states. | Manual test on iPhone (valid ID + offline retry test) | Not Started |
 | `API-05` | Recipe Details displays parsed ingredients with measurements and cooking instructions. | API integration and data display, including loading, error and empty states | Phase 05 | All non-empty `strIngredient1..20` and `strMeasure1..20` pairs render cleanly alongside formatted `strInstructions`, with empty/null slots omitted. | Automated unit test on ingredient parser + manual visual verification on iPhone | Not Started |
 | `STATE-01` | Centralized state management with Redux Toolkit and RTK Query. | State management and persistence | Phase 03 & Phase 05 | Redux store configures RTK Query API slice(s) and feature slices with typed `useAppDispatch` and `useAppSelector` hooks. | Code inspection + `npx tsc --noEmit` + runtime verification | Not Started |
-| `STATE-02` | Clean separation between RTK Query server state and Redux Toolkit client slices. | State management and persistence | Phase 03 – Phase 06 | API caching/loading/error lives in RTK Query endpoints; auth session, favourites, search/filter selections, and optional theme live in focused Redux slices. | Architecture/code review + unit tests | Not Started |
-| `FAV-01` | Add/remove favourites from both Home and Recipe Details with instant sync. | State management and persistence | Phase 06 | Toggling favourite on a Home card immediately reflects on Recipe Details and Favourites tab (and vice versa) without manual refresh. | Automated slice test + manual cross-screen toggle test on iPhone | Not Started |
-| `FAV-02` | Favourites tab lists saved recipes, links to Recipe Details, and handles empty state. | State management and persistence | Phase 06 | Favourites tab renders all saved recipes, opens Details by `mealId`, allows removal, and displays a helpful empty state when empty. | Manual test on physical iPhone | Not Started |
-| `FAV-03` | Favourites persist reliably across full application restarts. | State management and persistence | Phase 06 | Saved favourites remain intact after force-closing Expo Go and reopening CraveUp. | Manual add -> force-close -> reopen persistence test on iPhone | Not Started |
+| `STATE-02` | Clean separation between RTK Query server state and Redux Toolkit client slices. | State management and persistence | Phase 03 – Phase 08 | API caching/loading/error lives in RTK Query endpoints; auth session, favourites, search/filter selections, and optional theme live in focused Redux slices. | Architecture/code review + unit tests | Not Started |
+| `FAV-01` | Add/remove favourites from both Home and Recipe Details with instant sync. | State management and persistence | Phase 08 | Toggling favourite on a Home card immediately reflects on Recipe Details and Favourites tab (and vice versa) without manual refresh. | Automated slice test + manual cross-screen toggle test on iPhone | Not Started |
+| `FAV-02` | Favourites tab lists saved recipes, links to Recipe Details, and handles empty state. | State management and persistence | Phase 08 | Favourites tab renders all saved recipes, opens Details by `mealId`, allows removal, and displays a helpful empty state when empty. | Manual test on physical iPhone | Not Started |
+| `FAV-03` | Favourites persist reliably across full application restarts (`DEC-005`). | State management and persistence | Phase 08 | Saved favourites remain intact after force-closing Expo Go and reopening CraveUp, scoped by authenticated user ID in `AsyncStorage`. | Manual add -> force-close -> reopen persistence test on iPhone | Not Started |
 | `SEARCH-01` | Debounced recipe search input (400 ms debounce per `DEC-002`) on the discovery screen. | Twist feature | Phase 06 | Rapid typing delays API querying by 400 ms rather than firing per keystroke; clear button resets query cleanly. | Manual typing test + log/network observation + debounce/filter unit test | Not Started |
 | `SEARCH-02` | Interactive category filter chips populated from TheMealDB (with `"All"` reset). | Twist feature | Phase 06 | Category chips load from TheMealDB, highlight the active category clearly, and filter the displayed recipe list. | Manual tap-through across categories on physical iPhone | Not Started |
 | `SEARCH-03` | Combined search query and category filter working together accurately (`DEC-002`). | Twist feature | Phase 06 | Non-empty search queries `search.php?s=<query>` and filters by active category client-side; `meals: null` normalizes to `[]`; stale responses cannot overwrite current query results. | Automated unit test for combined filter & null normalization + manual test on iPhone | Not Started |

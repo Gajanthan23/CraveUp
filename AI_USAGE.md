@@ -68,6 +68,29 @@ This document provides a truthful, chronological record of how AI tools were use
 - **Human Decisions & Review:**
   - The student defined the target navigation hierarchy, canonical `mealId` parameter contract, strict separation between invalid auth and temporary network errors during bootstrap, explicit stale-result verification requirements, and proposed user-scoped favourite ownership. No runtime code was modified and no user testing or rendering checks were claimed.
 
+### Phase 02.4 — Visual Identity and Design System (2026-12-05)
+
+- **How AI Was Used:**
+  - Verified clean Git state and remote synchronization on `docs/02-product-design` and ran an external (outside-repo) Node.js WCAG 2.1 relative-luminance contrast calculation script across all proposed Light and Dark theme token pairings.
+  - Drafted `docs/design/design-system.md` documenting CraveUp's Contemporary Culinary Editorial identity, finalized Light/Dark semantic tokens, WCAG 2.1 contrast verification results (`46/46` passing checks), native system typography scale, spacing/radii/control-sizing tokens (`touchTargetMin: 48`), Feather-only iconography rules, and authentic TheMealDB food photography guidelines.
+  - Drafted `docs/design/component-specifications.md` defining reusable design contracts for 11 UI components (`AppButton`, `AppTextInput`, `ScreenContainer`, `RecipeCard` with non-nested sibling `FavouriteButton`, `SearchBar`, `FilterChip`, `FavouriteButton`, `LoadingState`, `ErrorState`, `EmptyState`, and `SectionHeader`).
+  - Created a self-contained static HTML visual reference (`docs/design/wireframes/design-system-preview.html`) using CSS custom properties and mock recipe cards with zero CDN or framework dependencies; verified inline JS syntax and zero external URLs statically (live Chrome DevTools visual inspection was attempted but unavailable because the `chrome_devtools` MCP server was not connected in this session).
+  - Updated `DEC-005` across planning and design documents to reflect its accepted planning status (`Approved — Not Yet Implemented`) and corrected implementation phase (`Phase 08 — Favourites and Persistence`).
+- **Factual WCAG Contrast Token Adjustments (Measured During Phase 02.4 Design Verification):**
+  - *Dark `onPrimary`:* Measured `#FFFFFF` on Dark `primary` (`#F28A65`) at `2.44:1` (fails WCAG AA `4.5:1`). Set Dark `onPrimary` and `selectedChipText` to `#171512`, yielding `7.46:1` on `#F28A65` and `5.78:1` on `#D97653` (Light `onPrimary` remains `#FFFFFF` at `5.19:1` / `7.29:1`).
+  - *Interactive vs. Decorative Borders:* Measured Light `border` (`#E5DDD4`) at `1.26:1`/`1.34:1` and Dark `border` (`#403A34`) at `1.63:1`/`1.43:1` against `background`/`surface` (fails WCAG 1.4.11 `3.0:1` for interactive boundaries). Kept `border` strictly for subtle non-interactive dividers and added `borderInteractive` (`#8F857A` light → `3.39:1`/`3.62:1`; `#8A8177` dark → `4.76:1`/`4.18:1`).
+  - *Light Disabled Text Legibility:* Adjusted initial Light `disabledForeground` from `#6E665E` (`4.46:1` on `#EAE4DC`) to `#635B53` (`5.28:1`).
+  - *Note:* These contrast token adjustments resulted from automated WCAG 2.1 calculations during design authoring and are recorded factually without claiming separate manual student review beyond the approved Phase 02.4 direction.
+- **Files Produced / Updated:**
+  - `docs/design/design-system.md`
+  - `docs/design/component-specifications.md`
+  - `docs/design/wireframes/design-system-preview.html`
+  - `docs/planning/technical-decisions.md`
+  - `docs/planning/rubric-traceability.md`
+  - `docs/design/navigation.md`
+  - `docs/design/user-flows.md`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
