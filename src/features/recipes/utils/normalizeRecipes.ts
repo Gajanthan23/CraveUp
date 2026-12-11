@@ -25,7 +25,10 @@ function toValidImageUrl(value: unknown): string | null {
  * Normalizes a single raw TheMealDB meal object into a clean RecipeSummary.
  * Returns null if required identifiers (`idMeal`, `strMeal`) are missing or blank.
  */
-export function normalizeRecipeSummary(raw: unknown): RecipeSummary | null {
+export function normalizeRecipeSummary(
+  raw: unknown,
+  fallbackCategory?: string,
+): RecipeSummary | null {
   if (!isRecord(raw)) {
     return null;
   }
@@ -38,7 +41,8 @@ export function normalizeRecipeSummary(raw: unknown): RecipeSummary | null {
     return null;
   }
 
-  const category = toOptionalTrimmedString(candidate.strCategory);
+  const category =
+    toOptionalTrimmedString(candidate.strCategory) ?? toOptionalTrimmedString(fallbackCategory);
   const cuisine = toOptionalTrimmedString(candidate.strArea);
   const thumbnailUrl = toValidImageUrl(candidate.strMealThumb);
 
@@ -57,7 +61,10 @@ export function normalizeRecipeSummary(raw: unknown): RecipeSummary | null {
  * - Malformed root shapes and invalid meal items are skipped safely without throwing.
  * - Duplicate meal IDs are deduplicated preserving first-seen order.
  */
-export function normalizeRecipeListResponse(payload: unknown): RecipeSummary[] {
+export function normalizeRecipeListResponse(
+  payload: unknown,
+  fallbackCategory?: string,
+): RecipeSummary[] {
   if (!isRecord(payload) || !Array.isArray(payload.meals)) {
     return [];
   }
@@ -66,7 +73,7 @@ export function normalizeRecipeListResponse(payload: unknown): RecipeSummary[] {
   const recipes: RecipeSummary[] = [];
 
   for (const item of payload.meals) {
-    const normalized = normalizeRecipeSummary(item);
+    const normalized = normalizeRecipeSummary(item, fallbackCategory);
     if (!normalized || seenIds.has(normalized.mealId)) {
       continue;
     }
