@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { AuthScreenProps } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput, type AppTextInputRef } from '../../../shared/components/AppTextInput';
@@ -96,210 +96,225 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   };
 
   return (
-    <ScreenContainer scrollable keyboardAware>
-      <View style={styles.content}>
-        <View style={styles.headerBlock}>
-          <Pressable
-            onPress={handleReturnToLogin}
-            disabled={isSubmitting}
-            accessibilityRole="button"
-            accessibilityLabel="Back to Login"
-            accessibilityState={{ disabled: isSubmitting }}
-            testID="register-back-button"
-            style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
-          >
-            <Feather
-              name="arrow-left"
-              size={theme.sizes.iconStandard}
-              color={isSubmitting ? theme.colors.disabledForeground : theme.colors.textPrimary}
-              accessible={false}
-              importantForAccessibility="no"
+    <ScreenContainer padded={false}>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        automaticallyAdjustKeyboardInsets
+        automaticallyAdjustContentInsets={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        showsVerticalScrollIndicator={false}
+        testID="register-scroll-view"
+      >
+        <View style={styles.content}>
+          <View style={styles.headerBlock}>
+            <Pressable
+              onPress={handleReturnToLogin}
+              disabled={isSubmitting}
+              accessibilityRole="button"
+              accessibilityLabel="Back to Login"
+              accessibilityState={{ disabled: isSubmitting }}
+              testID="register-back-button"
+              style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
+            >
+              <Feather
+                name="arrow-left"
+                size={theme.sizes.iconStandard}
+                color={isSubmitting ? theme.colors.disabledForeground : theme.colors.textPrimary}
+                accessible={false}
+                importantForAccessibility="no"
+              />
+            </Pressable>
+
+            <View style={styles.intro}>
+              <Text style={styles.heading} accessibilityRole="header">
+                Create account
+              </Text>
+              <Text style={styles.subtitle}>
+                Create your account to discover new recipes and save your favourites.
+              </Text>
+            </View>
+          </View>
+
+          {apiError ? (
+            <InlineBanner
+              tone="error"
+              iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
+              message={apiError.message}
+              testID="register-error-banner"
             />
-          </Pressable>
+          ) : null}
 
-          <Text style={styles.heading} accessibilityRole="header">
-            Create account
-          </Text>
-          <Text style={styles.subtitle}>
-            Register a demo profile to explore the onboarding flow.
-          </Text>
+          <View style={styles.form}>
+            <Controller
+              control={control}
+              name="firstName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="First name"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="e.g. Kavindu"
+                  error={errors.firstName?.message}
+                  disabled={isSubmitting}
+                  autoCapitalize="words"
+                  returnKeyType="next"
+                  onSubmitEditing={() => lastNameRef.current?.focus()}
+                  testID="register-first-name-input"
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="lastName"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Last name"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="e.g. Perera"
+                  error={errors.lastName?.message}
+                  disabled={isSubmitting}
+                  autoCapitalize="words"
+                  returnKeyType="next"
+                  inputRef={lastNameRef}
+                  onSubmitEditing={() => usernameRef.current?.focus()}
+                  testID="register-last-name-input"
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="username"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Username"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="3-30 characters"
+                  error={errors.username?.message}
+                  disabled={isSubmitting}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  inputRef={usernameRef}
+                  onSubmitEditing={() => emailRef.current?.focus()}
+                  testID="register-username-input"
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="email"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Email"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="name@example.com"
+                  error={errors.email?.message}
+                  disabled={isSubmitting}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  inputRef={emailRef}
+                  onSubmitEditing={() => passwordRef.current?.focus()}
+                  testID="register-email-input"
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Password"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="Minimum 8 characters"
+                  error={errors.password?.message}
+                  disabled={isSubmitting}
+                  secureTextEntry
+                  showPasswordToggle
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  inputRef={passwordRef}
+                  onSubmitEditing={() => confirmPasswordRef.current?.focus()}
+                  testID="register-password-input"
+                />
+              )}
+            />
+
+            <Controller
+              control={control}
+              name="confirmPassword"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Confirm password"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="Re-enter password"
+                  error={errors.confirmPassword?.message}
+                  disabled={isSubmitting}
+                  secureTextEntry
+                  showPasswordToggle
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="done"
+                  inputRef={confirmPasswordRef}
+                  onSubmitEditing={handleFormSubmit}
+                  testID="register-confirm-password-input"
+                />
+              )}
+            />
+
+            <AppButton
+              label={isSubmitting ? 'Creating account...' : 'Create account'}
+              loading={isSubmitting}
+              onPress={handleFormSubmit}
+              testID="register-submit-button"
+            />
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.switchPrompt}>Already have an account?</Text>
+            <AppButton
+              label="Return to Login"
+              variant="ghost"
+              disabled={isSubmitting}
+              onPress={handleReturnToLogin}
+              testID="register-return-login-button"
+            />
+          </View>
         </View>
-
-        <InlineBanner
-          tone="info"
-          title="Simulated Registration:"
-          message="Uses DummyJSON POST /users/add. New accounts are not permanently saved and cannot be used to authenticate; actual sign-in requires supported DummyJSON credentials."
-        />
-
-        {apiError ? (
-          <InlineBanner
-            tone="error"
-            iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
-            message={apiError.message}
-            testID="register-error-banner"
-          />
-        ) : null}
-
-        <View style={styles.form}>
-          <Controller
-            control={control}
-            name="firstName"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="First name"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="e.g. Kavindu"
-                error={errors.firstName?.message}
-                disabled={isSubmitting}
-                autoCapitalize="words"
-                returnKeyType="next"
-                onSubmitEditing={() => lastNameRef.current?.focus()}
-                testID="register-first-name-input"
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="lastName"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Last name"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="e.g. Perera"
-                error={errors.lastName?.message}
-                disabled={isSubmitting}
-                autoCapitalize="words"
-                returnKeyType="next"
-                inputRef={lastNameRef}
-                onSubmitEditing={() => usernameRef.current?.focus()}
-                testID="register-last-name-input"
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="username"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Username"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="3-30 characters"
-                error={errors.username?.message}
-                disabled={isSubmitting}
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="next"
-                inputRef={usernameRef}
-                onSubmitEditing={() => emailRef.current?.focus()}
-                testID="register-username-input"
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="email"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Email"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="name@example.com"
-                error={errors.email?.message}
-                disabled={isSubmitting}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="next"
-                inputRef={emailRef}
-                onSubmitEditing={() => passwordRef.current?.focus()}
-                testID="register-email-input"
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Password"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Minimum 8 characters"
-                error={errors.password?.message}
-                disabled={isSubmitting}
-                secureTextEntry
-                showPasswordToggle
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="next"
-                inputRef={passwordRef}
-                onSubmitEditing={() => confirmPasswordRef.current?.focus()}
-                testID="register-password-input"
-              />
-            )}
-          />
-
-          <Controller
-            control={control}
-            name="confirmPassword"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Confirm password"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Re-enter password"
-                error={errors.confirmPassword?.message}
-                disabled={isSubmitting}
-                secureTextEntry
-                showPasswordToggle
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="done"
-                inputRef={confirmPasswordRef}
-                onSubmitEditing={handleFormSubmit}
-                testID="register-confirm-password-input"
-              />
-            )}
-          />
-
-          <AppButton
-            label={isSubmitting ? 'Creating account...' : 'Create account'}
-            loading={isSubmitting}
-            onPress={handleFormSubmit}
-            testID="register-submit-button"
-          />
-        </View>
-
-        <View style={styles.switchRow}>
-          <Text style={styles.switchPrompt}>Already have an account?</Text>
-          <AppButton
-            label="Return to Login"
-            variant="ghost"
-            disabled={isSubmitting}
-            onPress={handleReturnToLogin}
-            testID="register-return-login-button"
-          />
-        </View>
-      </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      paddingVertical: theme.spacing.base,
+    },
     content: {
       width: '100%',
       maxWidth: 520,
@@ -308,6 +323,9 @@ const createStyles = (theme: Theme) =>
       paddingBottom: theme.spacing.lg,
     },
     headerBlock: {
+      gap: theme.spacing.sm,
+    },
+    intro: {
       gap: theme.spacing.xs,
     },
     backButton: {
