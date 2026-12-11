@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
 import { useDevNavigationPreview } from '../../../navigation/DevNavigationPreviewContext';
 import type { AuthScreenProps, LoginNoticeCode } from '../../../navigation/types';
@@ -7,6 +9,9 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput } from '../../../shared/components/AppTextInput';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
+import { isAuthRequestError, requestDummyJsonLogin } from '../api/authService';
+import type { AuthRequestError, AuthUser } from '../types';
+import { loginSchema, type LoginFormValues } from '../validation/authSchemas';
 
 const NOTICE_CONTENT: Record<
   LoginNoticeCode,
@@ -26,13 +31,66 @@ const NOTICE_CONTENT: Record<
 };
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [phaseNoteVisible, setPhaseNoteVisible] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<AuthRequestError | null>(null);
+  const [verifiedUser, setVerifiedUser] = useState<AuthUser | null>(null);
+  const isSubmittingRef = useRef(false);
   const devPreview = useDevNavigationPreview();
+
+  const {
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      username: '',
+      password: '',
+    },
+  });
 
   const noticeCode = route.params?.notice;
   const notice = noticeCode ? NOTICE_CONTENT[noticeCode] : undefined;
+
+  const onSubmit = async (values: LoginFormValues) => {
+    if (isSubmittingRef.current) {
+      return;
+    }
+
+    isSubmittingRef.current = true;
+    setIsSubmitting(true);
+    setApiError(null);
+    setVerifiedUser(null);
+
+    try {
+      // Dedicated request keeps credentials and tokens out of Redux and RTK Query caches.
+      // SecureStore token persistence and authenticated navigation are wired in Phase 05.B.
+      const result = await requestDummyJsonLogin({
+        username: values.username,
+        password: values.password,
+      });
+
+      setVerifiedUser(result.user);
+      setValue('password', '');
+    } catch (error) {
+      if (isAuthRequestError(error)) {
+        setApiError(error);
+      } else {
+        setApiError({
+          kind: 'unexpected',
+          message: 'Unable to sign in right now. Please try again.',
+        });
+      }
+    } finally {
+      isSubmittingRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFormSubmit = () => {
+    void handleSubmit(onSubmit)();
+  };
 
   return (
     <ScreenContainer scrollable keyboardAware>
@@ -60,6 +118,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
               notice.tone === 'success' ? styles.successBanner : styles.errorBanner,
             ]}
             accessibilityLiveRegion="polite"
+            testID="login-notice-banner"
           >
             <Feather
               name={notice.icon}
@@ -79,49 +138,94 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           </View>
         ) : null}
 
-        {phaseNoteVisible ? (
-          <View style={styles.banner} accessibilityLiveRegion="polite">
+        {verifiedUser ? (
+          <View
+            style={[styles.banner, styles.successBanner]}
+            accessibilityLiveRegion="polite"
+            testID="login-verified-banner"
+          >
             <Feather
-              name="info"
+              name="check-circle"
               size={theme.sizes.iconSupporting}
-              color={theme.colors.textSecondary}
+              color={theme.colors.success}
               accessible={false}
               importantForAccessibility="no"
             />
-            <Text style={styles.bannerText}>
-              Sign-in validation and DummyJSON authentication will be connected in Phase 05.
+            <Text style={[styles.bannerText, styles.successText]}>
+              Credentials verified for {verifiedUser.firstName} {verifiedUser.lastName} (@
+              {verifiedUser.username}). Secure token persistence and authenticated navigation will
+              be enabled in Phase 05.B.
+            </Text>
+          </View>
+        ) : null}
+
+        {apiError ? (
+          <View
+            style={[styles.banner, styles.errorBanner]}
+            accessibilityLiveRegion="polite"
+            testID="login-error-banner"
+          >
+            <Feather
+              name={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
+              size={theme.sizes.iconSupporting}
+              color={theme.colors.error}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+            <Text style={[styles.bannerText, styles.errorText]} accessibilityRole="alert">
+              {apiError.message}
             </Text>
           </View>
         ) : null}
 
         <View style={styles.form}>
-          <AppTextInput
-            label="Username"
-            value={username}
-            onChangeText={setUsername}
-            placeholder="Enter DummyJSON username"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            testID="login-username-input"
+          <Controller
+            control={control}
+            name="username"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <AppTextInput
+                label="Username"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Enter DummyJSON username"
+                error={errors.username?.message}
+                disabled={isSubmitting}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                testID="login-username-input"
+              />
+            )}
           />
 
-          <AppTextInput
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Enter password"
-            secureTextEntry
-            showPasswordToggle
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="done"
-            testID="login-password-input"
+          <Controller
+            control={control}
+            name="password"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <AppTextInput
+                label="Password"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="Enter password"
+                error={errors.password?.message}
+                disabled={isSubmitting}
+                secureTextEntry
+                showPasswordToggle
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="done"
+                onSubmitEditing={handleFormSubmit}
+                testID="login-password-input"
+              />
+            )}
           />
 
           <AppButton
-            label="Sign in"
-            onPress={() => setPhaseNoteVisible(true)}
+            label={isSubmitting ? 'Signing in...' : 'Sign in'}
+            loading={isSubmitting}
+            onPress={handleFormSubmit}
             testID="login-submit-button"
           />
         </View>
@@ -145,6 +249,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           <AppButton
             label="Create account"
             variant="ghost"
+            disabled={isSubmitting}
             onPress={() => navigation.navigate('Register')}
             testID="login-create-account-button"
           />
@@ -154,13 +259,14 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           <View style={styles.devPreviewCard}>
             <Text style={styles.devPreviewLabel}>DEV NAVIGATION PREVIEW</Text>
             <Text style={styles.devPreviewText}>
-              Temporary development control to inspect MainTabs and RecipeDetails before Phase 05
-              authentication is wired. Unavailable in release builds.
+              Temporary development control to inspect MainTabs and RecipeDetails before Phase 05.B
+              secure session handling is wired. Unavailable in release builds.
             </Text>
             <AppButton
               label="Preview Main Navigation (DEV)"
               variant="secondary"
               leftIcon="compass"
+              disabled={isSubmitting}
               onPress={devPreview.openMainPreview}
               testID="dev-open-main-preview-button"
             />
