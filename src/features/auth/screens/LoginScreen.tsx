@@ -91,7 +91,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   };
 
   return (
-    <ScreenContainer scrollable keyboardAware>
+    <ScreenContainer scrollable keyboardAware contentContainerStyle={styles.scrollContent}>
       <View style={styles.content}>
         <View style={styles.brandRow}>
           <Text style={styles.wordmark} accessibilityRole="header">
@@ -100,84 +100,86 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           <Text style={styles.tagline}>Discover. Cook. Enjoy.</Text>
         </View>
 
-        <View style={styles.intro}>
-          <Text style={styles.heading} accessibilityRole="header">
-            Welcome back
-          </Text>
-          <Text style={styles.subtitle}>
-            Sign in to discover recipes and sync your saved favourites.
-          </Text>
-        </View>
+        <View style={styles.mainSection}>
+          <View style={styles.intro}>
+            <Text style={styles.heading} accessibilityRole="header">
+              Welcome back
+            </Text>
+            <Text style={styles.subtitle}>
+              Sign in to discover recipes and sync your saved favourites.
+            </Text>
+          </View>
 
-        {notice ? (
-          <InlineBanner
-            tone={notice.tone}
-            message={notice.message}
-            testID="login-notice-banner"
-          />
-        ) : null}
+          {notice ? (
+            <InlineBanner
+              tone={notice.tone}
+              message={notice.message}
+              testID="login-notice-banner"
+            />
+          ) : null}
 
-        {apiError ? (
-          <InlineBanner
-            tone="error"
-            iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
-            message={apiError.message}
-            testID="login-error-banner"
-          />
-        ) : null}
+          {apiError ? (
+            <InlineBanner
+              tone="error"
+              iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
+              message={apiError.message}
+              testID="login-error-banner"
+            />
+          ) : null}
 
-        <View style={styles.form}>
-          <Controller
-            control={control}
-            name="username"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Username"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Enter username"
-                error={errors.username?.message}
-                disabled={isSubmitting}
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="next"
-                onSubmitEditing={() => passwordInputRef.current?.focus()}
-                testID="login-username-input"
-              />
-            )}
-          />
+          <View style={styles.form}>
+            <Controller
+              control={control}
+              name="username"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Username"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="Enter username"
+                  error={errors.username?.message}
+                  disabled={isSubmitting}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="next"
+                  onSubmitEditing={() => passwordInputRef.current?.focus()}
+                  testID="login-username-input"
+                />
+              )}
+            />
 
-          <Controller
-            control={control}
-            name="password"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <AppTextInput
-                label="Password"
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                placeholder="Enter password"
-                error={errors.password?.message}
-                disabled={isSubmitting}
-                secureTextEntry
-                showPasswordToggle
-                autoCapitalize="none"
-                autoCorrect={false}
-                returnKeyType="done"
-                inputRef={passwordInputRef}
-                onSubmitEditing={handleFormSubmit}
-                testID="login-password-input"
-              />
-            )}
-          />
+            <Controller
+              control={control}
+              name="password"
+              render={({ field: { onChange, onBlur, value } }) => (
+                <AppTextInput
+                  label="Password"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  placeholder="Enter password"
+                  error={errors.password?.message}
+                  disabled={isSubmitting}
+                  secureTextEntry
+                  showPasswordToggle
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  returnKeyType="done"
+                  inputRef={passwordInputRef}
+                  onSubmitEditing={handleFormSubmit}
+                  testID="login-password-input"
+                />
+              )}
+            />
 
-          <AppButton
-            label={isSubmitting ? 'Signing in...' : 'Sign in'}
-            loading={isSubmitting}
-            onPress={handleFormSubmit}
-            testID="login-submit-button"
-          />
+            <AppButton
+              label={isSubmitting ? 'Signing in...' : 'Sign in'}
+              loading={isSubmitting}
+              onPress={handleFormSubmit}
+              testID="login-submit-button"
+            />
+          </View>
         </View>
 
         <View style={styles.switchRow}>
@@ -197,16 +199,26 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 
 const createStyles = (theme: Theme) =>
   StyleSheet.create({
+    scrollContent: {
+      flexGrow: 1,
+    },
     content: {
+      flexGrow: 1,
+      justifyContent: 'space-between',
       width: '100%',
       maxWidth: 520,
       alignSelf: 'center',
-      gap: theme.spacing.sectionSpacing,
-      paddingTop: theme.spacing.xl,
-      paddingBottom: theme.spacing.xl,
+      paddingTop: theme.spacing.sm,
+      paddingBottom: theme.spacing.sm,
     },
     brandRow: {
       gap: theme.spacing.xs,
+    },
+    mainSection: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      gap: theme.spacing.sectionSpacing,
+      paddingVertical: theme.spacing.lg,
     },
     wordmark: {
       ...theme.typography.display,
@@ -236,7 +248,6 @@ const createStyles = (theme: Theme) =>
     switchRow: {
       alignItems: 'center',
       gap: theme.spacing.xs,
-      paddingTop: theme.spacing.sm,
     },
     switchPrompt: {
       ...theme.typography.bodySmall,
