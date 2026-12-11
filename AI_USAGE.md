@@ -232,6 +232,19 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
   - `src/features/auth/screens/LoginScreen.tsx`, `AI_USAGE.md`
 
+### Phase 05.A — Authentication API, Form Validation, and Auth Flows (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 04 PR #3 merge commit (`edb2037`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/05-authentication`.
+  - Implemented a separate DummyJSON RTK Query slice (`src/features/auth/api/authApi.ts` with `POST /auth/login` and `POST /users/add`, stripping sensitive tokens/passwords from cache) registered in `src/app/store.ts`, plus a dedicated `requestDummyJsonLogin` service (`src/features/auth/api/authService.ts`) that keeps credentials and returned tokens completely outside Redux state and RTK Query mutation cache while preparing `LoginSuccessResult` for Phase 05.B SecureStore handling.
+  - Added typed Zod validation schemas (`src/features/auth/validation/authSchemas.ts`), integrated React Hook Form (`useForm`, `Controller`, `zodResolver`) with `LoginScreen` and `RegisterScreen`, added duplicate-submission guards, error/loading states, and simulated registration redirect to `Login` with `{ notice: 'registration_simulated' }` without persisting tokens or navigating into `MainStack`.
+  - Added focused unit tests for `loginSchema` and `registerSchema` (`src/features/auth/validation/__tests__/authSchemas.test.ts`) and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (9/9 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/auth/types.ts`, `src/features/auth/api/authApi.ts`, `src/features/auth/api/authService.ts`
+  - `src/features/auth/validation/authSchemas.ts`, `src/features/auth/validation/__tests__/authSchemas.test.ts`
+  - `src/app/store.ts`, `src/shared/components/AppTextInput.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
