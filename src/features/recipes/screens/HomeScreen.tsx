@@ -1,122 +1,220 @@
+import { useCallback, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type ListRenderItem,
+} from 'react-native';
 import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
+import { EmptyState } from '../../../shared/components/EmptyState';
+import { ErrorState } from '../../../shared/components/ErrorState';
+import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
+import { useGetInitialRecipesQuery } from '../api/recipesApi';
+import { RecipeCard } from '../components/RecipeCard';
+import type { RecipeSummary } from '../types';
 
-const SAMPLE_PREVIEW_RECIPES = [
-  {
-    mealId: '52772',
-    title: 'Sample Preview Recipe A',
-    subtitle: 'Sample mealId: 52772 (Phase 04 navigation preview)',
-  },
-  {
-    mealId: '52959',
-    title: 'Sample Preview Recipe B',
-    subtitle: 'Sample mealId: 52959 (Phase 04 navigation preview)',
-  },
-] as const;
+const TWO_COLUMN_BREAKPOINT = 600;
 
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const user = useAppSelector((state) => state.auth.user);
+  const { width } = useWindowDimensions();
+  const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
 
-  return (
-    <ScreenContainer scrollable edges={['top', 'left', 'right']}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.topRow}>
-            <Text style={styles.wordmark} accessibilityRole="header">
-              Crave<Text style={styles.wordmarkAccent}>Up</Text>
-            </Text>
-            {user?.firstName ? (
-              <Text style={styles.greeting} testID="home-user-greeting">
-                Hi, {user.firstName}
-              </Text>
-            ) : null}
-          </View>
-          <Text style={styles.heading} accessibilityRole="header">
-            What are you craving?
-          </Text>
-          <Text style={styles.subtitle}>
-            Recipe discovery, debounced Smart Search, and category chips will be connected in Phase
-            06.
-          </Text>
-        </View>
+  const { data, isLoading, isError, refetch } = useGetInitialRecipesQuery();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-        <View style={styles.noticeCard}>
+  const recipes = data ?? [];
+
+  const handleOpenRecipe = useCallback(
+    (mealId: string) => {
+      navigation.navigate('RecipeDetails', { mealId });
+    },
+    [navigation],
+  );
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refetch]);
+
+  const renderHeader = () => (
+    <View style={styles.headerBlock}>
+      <View style={styles.topRow}>
+        <Text style={styles.wordmark} accessibilityRole="header">
+          Crave<Text style={styles.wordmarkAccent}>Up</Text>
+        </Text>
+        {user?.firstName ? (
+          <Text style={styles.greeting} testID="home-user-greeting">
+            Hi, {user.firstName}
+          </Text>
+        ) : null}
+      </View>
+
+      <Text style={styles.heading} accessibilityRole="header">
+        What are you craving?
+      </Text>
+
+      {isError && recipes.length > 0 ? (
+        <View style={styles.refreshErrorBanner} accessibilityLiveRegion="polite">
           <Feather
-            name="info"
+            name="wifi-off"
             size={theme.sizes.iconSupporting}
-            color={theme.colors.textSecondary}
+            color={theme.colors.error}
             accessible={false}
             importantForAccessibility="no"
           />
-          <Text style={styles.noticeText}>
-            <Text style={styles.noticeBold}>Navigation Preview Only: </Text>
-            Select a sample item below to test typed RecipeDetails navigation passing only{' '}
-            <Text style={styles.noticeBold}>mealId</Text>.
+          <Text style={styles.refreshErrorText} accessibilityRole="alert">
+            Unable to refresh recipes. Showing previously loaded dishes.
           </Text>
         </View>
+      ) : null}
 
-        <View style={styles.section}>
+      {recipes.length > 0 ? (
+        <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle} accessibilityRole="header">
-            Sample Navigation Items
+            Discover Recipes
           </Text>
-          {SAMPLE_PREVIEW_RECIPES.map((item) => (
-            <Pressable
-              key={item.mealId}
-              onPress={() => navigation.navigate('RecipeDetails', { mealId: item.mealId })}
-              accessibilityRole="button"
-              accessibilityLabel={`Open ${item.title} details`}
-              testID={`home-preview-recipe-${item.mealId}`}
-              style={({ pressed }) => [styles.previewCard, pressed && styles.previewCardPressed]}
-            >
-              <View style={styles.cardThumbnail}>
-                <Feather
-                  name="image"
-                  size={theme.sizes.iconStandard}
-                  color={theme.colors.textSecondary}
-                  accessible={false}
-                  importantForAccessibility="no"
-                />
-              </View>
-              <View style={styles.cardBody}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
-              </View>
-              <Feather
-                name="chevron-right"
-                size={theme.sizes.iconSupporting}
-                color={theme.colors.textSecondary}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-            </Pressable>
-          ))}
+          <Text style={styles.sectionCount}>
+            {recipes.length === 1 ? '1 recipe' : `${recipes.length} recipes`}
+          </Text>
         </View>
-      </View>
+      ) : null}
+    </View>
+  );
+
+  const renderItem: ListRenderItem<RecipeSummary> = useCallback(
+    ({ item }) => (
+      <RecipeCard
+        recipe={item}
+        onPress={handleOpenRecipe}
+        style={numColumns === 2 ? styles.gridCard : undefined}
+        testID={`recipe-card-${item.mealId}`}
+      />
+    ),
+    [handleOpenRecipe, numColumns],
+  );
+
+  if (isLoading) {
+    return (
+      <ScreenContainer edges={['top', 'left', 'right']}>
+        <View style={styles.stateContainer}>
+          {renderHeader()}
+          <View style={styles.centeredState}>
+            <LoadingState message="Loading recipes..." testID="home-loading-state" />
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (isError && recipes.length === 0) {
+    return (
+      <ScreenContainer edges={['top', 'left', 'right']}>
+        <View style={styles.stateContainer}>
+          {renderHeader()}
+          <View style={styles.centeredState}>
+            <ErrorState
+              title="Unable to load recipes"
+              message="Check your internet connection and try again."
+              iconName="wifi-off"
+              retryLabel="Try Again"
+              onRetry={() => {
+                void refetch();
+              }}
+              testID="home-error-state"
+            />
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (recipes.length === 0) {
+    return (
+      <ScreenContainer edges={['top', 'left', 'right']}>
+        <View style={styles.stateContainer}>
+          {renderHeader()}
+          <View style={styles.centeredState}>
+            <EmptyState
+              title="No recipes available right now"
+              message="Pull to refresh or tap below to check for recipes again."
+              iconName="book-open"
+              actionLabel="Refresh"
+              onAction={() => {
+                void refetch();
+              }}
+              testID="home-empty-state"
+            />
+          </View>
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  return (
+    <ScreenContainer padded={false} edges={['top', 'left', 'right']}>
+      <FlatList
+        key={numColumns}
+        data={recipes}
+        keyExtractor={(item) => item.mealId}
+        renderItem={renderItem}
+        numColumns={numColumns}
+        ListHeaderComponent={renderHeader}
+        contentContainerStyle={styles.listContent}
+        columnWrapperStyle={numColumns === 2 ? styles.columnWrapper : undefined}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={() => {
+              void handleRefresh();
+            }}
+            tintColor={theme.colors.primary}
+            colors={[theme.colors.primary]}
+          />
+        }
+        testID="home-recipe-list"
+      />
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    gap: theme.spacing.sectionSpacing,
+  stateContainer: {
+    flex: 1,
+    paddingTop: theme.spacing.base,
+  },
+  centeredState: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingBottom: theme.spacing.xl,
+  },
+  listContent: {
+    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+    paddingTop: theme.spacing.base,
     paddingBottom: theme.spacing.lg,
   },
-  header: {
-    gap: theme.spacing.xs,
+  headerBlock: {
+    gap: theme.spacing.sm,
+    marginBottom: theme.spacing.base,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: theme.spacing.sm,
-  },
-  greeting: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
   },
   wordmark: {
     ...theme.typography.h2,
@@ -125,73 +223,51 @@ const styles = StyleSheet.create({
   wordmarkAccent: {
     color: theme.colors.primary,
   },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-    marginTop: theme.spacing.xs,
-  },
-  subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-  noticeCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-  },
-  noticeText: {
-    flex: 1,
+  greeting: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
   },
-  noticeBold: {
-    fontWeight: '600',
+  heading: {
+    ...theme.typography.h1,
     color: theme.colors.textPrimary,
   },
-  section: {
-    gap: theme.spacing.cardGap,
+  refreshErrorBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    backgroundColor: theme.colors.errorSurface,
+    borderWidth: 1,
+    borderColor: theme.colors.error,
+    borderRadius: theme.radii.input,
+    padding: theme.spacing.md,
+  },
+  refreshErrorText: {
+    flex: 1,
+    ...theme.typography.bodySmall,
+    color: theme.colors.error,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.sm,
   },
   sectionTitle: {
     ...theme.typography.h3,
     color: theme.colors.textPrimary,
   },
-  previewCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-    minHeight: theme.sizes.touchTargetMin,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.md,
-  },
-  previewCardPressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  cardThumbnail: {
-    width: 56,
-    height: 56,
-    borderRadius: theme.radii.input,
-    backgroundColor: theme.colors.imagePlaceholder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardBody: {
-    flex: 1,
-    gap: theme.spacing.xs,
-  },
-  cardTitle: {
-    ...theme.typography.cardTitle,
-    color: theme.colors.textPrimary,
-  },
-  cardSubtitle: {
+  sectionCount: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
+  },
+  columnWrapper: {
+    gap: theme.spacing.cardGap,
+  },
+  gridCard: {
+    flex: 1,
+  },
+  separator: {
+    height: theme.spacing.cardGap,
   },
 });
