@@ -299,6 +299,20 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/app/store.ts`, `src/navigation/RootNavigator.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
   - `src/features/favourites/__tests__/favourites.test.ts`, `package.json`, `AI_USAGE.md`
 
+### Phase 09 — Smart Search (Compulsory Twist: Debounced Search & Category Filters) (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 08 PR #7 merge commit (`5f99beb`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), created branch `feat/09-smart-search`, and verified live TheMealDB `list.php?c=list` (14 categories) and `filter.php?c=Seafood` (84 meals) response structures.
+  - Extended `mealApi` (`src/features/recipes/api/recipesApi.ts`) with `searchRecipes` (`search.php?s={query}`), `getCategories` (`list.php?c=list`), and `getRecipesByCategory` (`filter.php?c={category}`) reusing `normalizeRecipeListResponse` (attaching factual category metadata on `filter.php` summaries without inventing cuisine).
+  - Implemented `useDebouncedSearch` (400 ms debounce, whitespace trimming, immediate clear), `smartSearch.ts` (category normalization, local combined filtering, and `resolveSmartSearchViewState` strictly reading RTK Query `currentData` to prevent stale results during rapid typing or category switches), and reusable `SearchBar` and `FilterChip` components (`src/features/search/`).
+  - Integrated Smart Search into `HomeScreen` with a persistently mounted search + horizontal category chip header (preventing keyboard focus loss), live result count, `"Clear Search & Filters"` recovery on no-results, Loading/Error+Retry/Empty states, pull-to-refresh, synchronized favourites, and strict `mealId` Details navigation.
+  - Added 5 unit tests in `src/features/search/__tests__/smartSearch.test.tsx` covering debounce, immediate clear, combined filtering, and stale-result prevention; verified `npx tsc --noEmit`, `npm run lint`, `npm test` (42/42 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/search/utils/smartSearch.ts`, `src/features/search/hooks/useDebouncedSearch.ts`
+  - `src/features/search/components/SearchBar.tsx`, `src/features/search/components/FilterChip.tsx`
+  - `src/features/recipes/api/recipesApi.ts`, `src/features/recipes/utils/normalizeRecipes.ts`, `src/features/recipes/screens/HomeScreen.tsx`
+  - `src/features/search/__tests__/smartSearch.test.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
