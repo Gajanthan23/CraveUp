@@ -3,14 +3,16 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
-import { useDevNavigationPreview } from '../../../navigation/DevNavigationPreviewContext';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { AuthScreenProps, LoginNoticeCode } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput } from '../../../shared/components/AppTextInput';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
-import { isAuthRequestError, requestDummyJsonLogin } from '../api/authService';
-import type { AuthRequestError, AuthUser } from '../types';
+import { isAuthRequestError } from '../api/authService';
+import { loginAndPersistSession } from '../services/sessionManager';
+import { clearLoginNotice, setAuthenticated } from '../store/authSlice';
+import type { AuthRequestError } from '../types';
 import { loginSchema, type LoginFormValues } from '../validation/authSchemas';
 
 const NOTICE_CONTENT: Record<
@@ -31,11 +33,11 @@ const NOTICE_CONTENT: Record<
 };
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
+  const dispatch = useAppDispatch();
+  const reduxLoginNotice = useAppSelector((state) => state.auth.loginNotice);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<AuthRequestError | null>(null);
-  const [verifiedUser, setVerifiedUser] = useState<AuthUser | null>(null);
   const isSubmittingRef = useRef(false);
-  const devPreview = useDevNavigationPreview();
 
   const {
     control,
@@ -50,7 +52,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
     },
   });
 
-  const noticeCode = route.params?.notice;
+  const noticeCode = route.params?.notice ?? reduxLoginNotice ?? undefined;
   const notice = noticeCode ? NOTICE_CONTENT[noticeCode] : undefined;
 
   const onSubmit = async (values: LoginFormValues) => {
@@ -61,18 +63,16 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
     isSubmittingRef.current = true;
     setIsSubmitting(true);
     setApiError(null);
-    setVerifiedUser(null);
+    dispatch(clearLoginNotice());
 
     try {
-      // Dedicated request keeps credentials and tokens out of Redux and RTK Query caches.
-      // SecureStore token persistence and authenticated navigation are wired in Phase 05.B.
-      const result = await requestDummyJsonLogin({
+      const user = await loginAndPersistSession({
         username: values.username,
         password: values.password,
       });
 
-      setVerifiedUser(result.user);
       setValue('password', '');
+      dispatch(setAuthenticated(user));
     } catch (error) {
       if (isAuthRequestError(error)) {
         setApiError(error);
@@ -134,27 +134,6 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
               ]}
             >
               {notice.message}
-            </Text>
-          </View>
-        ) : null}
-
-        {verifiedUser ? (
-          <View
-            style={[styles.banner, styles.successBanner]}
-            accessibilityLiveRegion="polite"
-            testID="login-verified-banner"
-          >
-            <Feather
-              name="check-circle"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.success}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={[styles.bannerText, styles.successText]}>
-              Credentials verified for {verifiedUser.firstName} {verifiedUser.lastName} (@
-              {verifiedUser.username}). Secure token persistence and authenticated navigation will
-              be enabled in Phase 05.B.
             </Text>
           </View>
         ) : null}
@@ -254,24 +233,6 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
             testID="login-create-account-button"
           />
         </View>
-
-        {__DEV__ && devPreview ? (
-          <View style={styles.devPreviewCard}>
-            <Text style={styles.devPreviewLabel}>DEV NAVIGATION PREVIEW</Text>
-            <Text style={styles.devPreviewText}>
-              Temporary development control to inspect MainTabs and RecipeDetails before Phase 05.B
-              secure session handling is wired. Unavailable in release builds.
-            </Text>
-            <AppButton
-              label="Preview Main Navigation (DEV)"
-              variant="secondary"
-              leftIcon="compass"
-              disabled={isSubmitting}
-              onPress={devPreview.openMainPreview}
-              testID="dev-open-main-preview-button"
-            />
-          </View>
-        ) : null}
       </View>
     </ScreenContainer>
   );
@@ -368,22 +329,6 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   switchPrompt: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  devPreviewCard: {
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInteractive,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-    gap: theme.spacing.sm,
-  },
-  devPreviewLabel: {
-    ...theme.typography.caption,
-    color: theme.colors.primary,
-  },
-  devPreviewText: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
   },

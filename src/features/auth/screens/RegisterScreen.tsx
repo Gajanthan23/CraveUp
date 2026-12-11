@@ -8,35 +8,13 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput } from '../../../shared/components/AppTextInput';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
-import { useRegisterUserMutation } from '../api/authApi';
+import { isAuthRequestError, requestDummyJsonRegister } from '../api/authService';
+import type { AuthRequestError } from '../types';
 import { registerSchema, type RegisterFormValues } from '../validation/authSchemas';
 
-type RegisterApiError = {
-  isNetwork: boolean;
-  message: string;
-};
-
-function parseRegisterError(error: unknown): RegisterApiError {
-  if (typeof error === 'object' && error !== null && 'status' in error) {
-    const status = (error as { status: unknown }).status;
-    if (status === 'FETCH_ERROR' || status === 'TIMEOUT_ERROR') {
-      return {
-        isNetwork: true,
-        message:
-          'Unable to reach the registration service. Check your internet connection and try again.',
-      };
-    }
-  }
-
-  return {
-    isNetwork: false,
-    message: 'Unable to complete simulated registration right now. Please try again.',
-  };
-}
-
 export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
-  const [registerUser, { isLoading, reset: resetMutation }] = useRegisterUserMutation();
-  const [apiError, setApiError] = useState<RegisterApiError | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState<AuthRequestError | null>(null);
   const isSubmittingRef = useRef(false);
 
   const {
@@ -56,8 +34,6 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
     },
   });
 
-  const isSubmitting = isLoading;
-
   const handleReturnToLogin = () => {
     if (isSubmitting) {
       return;
@@ -76,23 +52,32 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
     }
 
     isSubmittingRef.current = true;
+    setIsSubmitting(true);
     setApiError(null);
 
     try {
-      await registerUser({
+      await requestDummyJsonRegister({
         firstName: values.firstName,
         lastName: values.lastName,
         username: values.username,
         email: values.email,
-      }).unwrap();
+        password: values.password,
+      });
 
       resetForm();
       navigation.navigate('Login', { notice: 'registration_simulated' });
     } catch (error) {
-      setApiError(parseRegisterError(error));
+      if (isAuthRequestError(error)) {
+        setApiError(error);
+      } else {
+        setApiError({
+          kind: 'unexpected',
+          message: 'Unable to complete simulated registration right now. Please try again.',
+        });
+      }
     } finally {
-      resetMutation();
       isSubmittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
@@ -152,7 +137,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
             testID="register-error-banner"
           >
             <Feather
-              name={apiError.isNetwork ? 'wifi-off' : 'alert-circle'}
+              name={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
               size={theme.sizes.iconSupporting}
               color={theme.colors.error}
               accessible={false}
