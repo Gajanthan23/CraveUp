@@ -18,7 +18,7 @@ function toValidImageUrl(value: unknown): string | null {
     return null;
   }
 
-  return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+  return /^https?:\/\/\S+$/i.test(trimmed) ? trimmed : null;
 }
 
 /**
