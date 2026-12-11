@@ -37,6 +37,7 @@ export function ScreenContainer({
       style={styles.flex}
       contentContainerStyle={[styles.scrollContent, paddingStyle, contentContainerStyle]}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
     >
       {children}

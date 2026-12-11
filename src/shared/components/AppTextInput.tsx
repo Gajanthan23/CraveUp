@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ComponentRef, type RefObject } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import {
   Pressable,
@@ -10,6 +10,8 @@ import {
   type ReturnKeyTypeOptions,
 } from 'react-native';
 import { theme } from '../theme/theme';
+
+export type AppTextInputRef = ComponentRef<typeof TextInput>;
 
 export type AppTextInputProps = {
   label: string;
@@ -25,6 +27,7 @@ export type AppTextInputProps = {
   autoCorrect?: boolean;
   keyboardType?: KeyboardTypeOptions;
   returnKeyType?: ReturnKeyTypeOptions;
+  inputRef?: RefObject<AppTextInputRef | null>;
   onBlur?: () => void;
   onSubmitEditing?: () => void;
   testID?: string;
@@ -44,6 +47,7 @@ export function AppTextInput({
   autoCorrect = false,
   keyboardType,
   returnKeyType,
+  inputRef,
   onBlur,
   onSubmitEditing,
   testID,
@@ -66,6 +70,7 @@ export function AppTextInput({
         ]}
       >
         <TextInput
+          ref={inputRef}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
