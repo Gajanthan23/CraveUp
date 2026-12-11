@@ -190,6 +190,21 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/shared/api/mealApi.ts`, `src/app/store.ts`, `src/app/hooks.ts`, `App.tsx`
   - `AI_USAGE.md`
 
+### Phase 03.B — Theme, Reusable UI Components, ESLint, and Jest Foundation (2026-12-11)
+
+- **How AI Was Used:**
+  - Implemented centralized design-system tokens under `src/shared/theme/` (`colors.ts`, `typography.ts`, `tokens.ts`, `theme.ts`) matching `docs/design/design-system.md` with light theme as default (dark-mode switching and persistence deferred to Phase 11).
+  - Implemented the six core reusable UI components under `src/shared/components/` (`ScreenContainer`, `AppButton`, `AppTextInput`, `LoadingState`, `ErrorState`, `EmptyState`) using semantic tokens, `@expo/vector-icons/Feather`, accessibility roles/labels/states, and 48-unit minimum touch targets.
+  - Integrated `SafeAreaProvider` into `App.tsx` alongside the Redux `Provider` to demonstrate the theme and core components on the verification screen without introducing navigation, authentication, recipe APIs, or persistence.
+  - Installed SDK 58-compatible ESLint and Jest dependencies (`eslint`, `eslint-config-expo`, `jest-expo`, `jest`, `@types/jest`, `@testing-library/react-native`), configured Expo flat ESLint (`eslint.config.js`) and `jest-expo` (`package.json`, `jest.setup.js`, `tsconfig.json`), and added automated component tests for `AppButton` (press, disabled, loading) and `ErrorState` (Retry callback).
+  - Verified `npx tsc --noEmit`, `npm run lint` (`expo lint`, zero errors), `npm test` (4/4 tests passing), and `git diff --check`; physical iPhone Expo Go verification of Phase 03.B remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/shared/theme/colors.ts`, `src/shared/theme/typography.ts`, `src/shared/theme/tokens.ts`, `src/shared/theme/theme.ts`
+  - `src/shared/components/ScreenContainer.tsx`, `src/shared/components/AppButton.tsx`, `src/shared/components/AppTextInput.tsx`, `src/shared/components/LoadingState.tsx`, `src/shared/components/ErrorState.tsx`, `src/shared/components/EmptyState.tsx`
+  - `App.tsx`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `jest.setup.js`
+  - `src/shared/components/__tests__/AppButton.test.tsx`, `src/shared/components/__tests__/ErrorState.test.tsx`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
