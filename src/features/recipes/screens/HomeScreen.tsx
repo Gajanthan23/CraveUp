@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import {
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
@@ -9,13 +10,19 @@ import {
   useWindowDimensions,
   type ListRenderItem,
 } from 'react-native';
-import { useAppSelector } from '../../../app/hooks';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
+import {
+  dismissPersistenceError,
+  selectFavouriteItems,
+  selectFavouritesPersistenceError,
+} from '../../favourites/store/favouritesSlice';
+import { toggleFavouriteAndPersist } from '../../favourites/store/favouritesThunks';
 import { useGetInitialRecipesQuery } from '../api/recipesApi';
 import { RecipeCard } from '../components/RecipeCard';
 import type { RecipeSummary } from '../types';
@@ -23,7 +30,10 @@ import type { RecipeSummary } from '../types';
 const TWO_COLUMN_BREAKPOINT = 600;
 
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
+  const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const favouriteItems = useAppSelector(selectFavouriteItems);
+  const persistenceError = useAppSelector(selectFavouritesPersistenceError);
   const { width } = useWindowDimensions();
   const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
 
@@ -31,12 +41,23 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const recipes = data ?? [];
+  const favouriteIds = useMemo(
+    () => new Set(favouriteItems.map((item) => item.mealId)),
+    [favouriteItems],
+  );
 
   const handleOpenRecipe = useCallback(
     (mealId: string) => {
       navigation.navigate('RecipeDetails', { mealId });
     },
     [navigation],
+  );
+
+  const handleToggleFavourite = useCallback(
+    (recipe: RecipeSummary) => {
+      void dispatch(toggleFavouriteAndPersist(recipe));
+    },
+    [dispatch],
   );
 
   const handleRefresh = useCallback(async () => {
@@ -80,6 +101,35 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
         </View>
       ) : null}
 
+      {persistenceError ? (
+        <View style={styles.refreshErrorBanner} accessibilityLiveRegion="polite">
+          <Feather
+            name="alert-circle"
+            size={theme.sizes.iconSupporting}
+            color={theme.colors.error}
+            accessible={false}
+            importantForAccessibility="no"
+          />
+          <Text style={styles.refreshErrorText} accessibilityRole="alert">
+            {persistenceError}
+          </Text>
+          <Pressable
+            onPress={() => dispatch(dismissPersistenceError())}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss error"
+            style={styles.dismissButton}
+          >
+            <Feather
+              name="x"
+              size={theme.sizes.iconSupporting}
+              color={theme.colors.error}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+          </Pressable>
+        </View>
+      ) : null}
+
       {recipes.length > 0 ? (
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle} accessibilityRole="header">
@@ -98,11 +148,13 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       <RecipeCard
         recipe={item}
         onPress={handleOpenRecipe}
+        isFavourite={favouriteIds.has(item.mealId)}
+        onToggleFavourite={handleToggleFavourite}
         style={numColumns === 2 ? styles.gridCard : undefined}
         testID={`recipe-card-${item.mealId}`}
       />
     ),
-    [handleOpenRecipe, numColumns],
+    [favouriteIds, handleOpenRecipe, handleToggleFavourite, numColumns],
   );
 
   if (isLoading) {
@@ -245,6 +297,13 @@ const styles = StyleSheet.create({
     flex: 1,
     ...theme.typography.bodySmall,
     color: theme.colors.error,
+  },
+  dismissButton: {
+    width: theme.sizes.touchTargetMin,
+    height: theme.sizes.touchTargetMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -theme.spacing.sm,
   },
   sectionHeader: {
     flexDirection: 'row',

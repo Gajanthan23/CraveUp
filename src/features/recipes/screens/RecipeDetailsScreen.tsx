@@ -9,6 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainStackScreenProps } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { EmptyState } from '../../../shared/components/EmptyState';
@@ -16,13 +17,24 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import {
+  dismissPersistenceError,
+  selectFavouritesPersistenceError,
+  selectIsFavourite,
+} from '../../favourites/store/favouritesSlice';
+import { toggleFavouriteAndPersist } from '../../favourites/store/favouritesThunks';
 import { useGetRecipeDetailsByIdQuery } from '../api/recipesApi';
 import { isValidMealId } from '../utils/normalizeRecipeDetails';
 
 export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<'RecipeDetails'>) {
+  const dispatch = useAppDispatch();
   const rawMealId = route.params?.mealId;
   const validId = isValidMealId(rawMealId);
   const normalizedMealId = validId ? rawMealId.trim() : '';
+
+  const isFavourite = useAppSelector((state) => selectIsFavourite(state, normalizedMealId));
+  const persistenceError = useAppSelector(selectFavouritesPersistenceError);
 
   const { width } = useWindowDimensions();
   const isWideViewport = width >= 600;
@@ -53,7 +65,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     }
   };
 
-  const renderHeaderBar = () => (
+  const renderHeaderBar = (favouriteControl?: { title: string; onToggle: () => void }) => (
     <View style={styles.headerBar}>
       <Pressable
         onPress={handleGoBack}
@@ -73,7 +85,17 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
       <Text style={styles.headerTitle} accessibilityRole="header">
         Recipe Details
       </Text>
-      <View style={styles.headerSpacer} />
+      {favouriteControl ? (
+        <FavouriteButton
+          isFavourite={isFavourite}
+          recipeTitle={favouriteControl.title}
+          variant="plain"
+          onPress={favouriteControl.onToggle}
+          testID="recipe-details-favourite-button"
+        />
+      ) : (
+        <View style={styles.headerSpacer} />
+      )}
     </View>
   );
 
@@ -163,10 +185,51 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
   const showHeroImage = Boolean(recipe.imageUrl) && failedImageUrl !== recipe.imageUrl;
   const hasLinks = Boolean(recipe.sourceUrl || recipe.youtubeUrl);
 
+  const handleToggleFavourite = () => {
+    void dispatch(
+      toggleFavouriteAndPersist({
+        mealId: recipe.mealId,
+        title: recipe.title,
+        thumbnailUrl: recipe.imageUrl,
+        ...(recipe.category ? { category: recipe.category } : {}),
+        ...(recipe.cuisine ? { cuisine: recipe.cuisine } : {}),
+      }),
+    );
+  };
+
   return (
     <ScreenContainer scrollable>
       <View style={styles.content}>
-        {renderHeaderBar()}
+        {renderHeaderBar({ title: recipe.title, onToggle: handleToggleFavourite })}
+
+        {persistenceError ? (
+          <View style={styles.linkErrorBanner} accessibilityLiveRegion="polite">
+            <Feather
+              name="alert-circle"
+              size={theme.sizes.iconSupporting}
+              color={theme.colors.error}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+            <Text style={styles.linkErrorText} accessibilityRole="alert">
+              {persistenceError}
+            </Text>
+            <Pressable
+              onPress={() => dispatch(dismissPersistenceError())}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss error"
+              style={styles.dismissButton}
+            >
+              <Feather
+                name="x"
+                size={theme.sizes.iconSupporting}
+                color={theme.colors.error}
+                accessible={false}
+                importantForAccessibility="no"
+              />
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={[styles.heroFrame, isWideViewport && styles.heroFrameWide]}>
           {showHeroImage && recipe.imageUrl ? (
@@ -498,5 +561,12 @@ const styles = StyleSheet.create({
     flex: 1,
     ...theme.typography.bodySmall,
     color: theme.colors.error,
+  },
+  dismissButton: {
+    width: theme.sizes.touchTargetMin,
+    height: theme.sizes.touchTargetMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -theme.spacing.sm,
   },
 });

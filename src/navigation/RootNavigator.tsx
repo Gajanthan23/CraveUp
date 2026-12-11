@@ -9,6 +9,8 @@ import {
   setUnauthenticated,
   startSessionCheck,
 } from '../features/auth/store/authSlice';
+import { clearInMemoryFavourites } from '../features/favourites/store/favouritesSlice';
+import { hydrateFavouritesForUser } from '../features/favourites/store/favouritesThunks';
 import { mealApi } from '../shared/api/mealApi';
 import { ErrorState } from '../shared/components/ErrorState';
 import { LoadingState } from '../shared/components/LoadingState';
@@ -18,7 +20,8 @@ import { MainStack } from './MainStack';
 
 export function RootNavigator() {
   const dispatch = useAppDispatch();
-  const { status, bootstrapError } = useAppSelector((state) => state.auth);
+  const { status, bootstrapError, user } = useAppSelector((state) => state.auth);
+  const authenticatedUserId = user?.id;
   const [isSigningOut, setIsSigningOut] = useState(false);
   const activeRunIdRef = useRef(0);
 
@@ -49,6 +52,14 @@ export function RootNavigator() {
     };
   }, [runSessionRestore]);
 
+  useEffect(() => {
+    if (status === 'authenticated' && authenticatedUserId !== undefined) {
+      void dispatch(hydrateFavouritesForUser(authenticatedUserId));
+    } else {
+      dispatch(clearInMemoryFavourites());
+    }
+  }, [authenticatedUserId, dispatch, status]);
+
   const handleBootstrapSignOut = async () => {
     if (isSigningOut) {
       return;
@@ -57,6 +68,7 @@ export function RootNavigator() {
     setIsSigningOut(true);
     try {
       await logoutSession();
+      dispatch(clearInMemoryFavourites());
       dispatch(mealApi.util.resetApiState());
       dispatch(setUnauthenticated());
     } catch (error) {
