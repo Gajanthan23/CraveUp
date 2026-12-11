@@ -10,17 +10,28 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { theme } from '../../../shared/theme/theme';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { RecipeSummary } from '../types';
 
 export type RecipeCardProps = {
   recipe: RecipeSummary;
   onPress: (mealId: string) => void;
+  isFavourite?: boolean;
+  onToggleFavourite?: (recipe: RecipeSummary) => void;
   actionSlot?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
-export function RecipeCard({ recipe, onPress, actionSlot, style, testID }: RecipeCardProps) {
+export function RecipeCard({
+  recipe,
+  onPress,
+  isFavourite = false,
+  onToggleFavourite,
+  actionSlot,
+  style,
+  testID,
+}: RecipeCardProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   const showImage = Boolean(recipe.thumbnailUrl) && failedUrl !== recipe.thumbnailUrl;
@@ -68,7 +79,19 @@ export function RecipeCard({ recipe, onPress, actionSlot, style, testID }: Recip
         </View>
       </Pressable>
 
-      {actionSlot ? <View style={styles.actionSlot}>{actionSlot}</View> : null}
+      {actionSlot ? (
+        <View style={styles.actionSlot}>{actionSlot}</View>
+      ) : onToggleFavourite ? (
+        <View style={styles.actionSlot}>
+          <FavouriteButton
+            isFavourite={isFavourite}
+            recipeTitle={recipe.title}
+            variant="surface"
+            onPress={() => onToggleFavourite(recipe)}
+            testID={`recipe-card-favourite-${recipe.mealId}`}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

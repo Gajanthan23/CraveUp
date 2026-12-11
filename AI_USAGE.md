@@ -284,6 +284,21 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/recipes/screens/RecipeDetailsScreen.tsx`
   - `src/features/recipes/utils/__tests__/normalizeRecipeDetails.test.ts`, `AI_USAGE.md`
 
+### Phase 08 — Persistent Favourites (`Redux`, `AsyncStorage`, and Cross-Screen Sync) (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 07 PR #6 merge commit (`058dd28`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/08-persistent-favourites`.
+  - Implemented user-scoped AsyncStorage persistence (`src/features/favourites/storage/favouritesStorage.ts`) using key `craveup:favourites:<userId>` with per-user serialized write queuing, malformed-JSON recovery distinct from I/O read failures, and honest write-failure propagation (`DEC-005`).
+  - Implemented Redux `favouritesSlice` (`src/features/favourites/store/favouritesSlice.ts`) and async persistence thunks (`src/features/favourites/store/favouritesThunks.ts`) registered in `src/app/store.ts` with `mealId` duplicate prevention, typed selectors, revision-tracked rollback-on-failure, automatic startup/login hydration, and logout in-memory clearing without deleting persisted user collections.
+  - Built reusable `FavouriteButton` (`src/features/favourites/components/FavouriteButton.tsx`) using Feather `heart` icons, dynamic accessible labels/selected state, and 48-unit targets; integrated synchronized toggling into `RecipeCard` (non-nested sibling action slot), `HomeScreen`, `RecipeDetailsScreen`, and completed `FavouritesScreen` (count, responsive cards, removal, Loading/Error+Retry/Empty states, strict `mealId` navigation).
+  - Updated Jest `transformIgnorePatterns` in `package.json` to support Redux Toolkit (`immer`) in tests, added 5 focused tests in `src/features/favourites/__tests__/favourites.test.ts` (duplicate prevention, toggling, persistence/logout restoration, user isolation, storage errors and race safety), and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (37/37 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/favourites/storage/favouritesStorage.ts`, `src/features/favourites/store/favouritesSlice.ts`, `src/features/favourites/store/favouritesThunks.ts`
+  - `src/features/favourites/components/FavouriteButton.tsx`, `src/features/favourites/screens/FavouritesScreen.tsx`
+  - `src/features/recipes/components/RecipeCard.tsx`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`
+  - `src/app/store.ts`, `src/navigation/RootNavigator.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
+  - `src/features/favourites/__tests__/favourites.test.ts`, `package.json`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples

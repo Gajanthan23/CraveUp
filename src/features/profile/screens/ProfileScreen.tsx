@@ -10,6 +10,7 @@ import { theme } from '../../../shared/theme/theme';
 import { isAuthRequestError } from '../../auth/api/authService';
 import { logoutSession } from '../../auth/services/sessionManager';
 import { setUnauthenticated } from '../../auth/store/authSlice';
+import { clearInMemoryFavourites } from '../../favourites/store/favouritesSlice';
 
 function getUserInitials(firstName?: string, lastName?: string, username?: string): string {
   const first = firstName?.trim().charAt(0) ?? '';
@@ -42,6 +43,7 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
 
     try {
       await logoutSession();
+      dispatch(clearInMemoryFavourites());
       dispatch(mealApi.util.resetApiState());
       dispatch(setUnauthenticated());
     } catch (error) {
