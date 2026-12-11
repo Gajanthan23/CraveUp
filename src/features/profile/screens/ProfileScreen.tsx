@@ -1,13 +1,79 @@
+import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
-import { StyleSheet, Text, View } from 'react-native';
-import { useDevNavigationPreview } from '../../../navigation/DevNavigationPreviewContext';
+import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
+import { mealApi } from '../../../shared/api/mealApi';
 import { AppButton } from '../../../shared/components/AppButton';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
+import { isAuthRequestError } from '../../auth/api/authService';
+import { logoutSession } from '../../auth/services/sessionManager';
+import { setUnauthenticated } from '../../auth/store/authSlice';
+
+function getUserInitials(firstName?: string, lastName?: string, username?: string): string {
+  const first = firstName?.trim().charAt(0) ?? '';
+  const last = lastName?.trim().charAt(0) ?? '';
+  const combined = `${first}${last}`.toUpperCase();
+  if (combined.length > 0) {
+    return combined;
+  }
+  return username?.trim().charAt(0).toUpperCase() || 'U';
+}
 
 export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
-  const devPreview = useDevNavigationPreview();
+  const dispatch = useAppDispatch();
+  const user = useAppSelector((state) => state.auth.user);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'CraveUp User';
+  const initials = getUserInitials(user?.firstName, user?.lastName, user?.username);
+  const showAvatarImage = Boolean(user?.image) && !avatarFailed;
+
+  const performSignOut = async () => {
+    if (isSigningOut) {
+      return;
+    }
+
+    setIsSigningOut(true);
+    setLogoutError(null);
+
+    try {
+      await logoutSession();
+      dispatch(mealApi.util.resetApiState());
+      dispatch(setUnauthenticated());
+    } catch (error) {
+      const message = isAuthRequestError(error)
+        ? error.message
+        : 'Unable to clear your saved session securely. Please try again.';
+      setLogoutError(message);
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  const handleSignOutPress = () => {
+    if (isSigningOut) {
+      return;
+    }
+
+    Alert.alert(
+      'Sign out of CraveUp?',
+      'Your saved session will be cleared from this device.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Sign out',
+          style: 'destructive',
+          onPress: () => {
+            void performSignOut();
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <ScreenContainer scrollable edges={['top', 'left', 'right']}>
@@ -17,14 +83,35 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
         </Text>
 
         <View style={styles.card}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>CU</Text>
-          </View>
+          {showAvatarImage && user?.image ? (
+            <Image
+              source={{ uri: user.image }}
+              style={styles.avatarImage}
+              onError={() => setAvatarFailed(true)}
+              accessibilityLabel={`${displayName} avatar`}
+            />
+          ) : (
+            <View
+              style={styles.avatarFallback}
+              accessibilityLabel={`${displayName} initials ${initials}`}
+            >
+              <Text style={styles.avatarText}>{initials}</Text>
+            </View>
+          )}
           <View style={styles.identityBody}>
-            <Text style={styles.displayName}>Navigation Preview</Text>
-            <Text style={styles.metaText}>
-              Authenticated DummyJSON profile and secure sign-out will be connected in Phase 05.
+            <Text style={styles.displayName} testID="profile-display-name">
+              {displayName}
             </Text>
+            {user?.username ? (
+              <Text style={styles.metaText} testID="profile-username">
+                @{user.username}
+              </Text>
+            ) : null}
+            {user?.email ? (
+              <Text style={styles.metaText} testID="profile-email">
+                {user.email}
+              </Text>
+            ) : null}
           </View>
         </View>
 
@@ -51,22 +138,35 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
           </View>
         </View>
 
-        {__DEV__ && devPreview ? (
-          <View style={styles.devCard}>
-            <Text style={styles.devLabel}>DEV NAVIGATION PREVIEW</Text>
-            <Text style={styles.devText}>
-              Temporary development control only. Not connected to authentication state and removed
-              in Phase 05.
-            </Text>
-            <AppButton
-              label="Return to AuthStack (DEV)"
-              variant="secondary"
-              leftIcon="arrow-left"
-              onPress={devPreview.closeMainPreview}
-              testID="dev-exit-main-preview-button"
-            />
-          </View>
-        ) : null}
+        <View style={styles.section}>
+          {logoutError ? (
+            <View
+              style={styles.errorBanner}
+              accessibilityLiveRegion="polite"
+              testID="profile-logout-error-banner"
+            >
+              <Feather
+                name="alert-circle"
+                size={theme.sizes.iconSupporting}
+                color={theme.colors.error}
+                accessible={false}
+                importantForAccessibility="no"
+              />
+              <Text style={styles.errorText} accessibilityRole="alert">
+                {logoutError}
+              </Text>
+            </View>
+          ) : null}
+
+          <AppButton
+            label={isSigningOut ? 'Signing out...' : logoutError ? 'Retry Sign Out' : 'Sign out'}
+            variant="destructive"
+            leftIcon="log-out"
+            loading={isSigningOut}
+            onPress={handleSignOutPress}
+            testID="profile-sign-out-button"
+          />
+        </View>
 
         <View style={styles.footer}>
           <Text style={styles.wordmark}>
@@ -98,7 +198,13 @@ const styles = StyleSheet.create({
     borderRadius: theme.radii.card,
     padding: theme.spacing.base,
   },
-  avatar: {
+  avatarImage: {
+    width: 64,
+    height: 64,
+    borderRadius: theme.radii.pill,
+    backgroundColor: theme.colors.imagePlaceholder,
+  },
+  avatarFallback: {
     width: 64,
     height: 64,
     borderRadius: theme.radii.pill,
@@ -117,7 +223,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   displayName: {
-    ...theme.typography.h3,
+    ...theme.typography.h2,
     color: theme.colors.textPrimary,
   },
   metaText: {
@@ -162,21 +268,20 @@ const styles = StyleSheet.create({
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
   },
-  devCard: {
-    backgroundColor: theme.colors.surfaceSubtle,
+  errorBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: theme.spacing.sm,
+    padding: theme.spacing.md,
+    borderRadius: theme.radii.input,
     borderWidth: 1,
-    borderColor: theme.colors.borderInteractive,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-    gap: theme.spacing.md,
+    borderColor: theme.colors.error,
+    backgroundColor: theme.colors.errorSurface,
   },
-  devLabel: {
-    ...theme.typography.caption,
-    color: theme.colors.primary,
-  },
-  devText: {
+  errorText: {
+    flex: 1,
     ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
+    color: theme.colors.error,
   },
   footer: {
     alignItems: 'center',

@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
@@ -18,13 +19,22 @@ const SAMPLE_PREVIEW_RECIPES = [
 ] as const;
 
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
+  const user = useAppSelector((state) => state.auth.user);
+
   return (
     <ScreenContainer scrollable edges={['top', 'left', 'right']}>
       <View style={styles.content}>
         <View style={styles.header}>
-          <Text style={styles.wordmark} accessibilityRole="header">
-            Crave<Text style={styles.wordmarkAccent}>Up</Text>
-          </Text>
+          <View style={styles.topRow}>
+            <Text style={styles.wordmark} accessibilityRole="header">
+              Crave<Text style={styles.wordmarkAccent}>Up</Text>
+            </Text>
+            {user?.firstName ? (
+              <Text style={styles.greeting} testID="home-user-greeting">
+                Hi, {user.firstName}
+              </Text>
+            ) : null}
+          </View>
           <Text style={styles.heading} accessibilityRole="header">
             What are you craving?
           </Text>
@@ -97,6 +107,16 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: theme.spacing.xs,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: theme.spacing.sm,
+  },
+  greeting: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSecondary,
   },
   wordmark: {
     ...theme.typography.h2,

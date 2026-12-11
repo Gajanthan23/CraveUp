@@ -1,33 +1,120 @@
-import { useMemo, useState } from 'react';
-import { AuthStack } from './AuthStack';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { isAuthRequestError } from '../features/auth/api/authService';
+import { logoutSession, restoreSession } from '../features/auth/services/sessionManager';
 import {
-  DevNavigationPreviewContext,
-  type DevNavigationPreviewControls,
-} from './DevNavigationPreviewContext';
+  setAuthenticated,
+  setBootstrapError,
+  setUnauthenticated,
+  startSessionCheck,
+} from '../features/auth/store/authSlice';
+import { mealApi } from '../shared/api/mealApi';
+import { ErrorState } from '../shared/components/ErrorState';
+import { LoadingState } from '../shared/components/LoadingState';
+import { ScreenContainer } from '../shared/components/ScreenContainer';
+import { AuthStack } from './AuthStack';
 import { MainStack } from './MainStack';
 
 export function RootNavigator() {
-  // Temporary Phase 04.B DEV-only preview switch (separate from auth state; removed in Phase 05).
-  const [showDevMainPreview, setShowDevMainPreview] = useState(false);
+  const dispatch = useAppDispatch();
+  const { status, bootstrapError } = useAppSelector((state) => state.auth);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const activeRunIdRef = useRef(0);
 
-  const devPreviewControls = useMemo<DevNavigationPreviewControls | null>(() => {
-    if (!__DEV__) {
-      return null;
+  const runSessionRestore = useCallback(async () => {
+    const runId = activeRunIdRef.current + 1;
+    activeRunIdRef.current = runId;
+
+    dispatch(startSessionCheck());
+    const result = await restoreSession();
+
+    if (activeRunIdRef.current !== runId) {
+      return;
     }
 
-    return {
-      openMainPreview: () => setShowDevMainPreview(true),
-      closeMainPreview: () => setShowDevMainPreview(false),
-    };
-  }, []);
+    if (result.status === 'authenticated') {
+      dispatch(setAuthenticated(result.user));
+    } else if (result.status === 'unauthenticated') {
+      dispatch(setUnauthenticated(result.notice));
+    } else {
+      dispatch(setBootstrapError(result.error.message));
+    }
+  }, [dispatch]);
 
-  if (!__DEV__) {
-    return <AuthStack />;
+  useEffect(() => {
+    void runSessionRestore();
+    return () => {
+      activeRunIdRef.current += 1;
+    };
+  }, [runSessionRestore]);
+
+  const handleBootstrapSignOut = async () => {
+    if (isSigningOut) {
+      return;
+    }
+
+    setIsSigningOut(true);
+    try {
+      await logoutSession();
+      dispatch(mealApi.util.resetApiState());
+      dispatch(setUnauthenticated());
+    } catch (error) {
+      const message = isAuthRequestError(error)
+        ? error.message
+        : 'Unable to clear your saved session securely. Please try again.';
+      dispatch(setBootstrapError(message));
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  if (status === 'checking') {
+    return (
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <LoadingState message="Checking your session..." testID="session-loading-state" />
+        </View>
+      </ScreenContainer>
+    );
   }
 
-  return (
-    <DevNavigationPreviewContext.Provider value={devPreviewControls}>
-      {showDevMainPreview ? <MainStack /> : <AuthStack />}
-    </DevNavigationPreviewContext.Provider>
-  );
+  if (status === 'bootstrap_error') {
+    return (
+      <ScreenContainer>
+        <View style={styles.centered}>
+          <ErrorState
+            title="Unable to verify session"
+            message={bootstrapError ?? 'Check your internet connection and try again.'}
+            iconName="wifi-off"
+            retryLabel="Try Again"
+            onRetry={() => {
+              if (!isSigningOut) {
+                void runSessionRestore();
+              }
+            }}
+            secondaryActionLabel={isSigningOut ? 'Signing out...' : 'Sign out'}
+            onSecondaryAction={() => {
+              void handleBootstrapSignOut();
+            }}
+            testID="session-bootstrap-error-state"
+          />
+        </View>
+      </ScreenContainer>
+    );
+  }
+
+  if (status === 'authenticated') {
+    return <MainStack />;
+  }
+
+  return <AuthStack />;
 }
+
+const styles = StyleSheet.create({
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
