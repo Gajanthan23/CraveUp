@@ -260,6 +260,18 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/services/__tests__/sessionManager.test.ts`, `AI_USAGE.md`
   - Removed: `src/features/auth/api/authApi.ts`, `src/navigation/DevNavigationPreviewContext.ts`
 
+### Phase 06 — Recipe Discovery (`TheMealDB`, `RecipeCard`, and `HomeScreen`) (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 05 PR #4 merge commit (`882c3de`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), created branch `feat/06-recipe-discovery`, and verified the live TheMealDB `GET /search.php?s=` response structure (25 recipes returning `idMeal`, `strMeal`, `strCategory`, `strArea`, `strMealThumb`).
+  - Extended `mealApi` via `injectEndpoints` (`src/features/recipes/api/recipesApi.ts`) with `getInitialRecipes` (`search.php?s=`), typed raw/normalized contracts (`src/features/recipes/types.ts`), and defensive response normalization (`src/features/recipes/utils/normalizeRecipes.ts`) handling `meals: null`, missing optional metadata, invalid URLs, duplicate IDs, and malformed payloads safely.
+  - Built reusable `RecipeCard` (`src/features/recipes/components/RecipeCard.tsx`) with `16:10` image + Feather `image` fallback, factual metadata only, non-nested sibling action-slot layout, accessible touch targets, and strict `mealId` navigation; completed `HomeScreen` with authenticated user greeting, responsive 1/2-column `FlatList`, RTK Query loading/error/retry/empty states, and pull-to-refresh (deferring Details lookup to Phase 07, favourites to Phase 08, and Smart Search to Phase 09).
+  - Added 6 normalization unit tests (`src/features/recipes/utils/__tests__/normalizeRecipes.test.ts`) and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (24/24 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/recipes/types.ts`, `src/features/recipes/utils/normalizeRecipes.ts`, `src/features/recipes/api/recipesApi.ts`
+  - `src/features/recipes/components/RecipeCard.tsx`, `src/features/recipes/screens/HomeScreen.tsx`
+  - `src/features/recipes/utils/__tests__/normalizeRecipes.test.ts`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
