@@ -178,6 +178,18 @@ This document provides a truthful, chronological record of how AI tools were use
   - `docs/planning/rubric-traceability.md`
   - `AI_USAGE.md`
 
+### Phase 03.A — Dependencies, Feature Architecture, and Redux Foundation (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 02 PR #1 merge commit (`f437933`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/03-architecture-foundation`.
+  - Installed the approved Expo SDK 58-compatible dependencies (including missing peer dependency `expo-font` flagged by `npx expo-doctor`) via `npx expo install` without installing Jest, ESLint, Expo Router, Axios, or Redux Persist.
+  - Created the minimal required feature-architecture foundation: `src/shared/api/mealApi.ts` (RTK Query `fetchBaseQuery` with TheMealDB base URL and empty endpoints), `src/app/store.ts` (`configureStore` with `mealApi` reducer and middleware plus inferred `AppStore`, `RootState`, and `AppDispatch`), `src/app/hooks.ts` (`useDispatch.withTypes<AppDispatch>()` and `useSelector.withTypes<RootState>()`), and wrapped `App.tsx` with React Redux `<Provider store={store}>`.
+  - Verified `npx tsc --noEmit`, `npx expo install --check`, `git diff --check`, and Expo Go server startup.
+- **Files Produced / Updated:**
+  - `package.json`, `package-lock.json`, `app.json`
+  - `src/shared/api/mealApi.ts`, `src/app/store.ts`, `src/app/hooks.ts`, `App.tsx`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
