@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import { StyleSheet, Text, View } from 'react-native';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useAppTheme, useThemedStyles } from '../theme/useAppTheme';
 import { AppButton, type FeatherIconName } from './AppButton';
 
 export type EmptyStateProps = {
@@ -20,6 +21,9 @@ export function EmptyState({
   onAction,
   testID,
 }: EmptyStateProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
+
   return (
     <View style={styles.container} testID={testID}>
       <View style={styles.iconBadge}>
@@ -44,39 +48,40 @@ export function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    maxWidth: 360,
-    alignSelf: 'center',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.lg,
-    gap: theme.spacing.md,
-  },
-  iconBadge: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-    textAlign: 'center',
-  },
-  message: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-    textAlign: 'center',
-  },
-  actionWrap: {
-    width: '100%',
-    marginTop: theme.spacing.xs,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      maxWidth: 360,
+      alignSelf: 'center',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      padding: theme.spacing.lg,
+      gap: theme.spacing.md,
+    },
+    iconBadge: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.surfaceSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    title: {
+      ...theme.typography.h3,
+      color: theme.colors.textPrimary,
+      textAlign: 'center',
+    },
+    message: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+      textAlign: 'center',
+    },
+    actionWrap: {
+      width: '100%',
+      marginTop: theme.spacing.xs,
+    },
+  });

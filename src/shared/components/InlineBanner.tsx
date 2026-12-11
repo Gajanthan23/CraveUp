@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useAppTheme, useThemedStyles } from '../theme/useAppTheme';
 import type { FeatherIconName } from './AppButton';
 
 export type InlineBannerTone = 'info' | 'success' | 'error';
@@ -30,6 +31,8 @@ export function InlineBanner({
   dismissLabel = 'Dismiss notice',
   testID,
 }: InlineBannerProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const resolvedIcon = iconName ?? DEFAULT_ICON[tone];
 
   const iconColor =
@@ -98,53 +101,54 @@ export function InlineBanner({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radii.input,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  successContainer: {
-    backgroundColor: theme.colors.successSurface,
-    borderColor: theme.colors.success,
-  },
-  errorContainer: {
-    backgroundColor: theme.colors.errorSurface,
-    borderColor: theme.colors.error,
-  },
-  icon: {
-    marginTop: 1,
-  },
-  title: {
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
-  },
-  message: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  successText: {
-    color: theme.colors.success,
-  },
-  errorText: {
-    color: theme.colors.error,
-  },
-  dismissButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    marginVertical: -theme.spacing.md,
-    marginRight: -theme.spacing.md,
-    borderRadius: theme.radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dismissPressed: {
-    opacity: 0.7,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: theme.spacing.sm,
+      padding: theme.spacing.md,
+      borderRadius: theme.radii.input,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    successContainer: {
+      backgroundColor: theme.colors.successSurface,
+      borderColor: theme.colors.success,
+    },
+    errorContainer: {
+      backgroundColor: theme.colors.errorSurface,
+      borderColor: theme.colors.error,
+    },
+    icon: {
+      marginTop: 1,
+    },
+    title: {
+      fontWeight: '600',
+      color: theme.colors.textPrimary,
+    },
+    message: {
+      flex: 1,
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    successText: {
+      color: theme.colors.success,
+    },
+    errorText: {
+      color: theme.colors.error,
+    },
+    dismissButton: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      marginVertical: -theme.spacing.md,
+      marginRight: -theme.spacing.md,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dismissPressed: {
+      opacity: 0.7,
+    },
+  });

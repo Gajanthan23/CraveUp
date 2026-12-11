@@ -18,7 +18,8 @@ import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import {
   dismissPersistenceError,
@@ -31,6 +32,8 @@ import { getLocalRecipeDetailsById, isLocalRecipeId } from '../data/sriLankanRec
 import { isValidMealId } from '../utils/normalizeRecipeDetails';
 
 export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<'RecipeDetails'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const rawMealId = route.params?.mealId;
   const trimmedMealId = typeof rawMealId === 'string' ? rawMealId.trim() : '';
@@ -369,158 +372,159 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
   );
 }
 
-const styles = StyleSheet.create({
-  stateWrapper: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    paddingTop: theme.spacing.base,
-  },
-  centeredState: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingBottom: theme.spacing.xl,
-  },
-  content: {
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    gap: theme.spacing.sectionSpacing,
-    paddingBottom: theme.spacing.lg,
-  },
-  headerBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-  },
-  backButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    marginLeft: -theme.spacing.md,
-    borderRadius: theme.radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButtonPressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: 'center',
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-  },
-  headerSpacer: {
-    width: theme.sizes.touchTargetMin,
-  },
-  heroFrame: {
-    width: '100%',
-    aspectRatio: 4 / 3,
-    borderRadius: theme.radii.card,
-    backgroundColor: theme.colors.imagePlaceholder,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  heroFrameWide: {
-    aspectRatio: 1.6,
-  },
-  heroImage: {
-    width: '100%',
-    height: '100%',
-  },
-  heroFallback: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.base,
-  },
-  heroFallbackText: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  titleBlock: {
-    gap: theme.spacing.md,
-  },
-  recipeTitle: {
-    ...theme.typography.h2,
-    color: theme.colors.textPrimary,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: theme.spacing.sm,
-  },
-  metaPill: {
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.pill,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-  },
-  metaPillText: {
-    ...theme.typography.bodySmall,
-    fontWeight: '500',
-    color: theme.colors.textPrimary,
-  },
-  section: {
-    gap: theme.spacing.md,
-  },
-  ingredientsCard: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    paddingHorizontal: theme.spacing.base,
-  },
-  ingredientRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    columnGap: theme.spacing.base,
-    rowGap: theme.spacing.xs,
-    paddingVertical: theme.spacing.md,
-  },
-  ingredientDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  ingredientName: {
-    flexGrow: 1,
-    flexShrink: 1,
-    ...theme.typography.body,
-    color: theme.colors.textPrimary,
-  },
-  ingredientMeasure: {
-    flexShrink: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-    textAlign: 'right',
-  },
-  instructionsBlock: {
-    gap: theme.spacing.md,
-  },
-  instructionParagraph: {
-    ...theme.typography.body,
-    color: theme.colors.textPrimary,
-  },
-  inlineEmptyCard: {
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-  },
-  inlineEmptyText: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  linksGroup: {
-    gap: theme.spacing.md,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    stateWrapper: {
+      flex: 1,
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      paddingTop: theme.spacing.base,
+    },
+    centeredState: {
+      flex: 1,
+      justifyContent: 'center',
+      paddingBottom: theme.spacing.xl,
+    },
+    content: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      gap: theme.spacing.sectionSpacing,
+      paddingBottom: theme.spacing.lg,
+    },
+    headerBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: theme.spacing.sm,
+    },
+    backButton: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      marginLeft: -theme.spacing.md,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backButtonPressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    headerTitle: {
+      flex: 1,
+      textAlign: 'center',
+      ...theme.typography.h3,
+      color: theme.colors.textPrimary,
+    },
+    headerSpacer: {
+      width: theme.sizes.touchTargetMin,
+    },
+    heroFrame: {
+      width: '100%',
+      aspectRatio: 4 / 3,
+      borderRadius: theme.radii.card,
+      backgroundColor: theme.colors.imagePlaceholder,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
+    heroFrameWide: {
+      aspectRatio: 1.6,
+    },
+    heroImage: {
+      width: '100%',
+      height: '100%',
+    },
+    heroFallback: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
+      padding: theme.spacing.base,
+    },
+    heroFallbackText: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    titleBlock: {
+      gap: theme.spacing.md,
+    },
+    recipeTitle: {
+      ...theme.typography.h2,
+      color: theme.colors.textPrimary,
+    },
+    metaRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+    },
+    metaPill: {
+      backgroundColor: theme.colors.surfaceSubtle,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.pill,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.xs,
+    },
+    metaPillText: {
+      ...theme.typography.bodySmall,
+      fontWeight: '500',
+      color: theme.colors.textPrimary,
+    },
+    section: {
+      gap: theme.spacing.md,
+    },
+    ingredientsCard: {
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      paddingHorizontal: theme.spacing.base,
+    },
+    ingredientRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      columnGap: theme.spacing.base,
+      rowGap: theme.spacing.xs,
+      paddingVertical: theme.spacing.md,
+    },
+    ingredientDivider: {
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.border,
+    },
+    ingredientName: {
+      flexGrow: 1,
+      flexShrink: 1,
+      ...theme.typography.body,
+      color: theme.colors.textPrimary,
+    },
+    ingredientMeasure: {
+      flexShrink: 1,
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+      textAlign: 'right',
+    },
+    instructionsBlock: {
+      gap: theme.spacing.md,
+    },
+    instructionParagraph: {
+      ...theme.typography.body,
+      color: theme.colors.textPrimary,
+    },
+    inlineEmptyCard: {
+      backgroundColor: theme.colors.surfaceSubtle,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      padding: theme.spacing.base,
+    },
+    inlineEmptyText: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    linksGroup: {
+      gap: theme.spacing.md,
+    },
+  });

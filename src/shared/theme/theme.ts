@@ -31,5 +31,5 @@ export const darkTheme: Theme = {
   sizes,
 };
 
-// Light theme is active by default; dark mode toggle & persistence belong to Phase 11 (DEC-004).
+// Default fallback theme when rendered outside AppThemeContext.
 export const theme: Theme = lightTheme;

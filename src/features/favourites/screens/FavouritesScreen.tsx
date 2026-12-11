@@ -14,7 +14,9 @@ import { ErrorState } from '../../../shared/components/ErrorState';
 import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { spacing } from '../../../shared/theme/tokens';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { RecipeCard } from '../../recipes/components/RecipeCard';
 import type { RecipeSummary } from '../../recipes/types';
 import {
@@ -35,10 +37,18 @@ import {
 const TWO_COLUMN_BREAKPOINT = 600;
 
 function ListItemSeparator() {
-  return <View style={styles.separator} />;
+  return <View style={separatorStyles.separator} />;
 }
 
+const separatorStyles = StyleSheet.create({
+  separator: {
+    height: spacing.cardGap,
+  },
+});
+
 export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.id);
   const items = useAppSelector(selectFavouriteItems);
@@ -52,7 +62,7 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
   const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
   const twoColumnCardWidth = useMemo(
     () => (width - theme.spacing.screenPaddingHorizontal * 2 - theme.spacing.cardGap) / 2,
-    [width],
+    [width, theme.spacing.screenPaddingHorizontal, theme.spacing.cardGap],
   );
 
   const handleOpenRecipe = useCallback(
@@ -201,48 +211,46 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
   );
 }
 
-const styles = StyleSheet.create({
-  stateWrapper: {
-    flex: 1,
-    paddingTop: theme.spacing.base,
-  },
-  centeredState: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingBottom: theme.spacing.xl,
-  },
-  listContent: {
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-    paddingTop: theme.spacing.base,
-    paddingBottom: theme.spacing.lg,
-  },
-  headerBlock: {
-    gap: theme.spacing.sm,
-    marginBottom: theme.spacing.base,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: theme.spacing.sm,
-  },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-  },
-  countLabel: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-  columnWrapper: {
-    gap: theme.spacing.cardGap,
-  },
-  separator: {
-    height: theme.spacing.cardGap,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    stateWrapper: {
+      flex: 1,
+      paddingTop: theme.spacing.base,
+    },
+    centeredState: {
+      flex: 1,
+      justifyContent: 'center',
+      paddingBottom: theme.spacing.xl,
+    },
+    listContent: {
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      paddingTop: theme.spacing.base,
+      paddingBottom: theme.spacing.lg,
+    },
+    headerBlock: {
+      gap: theme.spacing.sm,
+      marginBottom: theme.spacing.base,
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      flexWrap: 'wrap',
+      gap: theme.spacing.sm,
+    },
+    heading: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    countLabel: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    subtitle: {
+      ...theme.typography.body,
+      color: theme.colors.textSecondary,
+    },
+    columnWrapper: {
+      gap: theme.spacing.cardGap,
+    },
+  });

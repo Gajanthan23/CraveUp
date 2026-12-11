@@ -17,7 +17,9 @@ import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { spacing } from '../../../shared/theme/tokens';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { getUserDisplayProfile } from '../../auth/utils/userDisplay';
 import {
   dismissPersistenceError,
@@ -41,10 +43,18 @@ import type { RecipeSummary } from '../types';
 const TWO_COLUMN_BREAKPOINT = 600;
 
 function ListItemSeparator() {
-  return <View style={styles.separator} />;
+  return <View style={separatorStyles.separator} />;
 }
 
+const separatorStyles = StyleSheet.create({
+  separator: {
+    height: spacing.cardGap,
+  },
+});
+
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const displayProfile = getUserDisplayProfile(user);
@@ -55,7 +65,7 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
   const twoColumnCardWidth = useMemo(
     () => (width - theme.spacing.screenPaddingHorizontal * 2 - theme.spacing.cardGap) / 2,
-    [width],
+    [width, theme.spacing.screenPaddingHorizontal, theme.spacing.cardGap],
   );
 
   const { rawQuery, debouncedQuery, isDebouncing, setRawQuery, clearSearch } = useDebouncedSearch();
@@ -357,63 +367,61 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  fixedHeader: {
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-    paddingTop: theme.spacing.base,
-    paddingBottom: theme.spacing.sm,
-    gap: theme.spacing.md,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-  },
-  wordmark: {
-    ...theme.typography.h2,
-    color: theme.colors.textPrimary,
-  },
-  wordmarkAccent: {
-    color: theme.colors.primary,
-  },
-  greeting: {
-    flexShrink: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-  },
-  chipStrip: {
-    marginHorizontal: -theme.spacing.screenPaddingHorizontal,
-  },
-  chipStripContent: {
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-    gap: theme.spacing.sm,
-  },
-  body: {
-    flex: 1,
-  },
-  centeredState: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-    paddingBottom: theme.spacing.xl,
-  },
-  listContent: {
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-    paddingTop: theme.spacing.xs,
-    paddingBottom: theme.spacing.lg,
-  },
-  sectionHeaderWrap: {
-    marginBottom: theme.spacing.md,
-  },
-  columnWrapper: {
-    gap: theme.spacing.cardGap,
-  },
-  separator: {
-    height: theme.spacing.cardGap,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    fixedHeader: {
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      paddingTop: theme.spacing.base,
+      paddingBottom: theme.spacing.sm,
+      gap: theme.spacing.md,
+    },
+    topRow: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: theme.spacing.sm,
+    },
+    wordmark: {
+      ...theme.typography.h2,
+      color: theme.colors.textPrimary,
+    },
+    wordmarkAccent: {
+      color: theme.colors.primary,
+    },
+    greeting: {
+      flexShrink: 1,
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    heading: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    chipStrip: {
+      marginHorizontal: -theme.spacing.screenPaddingHorizontal,
+    },
+    chipStripContent: {
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      gap: theme.spacing.sm,
+    },
+    body: {
+      flex: 1,
+    },
+    centeredState: {
+      flex: 1,
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      paddingBottom: theme.spacing.xl,
+    },
+    listContent: {
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+      paddingTop: theme.spacing.xs,
+      paddingBottom: theme.spacing.lg,
+    },
+    sectionHeaderWrap: {
+      marginBottom: theme.spacing.md,
+    },
+    columnWrapper: {
+      gap: theme.spacing.cardGap,
+    },
+  });

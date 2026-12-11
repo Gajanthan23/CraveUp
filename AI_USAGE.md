@@ -339,6 +339,32 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/recipes/data/sriLankanRecipes.ts`, `src/features/recipes/data/__tests__/sriLankanRecipes.test.ts`
   - `src/features/search/utils/smartSearch.ts`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
 
+### Phase 11 — Persistent Dark Mode (Optional Bonus, `DEC-004`) (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified PR #10 merge commit (`458c0f3`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/11-persistent-dark-mode`.
+  - Implemented AsyncStorage theme persistence (`src/shared/theme/themeStorage.ts`, key `craveup:theme` with serialized writes and safe `'light'` default), Redux `themeSlice` (`src/shared/theme/themeSlice.ts`, registered in `src/app/store.ts`, preserved across logout), and `AppThemeContext` + `useAppTheme`/`useThemedStyles` (`src/shared/theme/useAppTheme.ts`).
+  - Updated `App.tsx` to hydrate the saved theme before rendering `NavigationContainer` (preventing startup theme flashing), dynamically build React Navigation's Light/Dark theme, and synchronize Expo `StatusBar` (`light`/`dark`).
+  - Converted all shared components, feature components, navigators (`AuthStack`, `MainStack`, `MainTabs`), and all six native screens to consume dynamic semantic Light/Dark theme tokens with zero hardcoded UI colours, and implemented the accessible Dark Mode switch (Feather `moon`/`sun` icons, `accessibilityRole="switch"`, `accessibilityState.checked`) in `ProfileScreen`.
+  - Added 4 focused theme switching and persistence tests (`src/shared/theme/__tests__/theme.test.ts`), updated `favourites.test.ts` test store reducer map, and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (52/52 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/shared/theme/themeStorage.ts`, `src/shared/theme/themeSlice.ts`, `src/shared/theme/useAppTheme.ts`, `src/shared/theme/theme.ts`, `src/shared/theme/__tests__/theme.test.ts`
+  - `App.tsx`, `src/app/store.ts`, `src/navigation/AuthStack.tsx`, `src/navigation/MainStack.tsx`, `src/navigation/MainTabs.tsx`
+  - `src/shared/components/*`, `src/features/recipes/components/RecipeCard.tsx`, `src/features/favourites/components/FavouriteButton.tsx`, `src/features/search/components/SearchBar.tsx`, `src/features/search/components/FilterChip.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
+  - `src/features/favourites/__tests__/favourites.test.ts`, `AI_USAGE.md`
+
+### Demo Login Credential Alias and Personalized Demo Profile Update (2026-12-11)
+
+- **How AI Was Used:**
+  - Added an internal demo credential alias (`resolveDemoLoginCredentials` in `src/features/auth/api/authService.ts`) mapping strictly `gajanthan` / `Gajanthan@123` to the existing DummyJSON demo account (`emilys`) while preserving real `POST /auth/login` authentication, rejecting wrong passwords, and keeping normal DummyJSON accounts untouched.
+  - Updated `getUserDisplayProfile` (`src/features/auth/utils/userDisplay.ts`), `LoginScreen.tsx` (helper card clearly stating it is a demo credential alias, not a newly registered DummyJSON account), and `ProfileScreen.tsx` to display `Gajanthan Sivaanbu`, `@gajanthan`, `gajanthan.sivaanbu@example.com`, and `GS` initials avatar strictly for the demo account (persisting automatically after `/auth/me` session restoration).
+  - Updated `userDisplay.test.ts`, added `authService.test.ts`, and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (55/55 passing), and live DummyJSON authentication/rejection.
+- **Files Produced / Updated:**
+  - `src/features/auth/api/authService.ts`, `src/features/auth/api/__tests__/authService.test.ts`
+  - `src/features/auth/utils/userDisplay.ts`, `src/features/auth/utils/__tests__/userDisplay.test.ts`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples

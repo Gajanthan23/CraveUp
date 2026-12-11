@@ -8,12 +8,15 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput, type AppTextInputRef } from '../../../shared/components/AppTextInput';
 import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { isAuthRequestError, requestDummyJsonRegister } from '../api/authService';
 import type { AuthRequestError } from '../types';
 import { registerSchema, type RegisterFormValues } from '../validation/authSchemas';
 
 export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<AuthRequestError | null>(null);
   const isSubmittingRef = useRef(false);
@@ -295,45 +298,46 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    gap: theme.spacing.sectionSpacing,
-    paddingBottom: theme.spacing.lg,
-  },
-  headerBlock: {
-    gap: theme.spacing.xs,
-  },
-  backButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    marginLeft: -theme.spacing.md,
-    borderRadius: theme.radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButtonPressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-  },
-  subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-  form: {
-    gap: theme.spacing.base,
-  },
-  switchRow: {
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-  },
-  switchPrompt: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    content: {
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+      gap: theme.spacing.sectionSpacing,
+      paddingBottom: theme.spacing.lg,
+    },
+    headerBlock: {
+      gap: theme.spacing.xs,
+    },
+    backButton: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      marginLeft: -theme.spacing.md,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    backButtonPressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    heading: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    subtitle: {
+      ...theme.typography.body,
+      color: theme.colors.textSecondary,
+    },
+    form: {
+      gap: theme.spacing.base,
+    },
+    switchRow: {
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    switchPrompt: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+  });
