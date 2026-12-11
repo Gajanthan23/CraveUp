@@ -218,6 +218,20 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`
   - `App.tsx`, `AI_USAGE.md`
 
+### Phase 04.B — Main Stack, Bottom Tabs, and Native Screen Foundations (2026-12-11)
+
+- **How AI Was Used:**
+  - Continued on `feat/04-navigation` after student confirmation of Phase 04.A physical iPhone verification.
+  - Implemented `MainTabs` (`createBottomTabNavigator<MainTabParamList>`) with Feather `home`, `heart`, and `user` icons, accessible labels, active/inactive theme colours, and `useSafeAreaInsets` bottom padding, plus `MainStack` (`createNativeStackNavigator<MainStackParamList>`) registering `RecipeDetails` outside `MainTabs` accepting strictly `{ mealId: string }`.
+  - Implemented native screen foundations for `HomeScreen`, `FavouritesScreen`, `ProfileScreen`, and `RecipeDetailsScreen` reusing centralized theme tokens and shared components (`ScreenContainer`, `AppButton`, `EmptyState`) without implementing premature API requests, authentication state, or persistence.
+  - Added a temporary `__DEV__`-only navigation preview switch (`DevNavigationPreviewContext` wired in `RootNavigator`, `LoginScreen`, and `ProfileScreen`) separate from authentication state, unavailable in release builds (`!__DEV__`), and scheduled for removal in Phase 05.
+  - Verified `npx tsc --noEmit`, `npm run lint`, `npm test` (4/4 passing), `git diff --check`, and Expo Go server health; physical iPhone verification of Phase 04.B remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/navigation/MainTabs.tsx`, `src/navigation/MainStack.tsx`, `src/navigation/DevNavigationPreviewContext.ts`, `src/navigation/RootNavigator.tsx`
+  - `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`
+  - `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
