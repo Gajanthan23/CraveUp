@@ -395,15 +395,17 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/screens/__tests__/LoginScreen.test.tsx`, `src/features/recipes/components/__tests__/RecipeCard.test.tsx`, `src/features/recipes/utils/__tests__/normalizeRecipes.test.ts`
   - `AI_USAGE.md`
 
-### Phase 13 — Final Documentation (2026-12-11)
+### Phase 13 — Final Documentation (2026-12-11 – 2026-12-12)
 
 - **How AI Was Used:**
   - Verified Phase 12 PR #12 merge commit (`ffec4d5`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `docs/13-final-documentation`.
-  - Authored a concise, implementation-verified `README.md` covering project details, implemented features, exact dependency versions, Expo Go setup, demo credential alias & simulated registration disclosures, architecture, state-management justification, key technical decisions (explicitly flagged for student review in their own words), Smart Search, persistence, Persistent Dark Mode bonus, actual test results, API/dataset/image attribution, and truthful pending screenshot references.
-  - Created `docs/screenshots/README.md` with exact filenames and physical iPhone capture steps for all 9 required screenshots without generating or claiming fake images.
-  - Consolidated `AI_USAGE.md` with an upfront summary and physical-device UI correction records, and verified documentation links, repository hygiene, `npx tsc --noEmit`, `npm run lint`, `npm test`, and `git diff --check`.
+  - Authored a concise, implementation-verified `README.md` covering project details, implemented features, exact dependency versions, Expo Go setup, demo credential alias & simulated registration disclosures, architecture, state-management justification, key technical decisions (explicitly flagged for student review in their own words), Smart Search, persistence, Persistent Dark Mode bonus, actual test results, API/dataset/image attribution, and embedded physical iPhone screenshots.
+  - Cleaned up `RegisterScreen.tsx` (removing the inline simulated-registration card, updating intro copy, and aligning native `ScrollView` keyboard inset handling with `LoginScreen.tsx`) while keeping the limitation disclosed in `README.md` and post-registration Login notice.
+  - Inspected all 13 physical iPhone Expo Go screenshots provided by the student in `docs/screenshots/`, integrated them into `README.md` with relative paths and consistent sizing, consolidated `AI_USAGE.md`, and verified links, repository hygiene, `npx tsc --noEmit`, `npm run lint`, `npm test`, and `git diff --check`.
+- **Human Verification & Actions:**
+  - The student captured all 13 genuine physical iPhone Expo Go screenshots (including retaking the combined Smart Search + category filter and Registration shots) for `docs/screenshots/`.
 - **Files Produced / Updated:**
-  - `README.md`, `docs/screenshots/README.md`, `AI_USAGE.md`
+  - `README.md`, `docs/screenshots/README.md`, `docs/screenshots/*.jpeg`, `src/features/auth/screens/RegisterScreen.tsx`, `AI_USAGE.md`
 
 ---
 

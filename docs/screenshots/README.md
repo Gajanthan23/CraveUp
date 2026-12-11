@@ -1,21 +1,21 @@
-# CraveUp — Physical iPhone Screenshot Capture Guide
+# CraveUp — Physical iPhone Screenshots
 
-Store genuine screenshots captured directly from CraveUp running on your physical iPhone (Expo Go) in this directory (`docs/screenshots/`) using the exact filenames below.
+This directory contains genuine device screenshots captured from CraveUp running in Expo Go on a physical iPhone and embedded into the root [README.md](../../README.md).
 
-## Required Filenames & Capture Steps
+## Included Files
 
-1. **`01-login.png`** — Open CraveUp logged out in Light mode showing the balanced Login screen (CraveUp branding, Welcome back, Username/Password fields, Sign in, Create account).
-2. **`02-register.png`** — Tap **Create account** to capture the Registration screen with the simulated registration notice and form fields.
-3. **`03-home.png`** — Sign in with `gajanthan` / `Gajanthan@123` and capture the Home screen showing `Hi, Gajanthan`, SearchBar, category chips (`All` selected), and recipe cards.
-4. **`04-recipe-details.png`** — Tap a recipe (e.g. a TheMealDB meal or Jaffna Crab Curry) to capture the Recipe Details screen showing hero image, title, category/cuisine pills, favourite heart, and Ingredients/Instructions.
-5. **`05-favourites.png`** — Favourite 2–3 recipes, switch to the **Favourites** tab, and capture the saved recipe count and cards.
-6. **`06-profile.png`** — Switch to the **Profile** tab in Light mode showing `Gajanthan Sivaanbu`, `@gajanthan`, `gajanthan.sivaanbu@example.com`, `GS` initials avatar, the Appearance Dark Mode toggle, and Sign out.
-7. **`07-smart-search-filtered.png`** — On **Home**, type a search query (e.g. `curry` or `chicken`) and select a matching category chip (e.g. `Seafood` or `Chicken`) so both search query and category filter are visibly active with filtered results.
-8. **`08-smart-search-empty.png`** — On **Home**, enter a query + category combination with zero matches (e.g. `zzzz` or `crab` in `Dessert`) to capture the **No matching recipes** empty state with the **Clear Search & Filters** button.
-9. **`09-dark-mode.png`** — Enable **Dark Mode** in **Profile** and capture either the Home screen or Profile screen in Dark theme.
-
-## Tips
-
-- Capture in portrait orientation on your physical iPhone with clean status-bar/theme appearance.
-- Export as `.png` (if iPhone saves `.PNG` uppercase, rename to lowercase `.png` to match the table above).
-- Once the 9 files are saved in `docs/screenshots/`, they can be embedded directly into `README.md` with consistent relative links and widths.
+| File | Screen / State |
+| :--- | :--- |
+| `login.jpeg` | Login screen (Light mode) |
+| `register.jpeg` | Registration screen — header, subtitle, and input fields |
+| `register2.jpeg` | Registration screen — form inputs, Create account button, and Return to Login link |
+| `home.jpeg` | Home screen — recipe discovery (`Hi, Gajanthan`, SearchBar, category chips, recipe cards) |
+| `smart-search-filtered.jpeg` | Smart Search — combined `"curry"` query and `Chicken` category filter (`8 recipes`) |
+| `smart-search-empty.jpeg` | Smart Search — no-results empty state (`"zzz"` + Clear Search & Filters) |
+| `favourites.jpeg` | Favourites screen (`5 saved recipes`) |
+| `profile.jpeg` | Profile screen in Light mode (`Gajanthan Sivaanbu`, `@gajanthan`, Dark Mode switch, Sign out) |
+| `dark-mode.jpeg` | Profile screen in Persistent Dark Mode (`Dark theme enabled`) |
+| `recipe-details1.jpeg` | Recipe Details — hero image, title, category/cuisine pills, Ingredients (`Sushi`) |
+| `recipe-details2.jpeg` | Recipe Details — Ingredients & Instructions (`STEP 1`–`STEP 3`) |
+| `recipe-details3.jpeg` | Recipe Details — Instructions (`STEP 4`–`STEP 9`) |
+| `recipe-details4.jpeg` | Recipe Details — Instructions (`STEP 8`–`STEP 11`) & external Resources |

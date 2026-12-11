@@ -86,7 +86,7 @@ npx expo start --go
 
 - The **Create account** screen validates all fields with Zod and submits a real `POST https://dummyjson.com/users/add` request.
 - DummyJSON simulates user creation and does **not** permanently store new accounts; newly registered credentials cannot sign in via `/auth/login`.
-- CraveUp discloses this limitation clearly on both Registration and Login, creates no fake tokens or simulated local sessions, and redirects successful submissions to Login with a typed notice.
+- CraveUp discloses this limitation clearly in this README and on the Login screen after registration (`registration_simulated` notice), creates no fake tokens or simulated local sessions, and redirects successful submissions to Login.
 
 ---
 
@@ -225,21 +225,87 @@ npm test           # Jest + React Native Testing Library suite
 
 ## Application Screenshots
 
-> **Status:** Physical iPhone screenshots are pending capture and have **not** been added to `docs/screenshots/` yet. See [docs/screenshots/README.md](docs/screenshots/README.md) for capture instructions.
+All screenshots below were captured directly from CraveUp running in **Expo Go on a physical iPhone**.
 
-Once captured from a physical iPhone running CraveUp in Expo Go, save the 9 PNG files into `docs/screenshots/` using these exact filenames to embed them below:
+### Authentication
 
-| # | Screen / State | Expected Filename |
-| :---: | :--- | :--- |
-| 1 | Login (Light mode) | `docs/screenshots/01-login.png` |
-| 2 | Registration (Light mode) | `docs/screenshots/02-register.png` |
-| 3 | Home — Recipe Discovery (Light mode) | `docs/screenshots/03-home.png` |
-| 4 | Recipe Details (Ingredients & Instructions) | `docs/screenshots/04-recipe-details.png` |
-| 5 | Favourites (Saved Collection) | `docs/screenshots/05-favourites.png` |
-| 6 | Profile (Personalized Identity & Dark Mode Switch) | `docs/screenshots/06-profile.png` |
-| 7 | Smart Search with Category Filtering | `docs/screenshots/07-smart-search-filtered.png` |
-| 8 | Smart Search No-Results Empty State | `docs/screenshots/08-smart-search-empty.png` |
-| 9 | Dark Mode (Home / Profile in Dark Theme) | `docs/screenshots/09-dark-mode.png` |
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/login.jpeg" width="230" alt="CraveUp Login screen in Light mode" /><br />
+      <strong>Login</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/register.jpeg" width="230" alt="CraveUp Registration screen header and inputs" /><br />
+      <strong>Registration (Top)</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/register2.jpeg" width="230" alt="CraveUp Registration form actions and Return to Login link" /><br />
+      <strong>Registration (Form &amp; Login Link)</strong>
+    </td>
+  </tr>
+</table>
+
+### Recipe Discovery & Smart Search
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/home.jpeg" width="230" alt="CraveUp Home recipe discovery screen" /><br />
+      <strong>Home — Recipe Discovery</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/smart-search-filtered.jpeg" width="230" alt="CraveUp Smart Search combined curry query and Chicken category filter" /><br />
+      <strong>Smart Search — &ldquo;curry&rdquo; in Chicken</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/smart-search-empty.jpeg" width="230" alt="CraveUp Smart Search no matching recipes empty state" /><br />
+      <strong>Smart Search — No Results</strong>
+    </td>
+  </tr>
+</table>
+
+### Favourites, Profile & Persistent Dark Mode
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/favourites.jpeg" width="230" alt="CraveUp Favourites screen with saved recipes" /><br />
+      <strong>Favourites</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/profile.jpeg" width="230" alt="CraveUp Profile screen in Light mode" /><br />
+      <strong>Profile (Light Mode)</strong>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/screenshots/dark-mode.jpeg" width="230" alt="CraveUp Profile screen in Persistent Dark Mode" /><br />
+      <strong>Dark Mode (Bonus)</strong>
+    </td>
+  </tr>
+</table>
+
+### Recipe Details
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/recipe-details1.jpeg" width="190" alt="CraveUp Recipe Details hero image and ingredients" /><br />
+      <strong>Overview &amp; Ingredients</strong>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/recipe-details2.jpeg" width="190" alt="CraveUp Recipe Details ingredients and initial cooking steps" /><br />
+      <strong>Ingredients &amp; Steps</strong>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/recipe-details3.jpeg" width="190" alt="CraveUp Recipe Details step-by-step instructions" /><br />
+      <strong>Cooking Instructions</strong>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/screenshots/recipe-details4.jpeg" width="190" alt="CraveUp Recipe Details instructions and external source and video buttons" /><br />
+      <strong>Steps &amp; Resources</strong>
+    </td>
+  </tr>
+</table>
 
 ---
 
