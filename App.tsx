@@ -1,39 +1,108 @@
+import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
+import { store } from './src/app/store';
+import { AppButton } from './src/shared/components/AppButton';
+import { AppTextInput } from './src/shared/components/AppTextInput';
+import { EmptyState } from './src/shared/components/EmptyState';
+import { ErrorState } from './src/shared/components/ErrorState';
+import { LoadingState } from './src/shared/components/LoadingState';
+import { ScreenContainer } from './src/shared/components/ScreenContainer';
+import { theme } from './src/shared/theme/theme';
+
+function FoundationPreview() {
+  const [sampleInput, setSampleInput] = useState('');
+  const [statusMessage, setStatusMessage] = useState('Redux Provider & UI Foundation Ready');
+
+  return (
+    <ScreenContainer scrollable keyboardAware>
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <Text style={styles.wordmark}>
+            Crave<Text style={styles.wordmarkAccent}>Up</Text>
+          </Text>
+          <Text style={styles.tagline}>Discover. Cook. Enjoy.</Text>
+          <Text style={styles.status}>{statusMessage}</Text>
+        </View>
+
+        <View style={styles.section}>
+          <AppTextInput
+            label="Sample Input"
+            value={sampleInput}
+            onChangeText={setSampleInput}
+            placeholder="Type to verify theme & input..."
+            helperText="Reusable AppTextInput with 48+ unit targets"
+          />
+          <AppButton
+            label="Verify Primary Button"
+            leftIcon="check"
+            onPress={() => setStatusMessage('Primary AppButton press verified!')}
+          />
+          <AppButton
+            label="Disabled Button"
+            disabled
+            onPress={() => setStatusMessage('Should not fire')}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <LoadingState compact message="LoadingState preview..." />
+          <ErrorState
+            title="ErrorState Preview"
+            message="Tap Retry below to verify callback wiring."
+            onRetry={() => setStatusMessage('ErrorState Retry callback verified!')}
+          />
+          <EmptyState
+            title="EmptyState Preview"
+            message="Reusable empty-state card using Feather icons."
+            iconName="book-open"
+            actionLabel="Reset Status"
+            onAction={() => setStatusMessage('Redux Provider & UI Foundation Ready')}
+          />
+        </View>
+      </View>
+      <StatusBar style="dark" />
+    </ScreenContainer>
+  );
+}
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>CraveUp</Text>
-      <Text style={styles.subtitle}>Expo Connection Successful</Text>
-      <Text style={styles.message}>Fast Refresh Verified — Live Update Working!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <Provider store={store}>
+        <FoundationPreview />
+      </Provider>
+    </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
+  content: {
+    gap: theme.spacing.sectionSpacing,
+    paddingBottom: theme.spacing.lg,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    marginBottom: 12,
+  header: {
+    gap: theme.spacing.xs,
   },
-  subtitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 8,
-    textAlign: 'center',
+  wordmark: {
+    ...theme.typography.display,
+    color: theme.colors.textPrimary,
   },
-  message: {
-    fontSize: 18,
-    color: '#444',
-    textAlign: 'center',
+  wordmarkAccent: {
+    color: theme.colors.primary,
+  },
+  tagline: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSecondary,
+  },
+  status: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.success,
+    marginTop: theme.spacing.xs,
+  },
+  section: {
+    gap: theme.spacing.md,
   },
 });
