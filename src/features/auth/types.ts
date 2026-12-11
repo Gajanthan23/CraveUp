@@ -1,3 +1,5 @@
+import type { LoginNoticeCode } from '../../navigation/types';
+
 export type AuthUser = {
   id: number;
   username: string;
@@ -30,6 +32,11 @@ export type LoginSuccessResult = {
   refreshToken?: string;
 };
 
+export type RefreshTokenResult = {
+  accessToken: string;
+  refreshToken?: string;
+};
+
 export type RegisterRequest = {
   firstName: string;
   lastName: string;
@@ -46,10 +53,26 @@ export type RegisterResponse = {
   email: string;
 };
 
-export type AuthErrorKind = 'invalid_credentials' | 'network' | 'server' | 'unexpected';
+export type StoredSessionTokens = {
+  accessToken: string | null;
+  refreshToken: string | null;
+};
+
+export type AuthErrorKind =
+  | 'invalid_credentials'
+  | 'unauthorized'
+  | 'network'
+  | 'server'
+  | 'storage'
+  | 'unexpected';
 
 export type AuthRequestError = {
   kind: AuthErrorKind;
   message: string;
   status?: number;
 };
+
+export type SessionRestoreResult =
+  | { status: 'authenticated'; user: AuthUser }
+  | { status: 'unauthenticated'; notice?: LoginNoticeCode }
+  | { status: 'bootstrap_error'; error: AuthRequestError };

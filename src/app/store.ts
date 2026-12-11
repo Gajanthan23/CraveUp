@@ -1,14 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { authApi } from '../features/auth/api/authApi';
+import { authReducer } from '../features/auth/store/authSlice';
 import { mealApi } from '../shared/api/mealApi';
 
 export const store = configureStore({
   reducer: {
+    auth: authReducer,
     [mealApi.reducerPath]: mealApi.reducer,
-    [authApi.reducerPath]: authApi.reducer,
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(mealApi.middleware, authApi.middleware),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(mealApi.middleware),
 });
 
 export type AppStore = typeof store;
