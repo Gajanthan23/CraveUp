@@ -1,0 +1,172 @@
+import { useState } from 'react';
+import Feather from '@expo/vector-icons/Feather';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+  type ReturnKeyTypeOptions,
+} from 'react-native';
+import { theme } from '../theme/theme';
+
+export type AppTextInputProps = {
+  label: string;
+  value: string;
+  onChangeText: (text: string) => void;
+  placeholder?: string;
+  error?: string;
+  helperText?: string;
+  secureTextEntry?: boolean;
+  showPasswordToggle?: boolean;
+  disabled?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
+  keyboardType?: KeyboardTypeOptions;
+  returnKeyType?: ReturnKeyTypeOptions;
+  onSubmitEditing?: () => void;
+  testID?: string;
+};
+
+export function AppTextInput({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  error,
+  helperText,
+  secureTextEntry = false,
+  showPasswordToggle = false,
+  disabled = false,
+  autoCapitalize = 'none',
+  autoCorrect = false,
+  keyboardType,
+  returnKeyType,
+  onSubmitEditing,
+  testID,
+}: AppTextInputProps) {
+  const [focused, setFocused] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+
+  const isSecure = secureTextEntry && !passwordVisible;
+  const hasError = Boolean(error);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.label}>{label}</Text>
+      <View
+        style={[
+          styles.inputRow,
+          focused && !hasError && styles.focused,
+          hasError && styles.errorBorder,
+          disabled && styles.disabledBox,
+        ]}
+      >
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={theme.colors.placeholder}
+          secureTextEntry={isSecure}
+          editable={!disabled}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          keyboardType={keyboardType}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          accessibilityLabel={label}
+          accessibilityHint={error ?? helperText}
+          testID={testID}
+          style={[styles.input, disabled && styles.disabledText]}
+        />
+        {showPasswordToggle ? (
+          <Pressable
+            onPress={() => setPasswordVisible((prev) => !prev)}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+            accessibilityState={{ disabled }}
+            style={styles.toggleButton}
+          >
+            <Feather
+              name={passwordVisible ? 'eye-off' : 'eye'}
+              size={theme.sizes.iconSupporting}
+              color={disabled ? theme.colors.disabledForeground : theme.colors.textSecondary}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+          </Pressable>
+        ) : null}
+      </View>
+      {error ? (
+        <Text style={styles.errorText} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : helperText ? (
+        <Text style={styles.helperText}>{helperText}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    width: '100%',
+    gap: theme.spacing.sm,
+  },
+  label: {
+    ...theme.typography.bodySmall,
+    fontWeight: '600',
+    color: theme.colors.textPrimary,
+  },
+  inputRow: {
+    minHeight: theme.sizes.inputMinHeight,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderInteractive,
+    borderRadius: theme.radii.input,
+    paddingLeft: theme.spacing.base,
+    paddingRight: theme.spacing.xs,
+  },
+  focused: {
+    borderWidth: 2,
+    borderColor: theme.colors.focusBorder,
+  },
+  errorBorder: {
+    borderWidth: 1.5,
+    borderColor: theme.colors.error,
+  },
+  disabledBox: {
+    backgroundColor: theme.colors.disabledBackground,
+    borderColor: theme.colors.border,
+  },
+  input: {
+    flex: 1,
+    ...theme.typography.body,
+    color: theme.colors.textPrimary,
+    paddingVertical: theme.spacing.md,
+    paddingRight: theme.spacing.sm,
+  },
+  disabledText: {
+    color: theme.colors.disabledForeground,
+  },
+  toggleButton: {
+    width: theme.sizes.touchTargetMin,
+    height: theme.sizes.touchTargetMin,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  errorText: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.error,
+  },
+  helperText: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSecondary,
+  },
+});
