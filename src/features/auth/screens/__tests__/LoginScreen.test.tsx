@@ -80,6 +80,9 @@ describe('LoginScreen', () => {
 
     expect(screen.queryByText(/Demo Account/i)).toBeNull();
     expect(screen.queryByText(/Gajanthan@123/)).toBeNull();
+    expect(screen.getByTestId('login-scroll-view').props.automaticallyAdjustKeyboardInsets).toBe(
+      true,
+    );
 
     await fireEvent.press(screen.getByTestId('login-submit-button'));
 
