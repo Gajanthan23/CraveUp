@@ -7,7 +7,14 @@
 
 ## Policy and Transparency Statement
 
-This document provides a truthful, chronological record of how AI tools were used during the planning, design, implementation, and verification of CraveUp. All entries reflect actual work performed. No usage records or correction examples are fabricated, and every generated artifact, architectural choice, and code change is reviewed and verified by the student.
+This document provides a truthful, chronological record of how AI tools were used during the planning, design, implementation, testing, and documentation of CraveUp. All entries reflect actual work performed. No usage records, test results, or correction examples are fabricated, and every generated artifact, architectural choice, and pull request merge is reviewed by the student.
+
+## Summary of AI Tools, Assistance & Human Oversight
+
+- **AI Tool Used:** Antigravity AI Coding Assistant (with terminal/file tools and Expo/TypeScript/Jest verification).
+- **Where AI Assisted:** Environment diagnostics, planning/design documentation and static HTML wireframes, TypeScript/React Native/Redux Toolkit/RTK Query implementation, automated Jest + React Native Testing Library tests, QA code audits, and documentation drafting.
+- **Genuine Student Verification & Ownership:** The student defined all requirements, scope boundaries, and technical decisions (`DEC-001`–`DEC-005`), tested builds on a physical iPhone via Expo Go (confirming connectivity, Fast Refresh, design previews, auth flows, UI polish issues, and keyboard behaviour), reported real iOS visual/interaction defects, reviewed changes, and created/merged GitHub pull requests into `main`.
+- **Key Corrections to AI-Generated Output:** Documented in full under [Genuine AI Correction Examples](#genuine-ai-correction-examples), including rejecting artificial local auth sessions (`DEC-003`), removing password-bearing RTK Query auth mutations (security correction), and fixing iOS UI/keyboard defects caught during physical iPhone testing.
 
 ---
 
@@ -365,18 +372,38 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/utils/userDisplay.ts`, `src/features/auth/utils/__tests__/userDisplay.test.ts`
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
 
+### Post-Phase 11 UI Bug Fixes & Login Layout Refinement (`6cbc0c5`, `8895ad7`) (2026-12-11)
+
+- **How AI Was Used:**
+  - Following physical iPhone inspection by the student on `feat/11-persistent-dark-mode`, diagnosed and fixed three reported UI defects: replaced the nested native `<Switch>` inside `<Pressable>` on `ProfileScreen` with a single-handler, native-driven `Animated` switch; removed `lineHeight` on single-line `<TextInput>` in `AppTextInput` and `SearchBar` to eliminate bottom descender clipping (`g`, `j`, `p`, `q`, `y`) on iOS; removed the demo credentials helper card from `LoginScreen` for a cleaner production UI; and balanced `LoginScreen`'s vertical Flexbox layout (`flexGrow: 1`) to eliminate excess bottom whitespace.
+  - Verified `npx tsc --noEmit`, `npm run lint`, `npm test` (55/55 passing), and `git diff --check`.
+- **Files Produced / Updated:**
+  - `src/features/profile/screens/ProfileScreen.tsx`, `src/shared/components/AppTextInput.tsx`, `src/features/search/components/SearchBar.tsx`, `src/features/auth/screens/LoginScreen.tsx`
+
 ### Phase 12 — Final Testing and QA (2026-12-11)
 
 - **How AI Was Used:**
   - Verified Phase 11 PR #11 merge commit (`b4b0988`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `fix/12-final-qa`.
   - Audited all runtime screens, Redux slices, RTK Query endpoints, storage modules, and navigation contracts against the assignment rubric, checking for exposed secrets, unused code, dev controls, accidental sensitive logging, and hardcoded UI colours.
   - Fixed genuine edge-case bugs and removed unused exports: cleared stale `registration_simulated` route notice params on `LoginScreen` submit, replaced conflicting `KeyboardAvoidingView` + `flexGrow` resizing on `LoginScreen` with single-mechanism native `ScrollView` keyboard inset handling (`automaticallyAdjustKeyboardInsets`), invalidated in-flight session-restore runs during bootstrap Sign out in `RootNavigator`, tightened `normalizeRecipes` image URL validation (`/^https?:\/\/\S+$/i`), and removed unused helper functions in `sriLankanRecipes.ts`.
-  - Added focused component and unit regression tests (`LoginScreen.test.tsx`, `RecipeCard.test.tsx`, and bare/whitespace thumbnail URL checks in `normalizeRecipes.test.ts`).
+  - Added focused component and unit regression tests (`LoginScreen.test.tsx`, `RecipeCard.test.tsx`, and bare/whitespace thumbnail URL checks in `normalizeRecipes.test.ts`), and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (14/14 suites, 59/59 tests), `npx expo-doctor` (19/20 passing; 2 non-blocking SDK 58 patch notices left unchanged), and `git diff --check`.
+- **Human Verification & Actions:**
+  - The student tested the Login keyboard fix on their physical iPhone and merged Phase 12 PR #12 (`ffec4d5`) into `main`.
 - **Files Produced / Updated:**
   - `src/features/auth/screens/LoginScreen.tsx`, `src/navigation/RootNavigator.tsx`
   - `src/features/recipes/utils/normalizeRecipes.ts`, `src/features/recipes/data/sriLankanRecipes.ts`
   - `src/features/auth/screens/__tests__/LoginScreen.test.tsx`, `src/features/recipes/components/__tests__/RecipeCard.test.tsx`, `src/features/recipes/utils/__tests__/normalizeRecipes.test.ts`
   - `AI_USAGE.md`
+
+### Phase 13 — Final Documentation (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 12 PR #12 merge commit (`ffec4d5`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `docs/13-final-documentation`.
+  - Authored a concise, implementation-verified `README.md` covering project details, implemented features, exact dependency versions, Expo Go setup, demo credential alias & simulated registration disclosures, architecture, state-management justification, key technical decisions (explicitly flagged for student review in their own words), Smart Search, persistence, Persistent Dark Mode bonus, actual test results, API/dataset/image attribution, and truthful pending screenshot references.
+  - Created `docs/screenshots/README.md` with exact filenames and physical iPhone capture steps for all 9 required screenshots without generating or claiming fake images.
+  - Consolidated `AI_USAGE.md` with an upfront summary and physical-device UI correction records, and verified documentation links, repository hygiene, `npx tsc --noEmit`, `npm run lint`, `npm test`, and `git diff --check`.
+- **Files Produced / Updated:**
+  - `README.md`, `docs/screenshots/README.md`, `AI_USAGE.md`
 
 ---
 
@@ -395,3 +422,16 @@ This document provides a truthful, chronological record of how AI tools were use
 - **What AI Initially Implemented:** In Phase 05.A (`bf560ff`), AI created a separate DummyJSON RTK Query API slice (`src/features/auth/api/authApi.ts`) defining `loginUser` (`POST /auth/login`) and `registerUser` (`POST /users/add`) mutations registered in `src/app/store.ts`, even while introducing a separate `requestDummyJsonLogin` function in `authService.ts`.
 - **Why It Was Corrected:** RTK Query records mutation `originalArgs` inside Redux state (`state.<api>.mutations`), meaning password-bearing authentication mutations or unused auth endpoints risk leaking credentials into Redux DevTools, state snapshots, or caches, and left redundant API configuration registered in the store.
 - **Corrected Approach:** In Phase 05.B, `src/features/auth/api/authApi.ts` and its store reducer/middleware were removed entirely. All password-bearing and token-bearing DummyJSON requests (`POST /auth/login`, `POST /users/add`, `GET /auth/me`, `POST /auth/refresh`) are handled exclusively by dedicated async functions in `src/features/auth/api/authService.ts` paired with `expo-secure-store` (`tokenStorage.ts`), while Redux `authSlice` stores only sanitized user metadata and session lifecycle status.
+
+### Correction 3 — Fixing Physical iPhone UI & Keyboard Layout Defects (Theme Switch, iOS Input Clipping, and Login Keyboard Jumps)
+
+- **Phase & Traceability:** Reported by the student after physical iPhone Expo Go testing on `feat/11-persistent-dark-mode` (`6cbc0c5`, `8895ad7`) and `fix/12-final-qa` (`ccfda04`).
+- **What AI Initially Implemented:**
+  1. Nested React Native's `<Switch onValueChange={...}>` inside `<Pressable onPress={...}>` in `ProfileScreen.tsx`, causing conflicting touch handlers and native `UISwitch` thumb jumping/flicker when theme tokens swapped simultaneously.
+  2. Spread `theme.typography.body` (including `lineHeight: 24`) onto single-line `<TextInput>` components in `AppTextInput.tsx` and `SearchBar.tsx`, pushing the iOS `UITextField` baseline down and clipping descenders (`g`, `j`, `p`, `q`, `y`).
+  3. Combined `ScreenContainer`'s `KeyboardAvoidingView` (`behavior="padding"`) with nested `flexGrow: 1` + `justifyContent: 'center'` inside `LoginScreen.tsx`'s `ScrollView`, causing sudden upward jumps and field-switching shifts on iOS when the keyboard or AutoFill bar changed height.
+- **Why It Was Corrected:** All three issues passed TypeScript, ESLint, and Jest but degraded real-device usability on iOS when tested on the student's iPhone.
+- **Corrected Approach:**
+  1. Replaced the nested native `<Switch>` with a single-handler, fixed-geometry pill switch animated via React Native's built-in `Animated.timing` (`useNativeDriver: true`) synced to Redux `isDarkMode`.
+  2. Removed `lineHeight` from single-line `<TextInput>` styles and standardized `minHeight: 48` with balanced vertical padding and focus-border compensation.
+  3. Removed the conflicting `KeyboardAvoidingView` wrapper on `LoginScreen` and used native `ScrollView` `automaticallyAdjustKeyboardInsets` (single keyboard-avoidance mechanism on iOS alongside native `adjustResize` on Android), preserving the balanced closed-keyboard layout with smooth input transitions and scrolling.
