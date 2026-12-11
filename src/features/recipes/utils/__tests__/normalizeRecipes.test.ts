@@ -35,6 +35,22 @@ describe('normalizeRecipeSummary', () => {
     });
     expect(result).not.toHaveProperty('category');
     expect(result).not.toHaveProperty('cuisine');
+
+    expect(
+      normalizeRecipeSummary({
+        idMeal: '52773',
+        strMeal: 'Bare Scheme Meal',
+        strMealThumb: 'https://',
+      })?.thumbnailUrl,
+    ).toBeNull();
+
+    expect(
+      normalizeRecipeSummary({
+        idMeal: '52774',
+        strMeal: 'Whitespace URL Meal',
+        strMealThumb: 'https://example.com/bad url.jpg',
+      })?.thumbnailUrl,
+    ).toBeNull();
   });
 
   it('returns null when required idMeal or strMeal is missing or blank', () => {

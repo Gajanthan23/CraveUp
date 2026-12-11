@@ -365,6 +365,19 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/utils/userDisplay.ts`, `src/features/auth/utils/__tests__/userDisplay.test.ts`
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
 
+### Phase 12 — Final Testing and QA (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 11 PR #11 merge commit (`b4b0988`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `fix/12-final-qa`.
+  - Audited all runtime screens, Redux slices, RTK Query endpoints, storage modules, and navigation contracts against the assignment rubric, checking for exposed secrets, unused code, dev controls, accidental sensitive logging, and hardcoded UI colours.
+  - Fixed genuine edge-case bugs and removed unused exports: cleared stale `registration_simulated` route notice params on `LoginScreen` submit, invalidated in-flight session-restore runs during bootstrap Sign out in `RootNavigator`, tightened `normalizeRecipes` image URL validation (`/^https?:\/\/\S+$/i`), and removed unused helper functions in `sriLankanRecipes.ts`.
+  - Added focused component and unit regression tests (`LoginScreen.test.tsx`, `RecipeCard.test.tsx`, and bare/whitespace thumbnail URL checks in `normalizeRecipes.test.ts`).
+- **Files Produced / Updated:**
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/navigation/RootNavigator.tsx`
+  - `src/features/recipes/utils/normalizeRecipes.ts`, `src/features/recipes/data/sriLankanRecipes.ts`
+  - `src/features/auth/screens/__tests__/LoginScreen.test.tsx`, `src/features/recipes/components/__tests__/RecipeCard.test.tsx`, `src/features/recipes/utils/__tests__/normalizeRecipes.test.ts`
+  - `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
