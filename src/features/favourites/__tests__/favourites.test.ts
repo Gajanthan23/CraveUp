@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureStore } from '@reduxjs/toolkit';
 import { mealApi } from '../../../shared/api/mealApi';
+import { themeReducer } from '../../../shared/theme/themeSlice';
 import { authReducer, setAuthenticated, setUnauthenticated } from '../../auth/store/authSlice';
 import type { AuthUser } from '../../auth/types';
 import type { RecipeSummary } from '../../recipes/types';
@@ -35,6 +36,7 @@ function createTestStore() {
     reducer: {
       auth: authReducer,
       favourites: favouritesReducer,
+      theme: themeReducer,
       [mealApi.reducerPath]: mealApi.reducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(mealApi.middleware),
