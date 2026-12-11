@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useAppTheme, useThemedStyles } from '../theme/useAppTheme';
 
 export type LoadingStateProps = {
   message?: string;
@@ -8,6 +9,9 @@ export type LoadingStateProps = {
 };
 
 export function LoadingState({ message, compact = false, testID }: LoadingStateProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
+
   return (
     <View
       style={[styles.container, compact ? styles.compact : styles.full]}
@@ -22,25 +26,26 @@ export function LoadingState({ message, compact = false, testID }: LoadingStateP
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.md,
-  },
-  full: {
-    flex: 1,
-    paddingVertical: theme.spacing.xl,
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-  },
-  compact: {
-    width: '100%',
-    paddingVertical: theme.spacing.lg,
-    paddingHorizontal: theme.spacing.base,
-  },
-  message: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-    textAlign: 'center',
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.md,
+    },
+    full: {
+      flex: 1,
+      paddingVertical: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+    },
+    compact: {
+      width: '100%',
+      paddingVertical: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.base,
+    },
+    message: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+      textAlign: 'center',
+    },
+  });

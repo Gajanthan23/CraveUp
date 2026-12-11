@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 
 export type SearchBarProps = {
   value: string;
@@ -22,6 +23,8 @@ export function SearchBar({
   disabled = false,
   testID,
 }: SearchBarProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -89,49 +92,50 @@ export function SearchBar({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    minHeight: theme.sizes.inputMinHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInteractive,
-    borderRadius: theme.radii.input,
-    paddingLeft: theme.spacing.base,
-    paddingRight: theme.spacing.xs,
-    gap: theme.spacing.sm,
-  },
-  focused: {
-    borderWidth: 2,
-    borderColor: theme.colors.focusBorder,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
-  },
-  input: {
-    flex: 1,
-    ...theme.typography.body,
-    color: theme.colors.textPrimary,
-    paddingVertical: theme.spacing.md,
-    paddingRight: theme.spacing.xs,
-  },
-  disabledInput: {
-    color: theme.colors.disabledForeground,
-  },
-  spinner: {
-    marginRight: theme.spacing.xs,
-  },
-  clearButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    borderRadius: theme.radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  clearButtonPressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      minHeight: theme.sizes.inputMinHeight,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.borderInteractive,
+      borderRadius: theme.radii.input,
+      paddingLeft: theme.spacing.base,
+      paddingRight: theme.spacing.xs,
+      gap: theme.spacing.sm,
+    },
+    focused: {
+      borderWidth: 2,
+      borderColor: theme.colors.focusBorder,
+    },
+    disabled: {
+      backgroundColor: theme.colors.disabledBackground,
+      borderColor: theme.colors.border,
+    },
+    input: {
+      flex: 1,
+      ...theme.typography.body,
+      color: theme.colors.textPrimary,
+      paddingVertical: theme.spacing.md,
+      paddingRight: theme.spacing.xs,
+    },
+    disabledInput: {
+      color: theme.colors.disabledForeground,
+    },
+    spinner: {
+      marginRight: theme.spacing.xs,
+    },
+    clearButton: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    clearButtonPressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+  });

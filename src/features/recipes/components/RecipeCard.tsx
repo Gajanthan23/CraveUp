@@ -9,7 +9,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import type { RecipeSummary } from '../types';
 
@@ -32,6 +33,8 @@ export function RecipeCard({
   style,
   testID,
 }: RecipeCardProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   const showImage = Boolean(recipe.thumbnailUrl) && failedUrl !== recipe.thumbnailUrl;
@@ -96,50 +99,51 @@ export function RecipeCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    overflow: 'hidden',
-    position: 'relative',
-  },
-  pressable: {
-    minHeight: theme.sizes.touchTargetMin,
-  },
-  pressed: {
-    opacity: 0.92,
-  },
-  imageFrame: {
-    width: '100%',
-    aspectRatio: 1.6,
-    backgroundColor: theme.colors.imagePlaceholder,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  imageFallback: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  body: {
-    padding: theme.spacing.base,
-    gap: theme.spacing.xs,
-  },
-  title: {
-    ...theme.typography.cardTitle,
-    color: theme.colors.textPrimary,
-  },
-  metadata: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  actionSlot: {
-    position: 'absolute',
-    top: theme.spacing.sm,
-    right: theme.spacing.sm,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      overflow: 'hidden',
+      position: 'relative',
+    },
+    pressable: {
+      minHeight: theme.sizes.touchTargetMin,
+    },
+    pressed: {
+      opacity: 0.92,
+    },
+    imageFrame: {
+      width: '100%',
+      aspectRatio: 1.6,
+      backgroundColor: theme.colors.imagePlaceholder,
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+    },
+    imageFallback: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    body: {
+      padding: theme.spacing.base,
+      gap: theme.spacing.xs,
+    },
+    title: {
+      ...theme.typography.cardTitle,
+      color: theme.colors.textPrimary,
+    },
+    metadata: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    actionSlot: {
+      position: 'absolute',
+      top: theme.spacing.sm,
+      right: theme.spacing.sm,
+    },
+  });

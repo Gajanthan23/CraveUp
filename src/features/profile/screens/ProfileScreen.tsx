@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
-import { Alert, Image, StyleSheet, Text, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { mealApi } from '../../../shared/api/mealApi';
@@ -8,7 +8,14 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import {
+  selectIsDarkMode,
+  selectThemePersistenceError,
+  setThemePersistenceError,
+  toggleAndPersistThemeMode,
+} from '../../../shared/theme/themeSlice';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { isAuthRequestError } from '../../auth/api/authService';
 import { logoutSession } from '../../auth/services/sessionManager';
 import { setUnauthenticated } from '../../auth/store/authSlice';
@@ -16,8 +23,12 @@ import { getUserDisplayProfile } from '../../auth/utils/userDisplay';
 import { clearInMemoryFavourites } from '../../favourites/store/favouritesSlice';
 
 export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const isDarkMode = useAppSelector(selectIsDarkMode);
+  const themePersistenceError = useAppSelector(selectThemePersistenceError);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -26,6 +37,10 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const displayName = displayProfile.fullName;
   const initials = displayProfile.initials;
   const showAvatarImage = Boolean(user?.image) && !avatarFailed;
+
+  const handleToggleDarkMode = () => {
+    void dispatch(toggleAndPersistThemeMode());
+  };
 
   const performSignOut = async () => {
     if (isSigningOut) {
@@ -113,12 +128,31 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
 
         <View style={styles.section}>
           <SectionHeader title="Appearance" />
-          <View style={styles.preferenceRow}>
+
+          {themePersistenceError ? (
+            <InlineBanner
+              tone="error"
+              message={themePersistenceError}
+              onDismiss={() => dispatch(setThemePersistenceError(null))}
+              dismissLabel="Dismiss theme error"
+              testID="profile-theme-error-banner"
+            />
+          ) : null}
+
+          <Pressable
+            onPress={handleToggleDarkMode}
+            disabled={isSigningOut}
+            accessibilityRole="switch"
+            accessibilityLabel="Dark Mode"
+            accessibilityState={{ checked: isDarkMode, disabled: isSigningOut }}
+            testID="profile-dark-mode-toggle"
+            style={({ pressed }) => [styles.preferenceRow, pressed && styles.preferenceRowPressed]}
+          >
             <View style={styles.preferenceIcon}>
               <Feather
-                name="moon"
+                name={isDarkMode ? 'moon' : 'sun'}
                 size={theme.sizes.iconSupporting}
-                color={theme.colors.textSecondary}
+                color={isDarkMode ? theme.colors.primary : theme.colors.textPrimary}
                 accessible={false}
                 importantForAccessibility="no"
               />
@@ -126,10 +160,23 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
             <View style={styles.preferenceBody}>
               <Text style={styles.preferenceTitle}>Dark Mode</Text>
               <Text style={styles.preferenceCaption}>
-                Optional bonus scheduled for Phase 11 (Light theme active by default).
+                {isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'}
               </Text>
             </View>
-          </View>
+            <Switch
+              value={isDarkMode}
+              onValueChange={handleToggleDarkMode}
+              disabled={isSigningOut}
+              trackColor={{
+                false: theme.colors.borderInteractive,
+                true: theme.colors.primary,
+              }}
+              thumbColor={theme.colors.surface}
+              ios_backgroundColor={theme.colors.borderInteractive}
+              accessible={false}
+              importantForAccessibility="no"
+            />
+          </Pressable>
         </View>
 
         <View style={styles.section}>
@@ -162,108 +209,112 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    width: '100%',
-    maxWidth: 720,
-    alignSelf: 'center',
-    gap: theme.spacing.sectionSpacing,
-    paddingBottom: theme.spacing.lg,
-  },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.base,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-  },
-  avatarImage: {
-    width: 64,
-    height: 64,
-    borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.imagePlaceholder,
-  },
-  avatarFallback: {
-    width: 64,
-    height: 64,
-    borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    ...theme.typography.h2,
-    color: theme.colors.primary,
-  },
-  identityBody: {
-    flex: 1,
-    gap: theme.spacing.xs,
-  },
-  displayName: {
-    ...theme.typography.h2,
-    color: theme.colors.textPrimary,
-  },
-  metaText: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  section: {
-    gap: theme.spacing.cardGap,
-  },
-  preferenceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-    minHeight: theme.sizes.inputMinHeight,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-  },
-  preferenceIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radii.pill,
-    backgroundColor: theme.colors.surfaceSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  preferenceBody: {
-    flex: 1,
-    gap: theme.spacing.xs,
-  },
-  preferenceTitle: {
-    ...theme.typography.cardTitle,
-    color: theme.colors.textPrimary,
-  },
-  preferenceCaption: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  footer: {
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    paddingTop: theme.spacing.sm,
-  },
-  wordmark: {
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-  },
-  wordmarkAccent: {
-    color: theme.colors.primary,
-  },
-  tagline: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    content: {
+      width: '100%',
+      maxWidth: 720,
+      alignSelf: 'center',
+      gap: theme.spacing.sectionSpacing,
+      paddingBottom: theme.spacing.lg,
+    },
+    heading: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.base,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      padding: theme.spacing.base,
+    },
+    avatarImage: {
+      width: 64,
+      height: 64,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.imagePlaceholder,
+    },
+    avatarFallback: {
+      width: 64,
+      height: 64,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.surfaceSubtle,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    avatarText: {
+      ...theme.typography.h2,
+      color: theme.colors.primary,
+    },
+    identityBody: {
+      flex: 1,
+      gap: theme.spacing.xs,
+    },
+    displayName: {
+      ...theme.typography.h2,
+      color: theme.colors.textPrimary,
+    },
+    metaText: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    section: {
+      gap: theme.spacing.cardGap,
+    },
+    preferenceRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      minHeight: theme.sizes.inputMinHeight,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      padding: theme.spacing.base,
+    },
+    preferenceRowPressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    preferenceIcon: {
+      width: 40,
+      height: 40,
+      borderRadius: theme.radii.pill,
+      backgroundColor: theme.colors.surfaceSubtle,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    preferenceBody: {
+      flex: 1,
+      gap: theme.spacing.xs,
+    },
+    preferenceTitle: {
+      ...theme.typography.cardTitle,
+      color: theme.colors.textPrimary,
+    },
+    preferenceCaption: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    footer: {
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+      paddingTop: theme.spacing.sm,
+    },
+    wordmark: {
+      ...theme.typography.h3,
+      color: theme.colors.textPrimary,
+    },
+    wordmarkAccent: {
+      color: theme.colors.primary,
+    },
+    tagline: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+  });

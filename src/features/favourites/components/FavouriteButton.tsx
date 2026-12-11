@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet } from 'react-native';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 
 export type FavouriteButtonProps = {
   isFavourite: boolean;
@@ -19,6 +20,9 @@ export function FavouriteButton({
   disabled = false,
   testID,
 }: FavouriteButtonProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
+
   const targetName = recipeTitle?.trim() || 'recipe';
   const accessibilityLabel = isFavourite
     ? `Remove ${targetName} from favourites`
@@ -61,37 +65,38 @@ export function FavouriteButton({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    borderRadius: theme.radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  surfaceDefault: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInteractive,
-  },
-  surfaceSelected: {
-    backgroundColor: theme.colors.favouriteActive,
-    borderWidth: 2,
-    borderColor: theme.colors.surface,
-  },
-  plainDefault: {
-    backgroundColor: 'transparent',
-  },
-  plainSelected: {
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1.5,
-    borderColor: theme.colors.favouriteActive,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    base: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      borderRadius: theme.radii.pill,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    surfaceDefault: {
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.borderInteractive,
+    },
+    surfaceSelected: {
+      backgroundColor: theme.colors.favouriteActive,
+      borderWidth: 2,
+      borderColor: theme.colors.surface,
+    },
+    plainDefault: {
+      backgroundColor: 'transparent',
+    },
+    plainSelected: {
+      backgroundColor: theme.colors.surfaceSubtle,
+      borderWidth: 1.5,
+      borderColor: theme.colors.favouriteActive,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    disabled: {
+      backgroundColor: theme.colors.disabledBackground,
+      borderColor: theme.colors.border,
+    },
+  });

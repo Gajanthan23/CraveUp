@@ -9,7 +9,8 @@ import {
   type KeyboardTypeOptions,
   type ReturnKeyTypeOptions,
 } from 'react-native';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useAppTheme, useThemedStyles } from '../theme/useAppTheme';
 
 export type AppTextInputRef = ComponentRef<typeof TextInput>;
 
@@ -52,6 +53,8 @@ export function AppTextInput({
   onSubmitEditing,
   testID,
 }: AppTextInputProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -122,61 +125,62 @@ export function AppTextInput({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    width: '100%',
-    gap: theme.spacing.sm,
-  },
-  label: {
-    ...theme.typography.bodySmall,
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
-  },
-  inputRow: {
-    minHeight: theme.sizes.inputMinHeight,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInteractive,
-    borderRadius: theme.radii.input,
-    paddingLeft: theme.spacing.base,
-    paddingRight: theme.spacing.xs,
-  },
-  focused: {
-    borderWidth: 2,
-    borderColor: theme.colors.focusBorder,
-  },
-  errorBorder: {
-    borderWidth: 1.5,
-    borderColor: theme.colors.error,
-  },
-  disabledBox: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
-  },
-  input: {
-    flex: 1,
-    ...theme.typography.body,
-    color: theme.colors.textPrimary,
-    paddingVertical: theme.spacing.md,
-    paddingRight: theme.spacing.sm,
-  },
-  disabledText: {
-    color: theme.colors.disabledForeground,
-  },
-  toggleButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorText: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.error,
-  },
-  helperText: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      gap: theme.spacing.sm,
+    },
+    label: {
+      ...theme.typography.bodySmall,
+      fontWeight: '600',
+      color: theme.colors.textPrimary,
+    },
+    inputRow: {
+      minHeight: theme.sizes.inputMinHeight,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.borderInteractive,
+      borderRadius: theme.radii.input,
+      paddingLeft: theme.spacing.base,
+      paddingRight: theme.spacing.xs,
+    },
+    focused: {
+      borderWidth: 2,
+      borderColor: theme.colors.focusBorder,
+    },
+    errorBorder: {
+      borderWidth: 1.5,
+      borderColor: theme.colors.error,
+    },
+    disabledBox: {
+      backgroundColor: theme.colors.disabledBackground,
+      borderColor: theme.colors.border,
+    },
+    input: {
+      flex: 1,
+      ...theme.typography.body,
+      color: theme.colors.textPrimary,
+      paddingVertical: theme.spacing.md,
+      paddingRight: theme.spacing.sm,
+    },
+    disabledText: {
+      color: theme.colors.disabledForeground,
+    },
+    toggleButton: {
+      width: theme.sizes.touchTargetMin,
+      height: theme.sizes.touchTargetMin,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    errorText: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.error,
+    },
+    helperText: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+  });

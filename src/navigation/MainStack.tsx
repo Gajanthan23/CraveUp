@@ -1,12 +1,14 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RecipeDetailsScreen } from '../features/recipes/screens/RecipeDetailsScreen';
-import { theme } from '../shared/theme/theme';
+import { useAppTheme } from '../shared/theme/useAppTheme';
 import { MainTabs } from './MainTabs';
 import type { MainStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
 export function MainStack() {
+  const theme = useAppTheme();
+
   return (
     <Stack.Navigator
       initialRouteName="MainTabs"

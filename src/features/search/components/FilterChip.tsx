@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useThemedStyles } from '../../../shared/theme/useAppTheme';
 
 export type FilterChipProps = {
   label: string;
@@ -16,6 +17,8 @@ export function FilterChip({
   disabled = false,
   testID,
 }: FilterChipProps) {
+  const styles = useThemedStyles(createStyles);
+
   return (
     <Pressable
       onPress={onPress}
@@ -45,45 +48,46 @@ export function FilterChip({
   );
 }
 
-const styles = StyleSheet.create({
-  chip: {
-    minHeight: theme.sizes.touchTargetMin,
-    paddingHorizontal: theme.spacing.base,
-    borderRadius: theme.radii.pill,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  unselected: {
-    backgroundColor: theme.colors.chipBackground,
-    borderColor: theme.colors.borderInteractive,
-  },
-  unselectedPressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  selected: {
-    backgroundColor: theme.colors.selectedChipBackground,
-    borderColor: theme.colors.selectedChipBackground,
-  },
-  selectedPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-    borderColor: theme.colors.primaryPressed,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
-  },
-  label: {
-    ...theme.typography.bodySmall,
-    fontWeight: '600',
-  },
-  unselectedLabel: {
-    color: theme.colors.chipText,
-  },
-  selectedLabel: {
-    color: theme.colors.selectedChipText,
-  },
-  disabledLabel: {
-    color: theme.colors.disabledForeground,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    chip: {
+      minHeight: theme.sizes.touchTargetMin,
+      paddingHorizontal: theme.spacing.base,
+      borderRadius: theme.radii.pill,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    unselected: {
+      backgroundColor: theme.colors.chipBackground,
+      borderColor: theme.colors.borderInteractive,
+    },
+    unselectedPressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    selected: {
+      backgroundColor: theme.colors.selectedChipBackground,
+      borderColor: theme.colors.selectedChipBackground,
+    },
+    selectedPressed: {
+      backgroundColor: theme.colors.primaryPressed,
+      borderColor: theme.colors.primaryPressed,
+    },
+    disabled: {
+      backgroundColor: theme.colors.disabledBackground,
+      borderColor: theme.colors.border,
+    },
+    label: {
+      ...theme.typography.bodySmall,
+      fontWeight: '600',
+    },
+    unselectedLabel: {
+      color: theme.colors.chipText,
+    },
+    selectedLabel: {
+      color: theme.colors.selectedChipText,
+    },
+    disabledLabel: {
+      color: theme.colors.disabledForeground,
+    },
+  });

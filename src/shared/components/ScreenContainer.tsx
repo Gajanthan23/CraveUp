@@ -9,7 +9,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useThemedStyles } from '../theme/useAppTheme';
 
 export type ScreenContainerProps = {
   children: ReactNode;
@@ -30,6 +31,7 @@ export function ScreenContainer({
   contentContainerStyle,
   testID,
 }: ScreenContainerProps) {
+  const styles = useThemedStyles(createStyles);
   const paddingStyle = padded ? styles.padded : undefined;
 
   const content = scrollable ? (
@@ -62,19 +64,20 @@ export function ScreenContainer({
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  flex: {
-    flex: 1,
-  },
-  padded: {
-    paddingHorizontal: theme.spacing.screenPaddingHorizontal,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingVertical: theme.spacing.base,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: theme.colors.background,
+    },
+    flex: {
+      flex: 1,
+    },
+    padded: {
+      paddingHorizontal: theme.spacing.screenPaddingHorizontal,
+    },
+    scrollContent: {
+      flexGrow: 1,
+      paddingVertical: theme.spacing.base,
+    },
+  });

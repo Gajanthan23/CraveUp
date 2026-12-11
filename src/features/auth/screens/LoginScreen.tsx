@@ -9,7 +9,8 @@ import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput, type AppTextInputRef } from '../../../shared/components/AppTextInput';
 import { InlineBanner, type InlineBannerTone } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
-import { theme } from '../../../shared/theme/theme';
+import type { Theme } from '../../../shared/theme/theme';
+import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { isAuthRequestError } from '../api/authService';
 import { loginAndPersistSession } from '../services/sessionManager';
 import { clearLoginNotice, setAuthenticated } from '../store/authSlice';
@@ -29,6 +30,8 @@ const NOTICE_CONTENT: Record<LoginNoticeCode, { tone: InlineBannerTone; message:
 };
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const reduxLoginNotice = useAppSelector((state) => state.auth.loginNotice);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -208,72 +211,73 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    gap: theme.spacing.sectionSpacing,
-    paddingTop: theme.spacing.sm,
-    paddingBottom: theme.spacing.lg,
-  },
-  brandRow: {
-    gap: theme.spacing.xs,
-  },
-  wordmark: {
-    ...theme.typography.display,
-    color: theme.colors.textPrimary,
-  },
-  wordmarkAccent: {
-    color: theme.colors.primary,
-  },
-  tagline: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  intro: {
-    gap: theme.spacing.xs,
-  },
-  heading: {
-    ...theme.typography.h1,
-    color: theme.colors.textPrimary,
-  },
-  subtitle: {
-    ...theme.typography.body,
-    color: theme.colors.textSecondary,
-  },
-  form: {
-    gap: theme.spacing.base,
-  },
-  demoCard: {
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.card,
-    padding: theme.spacing.base,
-    gap: theme.spacing.sm,
-  },
-  demoHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-  },
-  demoTitle: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
-  },
-  demoCredentials: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  switchRow: {
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-  },
-  switchPrompt: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    content: {
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+      gap: theme.spacing.sectionSpacing,
+      paddingTop: theme.spacing.sm,
+      paddingBottom: theme.spacing.lg,
+    },
+    brandRow: {
+      gap: theme.spacing.xs,
+    },
+    wordmark: {
+      ...theme.typography.display,
+      color: theme.colors.textPrimary,
+    },
+    wordmarkAccent: {
+      color: theme.colors.primary,
+    },
+    tagline: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    intro: {
+      gap: theme.spacing.xs,
+    },
+    heading: {
+      ...theme.typography.h1,
+      color: theme.colors.textPrimary,
+    },
+    subtitle: {
+      ...theme.typography.body,
+      color: theme.colors.textSecondary,
+    },
+    form: {
+      gap: theme.spacing.base,
+    },
+    demoCard: {
+      backgroundColor: theme.colors.surfaceSubtle,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radii.card,
+      padding: theme.spacing.base,
+      gap: theme.spacing.sm,
+    },
+    demoHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+    },
+    demoTitle: {
+      flex: 1,
+      ...theme.typography.bodySmall,
+      fontWeight: '600',
+      color: theme.colors.textPrimary,
+    },
+    demoCredentials: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+    switchRow: {
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    switchPrompt: {
+      ...theme.typography.bodySmall,
+      color: theme.colors.textSecondary,
+    },
+  });

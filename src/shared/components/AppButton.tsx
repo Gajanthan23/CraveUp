@@ -8,7 +8,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { theme } from '../theme/theme';
+import type { Theme } from '../theme/theme';
+import { useAppTheme, useThemedStyles } from '../theme/useAppTheme';
 
 export type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -39,6 +40,8 @@ export function AppButton({
   testID,
   style,
 }: AppButtonProps) {
+  const theme = useAppTheme();
+  const styles = useThemedStyles(createStyles);
   const isDisabled = disabled || loading;
 
   const getForegroundColor = (): string => {
@@ -72,7 +75,9 @@ export function AppButton({
         variant === 'secondary' && styles.secondary,
         variant === 'ghost' && styles.ghost,
         variant === 'destructive' && styles.destructive,
-        pressed && !isDisabled && (variant === 'primary' ? styles.primaryPressed : styles.subtlePressed),
+        pressed &&
+          !isDisabled &&
+          (variant === 'primary' ? styles.primaryPressed : styles.subtlePressed),
         disabled && styles.disabled,
         style,
       ]}
@@ -93,49 +98,50 @@ export function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: theme.sizes.buttonMinHeight,
-    minWidth: theme.sizes.touchTargetMin,
-    paddingHorizontal: theme.spacing.base,
-    paddingVertical: theme.spacing.md,
-    borderRadius: theme.radii.button,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.sm,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  primary: {
-    backgroundColor: theme.colors.primary,
-  },
-  primaryPressed: {
-    backgroundColor: theme.colors.primaryPressed,
-  },
-  secondary: {
-    backgroundColor: theme.colors.surface,
-    borderColor: theme.colors.borderInteractive,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-  destructive: {
-    backgroundColor: theme.colors.errorSurface,
-    borderColor: theme.colors.error,
-  },
-  subtlePressed: {
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  disabled: {
-    backgroundColor: theme.colors.disabledBackground,
-    borderColor: theme.colors.border,
-  },
-  label: {
-    ...theme.typography.button,
-    textAlign: 'center',
-  },
-});
+const createStyles = (theme: Theme) =>
+  StyleSheet.create({
+    base: {
+      minHeight: theme.sizes.buttonMinHeight,
+      minWidth: theme.sizes.touchTargetMin,
+      paddingHorizontal: theme.spacing.base,
+      paddingVertical: theme.spacing.md,
+      borderRadius: theme.radii.button,
+      borderWidth: 1,
+      borderColor: 'transparent',
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
+    },
+    fullWidth: {
+      width: '100%',
+    },
+    primary: {
+      backgroundColor: theme.colors.primary,
+    },
+    primaryPressed: {
+      backgroundColor: theme.colors.primaryPressed,
+    },
+    secondary: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.borderInteractive,
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+    },
+    destructive: {
+      backgroundColor: theme.colors.errorSurface,
+      borderColor: theme.colors.error,
+    },
+    subtlePressed: {
+      backgroundColor: theme.colors.surfaceSubtle,
+    },
+    disabled: {
+      backgroundColor: theme.colors.disabledBackground,
+      borderColor: theme.colors.border,
+    },
+    label: {
+      ...theme.typography.button,
+      textAlign: 'center',
+    },
+  });
