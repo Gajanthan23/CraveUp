@@ -1,5 +1,6 @@
 import { mealApi } from '../../../shared/api/mealApi';
-import type { RecipeSummary } from '../types';
+import type { RecipeLookupOutcome, RecipeSummary } from '../types';
+import { normalizeRecipeDetailsResponse } from '../utils/normalizeRecipeDetails';
 import { normalizeRecipeListResponse } from '../utils/normalizeRecipes';
 
 export const recipesApi = mealApi.injectEndpoints({
@@ -9,7 +10,12 @@ export const recipesApi = mealApi.injectEndpoints({
       transformResponse: (response: unknown): RecipeSummary[] =>
         normalizeRecipeListResponse(response),
     }),
+    getRecipeDetailsById: builder.query<RecipeLookupOutcome, string>({
+      query: (mealId) => `lookup.php?i=${encodeURIComponent(mealId.trim())}`,
+      transformResponse: (response: unknown, _meta, mealId): RecipeLookupOutcome =>
+        normalizeRecipeDetailsResponse(response, mealId),
+    }),
   }),
 });
 
-export const { useGetInitialRecipesQuery } = recipesApi;
+export const { useGetInitialRecipesQuery, useGetRecipeDetailsByIdQuery } = recipesApi;
