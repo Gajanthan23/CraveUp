@@ -326,6 +326,19 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/shared/components/AppTextInput.tsx`, `src/shared/components/ScreenContainer.tsx`, `src/shared/components/EmptyState.tsx`, `src/shared/components/ErrorState.tsx`, `src/navigation/MainTabs.tsx`
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
 
+### Sri Lankan Recipe and Demo Profile Customization (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 10 PR #9 merge commit (`2589659`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), created branch `feat/sri-lankan-customization`, and checked live TheMealDB queries across all 12 requested Sri Lankan dishes (confirming none exist in TheMealDB).
+  - Implemented `getUserDisplayProfile` (`src/features/auth/utils/userDisplay.ts`) applying the `Gajanthan Sivaanbu` display-name override strictly to the DummyJSON demo account (`emilys`) on Home and Profile while preserving real user IDs, credentials, tokens, session management, and actual names for all other accounts.
+  - Added a clearly identified local curated Sri Lankan recipe dataset (`src/features/recipes/data/sriLankanRecipes.ts`, `source: 'local'`, unique `local-sl-*` IDs) with all 6 Tamil dishes (`Jaffna Crab Curry`, `Jaffna Kool`, `Idiyappam (String Hoppers)`, `Dosa`, `Pongal`, `Vadai`) and 6 Sinhala dishes (`Kiribath (Milk Rice)`, `Kottu Roti`, `Pol Sambol`, `Ambul Thiyal`, `Kokis`, `Hoppers (Appa)`), using verified HTTP-200 Creative Commons / Public Domain Wikimedia Commons photographs and accurate ingredients, measurements, instructions, and TheMealDB-compatible categories.
+  - Integrated the curated dataset seamlessly with Home discovery, Smart Search & category filtering, RecipeDetails (`mealId`-based lookup skipping network requests for `local-sl-*` IDs while preserving all live TheMealDB integration and API error handling), and persistent Favourites without modifying screen design, theme tokens, or authentication behavior.
+  - Added 6 unit tests (`userDisplay.test.ts`, `sriLankanRecipes.test.ts`) and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (48/48 passing), `git diff --check`, and Expo Go server health; physical iPhone verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/auth/utils/userDisplay.ts`, `src/features/auth/utils/__tests__/userDisplay.test.ts`
+  - `src/features/recipes/data/sriLankanRecipes.ts`, `src/features/recipes/data/__tests__/sriLankanRecipes.test.ts`
+  - `src/features/search/utils/smartSearch.ts`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
