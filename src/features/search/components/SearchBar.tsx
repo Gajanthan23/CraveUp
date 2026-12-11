@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { Theme } from '../../../shared/theme/theme';
 import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
 
@@ -110,6 +110,8 @@ const createStyles = (theme: Theme) =>
     focused: {
       borderWidth: 2,
       borderColor: theme.colors.focusBorder,
+      paddingLeft: theme.spacing.base - 1,
+      paddingRight: theme.spacing.xs - 1,
     },
     disabled: {
       backgroundColor: theme.colors.disabledBackground,
@@ -117,10 +119,14 @@ const createStyles = (theme: Theme) =>
     },
     input: {
       flex: 1,
-      ...theme.typography.body,
+      minHeight: theme.sizes.touchTargetMin,
+      fontSize: theme.typography.body.fontSize,
+      fontWeight: theme.typography.body.fontWeight,
       color: theme.colors.textPrimary,
-      paddingVertical: theme.spacing.md,
+      paddingVertical: Platform.OS === 'ios' ? 10 : theme.spacing.sm,
       paddingRight: theme.spacing.xs,
+      textAlignVertical: 'center',
+      includeFontPadding: false,
     },
     disabledInput: {
       color: theme.colors.disabledForeground,

@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
@@ -10,7 +9,7 @@ import { AppTextInput, type AppTextInputRef } from '../../../shared/components/A
 import { InlineBanner, type InlineBannerTone } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import type { Theme } from '../../../shared/theme/theme';
-import { useAppTheme, useThemedStyles } from '../../../shared/theme/useAppTheme';
+import { useThemedStyles } from '../../../shared/theme/useAppTheme';
 import { isAuthRequestError } from '../api/authService';
 import { loginAndPersistSession } from '../services/sessionManager';
 import { clearLoginNotice, setAuthenticated } from '../store/authSlice';
@@ -21,7 +20,7 @@ const NOTICE_CONTENT: Record<LoginNoticeCode, { tone: InlineBannerTone; message:
   registration_simulated: {
     tone: 'success',
     message:
-      'Registration simulated via DummyJSON. Accounts are not saved permanently — please sign in using supported DummyJSON credentials below.',
+      'Registration simulated via DummyJSON. Accounts are not saved permanently — please sign in using supported credentials.',
   },
   session_expired: {
     tone: 'error',
@@ -30,7 +29,6 @@ const NOTICE_CONTENT: Record<LoginNoticeCode, { tone: InlineBannerTone; message:
 };
 
 export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
-  const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
   const dispatch = useAppDispatch();
   const reduxLoginNotice = useAppSelector((state) => state.auth.loginNotice);
@@ -138,7 +136,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                placeholder="Enter DummyJSON username"
+                placeholder="Enter username"
                 error={errors.username?.message}
                 disabled={isSubmitting}
                 autoCapitalize="none"
@@ -182,26 +180,6 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
           />
         </View>
 
-        <View style={styles.demoCard}>
-          <View style={styles.demoHeader}>
-            <Feather
-              name="info"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.textSecondary}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={styles.demoTitle}>Demo Account (Alias for DummyJSON Demo)</Text>
-          </View>
-          <Text style={styles.demoCredentials}>
-            Username: gajanthan · Password: Gajanthan@123
-          </Text>
-          <Text style={styles.demoCredentials}>
-            Demo credential alias mapped internally to the DummyJSON demo account (not a newly
-            registered DummyJSON account).
-          </Text>
-        </View>
-
         <View style={styles.switchRow}>
           <Text style={styles.switchPrompt}>New to CraveUp?</Text>
           <AppButton
@@ -224,8 +202,8 @@ const createStyles = (theme: Theme) =>
       maxWidth: 520,
       alignSelf: 'center',
       gap: theme.spacing.sectionSpacing,
-      paddingTop: theme.spacing.sm,
-      paddingBottom: theme.spacing.lg,
+      paddingTop: theme.spacing.xl,
+      paddingBottom: theme.spacing.xl,
     },
     brandRow: {
       gap: theme.spacing.xs,
@@ -255,32 +233,10 @@ const createStyles = (theme: Theme) =>
     form: {
       gap: theme.spacing.base,
     },
-    demoCard: {
-      backgroundColor: theme.colors.surfaceSubtle,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radii.card,
-      padding: theme.spacing.base,
-      gap: theme.spacing.sm,
-    },
-    demoHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: theme.spacing.sm,
-    },
-    demoTitle: {
-      flex: 1,
-      ...theme.typography.bodySmall,
-      fontWeight: '600',
-      color: theme.colors.textPrimary,
-    },
-    demoCredentials: {
-      ...theme.typography.bodySmall,
-      color: theme.colors.textSecondary,
-    },
     switchRow: {
       alignItems: 'center',
       gap: theme.spacing.xs,
+      paddingTop: theme.spacing.sm,
     },
     switchPrompt: {
       ...theme.typography.bodySmall,

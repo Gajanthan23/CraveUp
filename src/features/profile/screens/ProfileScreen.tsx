@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
-import { Alert, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { mealApi } from '../../../shared/api/mealApi';
@@ -22,6 +22,12 @@ import { setUnauthenticated } from '../../auth/store/authSlice';
 import { getUserDisplayProfile } from '../../auth/utils/userDisplay';
 import { clearInMemoryFavourites } from '../../favourites/store/favouritesSlice';
 
+const SWITCH_TRACK_WIDTH = 52;
+const SWITCH_TRACK_HEIGHT = 32;
+const SWITCH_PADDING = 3;
+const SWITCH_THUMB_SIZE = 26;
+const SWITCH_TRAVEL = SWITCH_TRACK_WIDTH - SWITCH_THUMB_SIZE - SWITCH_PADDING * 2;
+
 export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const theme = useAppTheme();
   const styles = useThemedStyles(createStyles);
@@ -32,6 +38,23 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [thumbTranslateX] = useState(
+    () => new Animated.Value(isDarkMode ? SWITCH_TRAVEL : 0),
+  );
+
+  useEffect(() => {
+    const animation = Animated.timing(thumbTranslateX, {
+      toValue: isDarkMode ? SWITCH_TRAVEL : 0,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    });
+    animation.start();
+
+    return () => {
+      animation.stop();
+    };
+  }, [isDarkMode, thumbTranslateX]);
 
   const displayProfile = getUserDisplayProfile(user);
   const displayName = displayProfile.fullName;
@@ -163,19 +186,24 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
                 {isDarkMode ? 'Dark theme enabled' : 'Light theme enabled'}
               </Text>
             </View>
-            <Switch
-              value={isDarkMode}
-              onValueChange={handleToggleDarkMode}
-              disabled={isSigningOut}
-              trackColor={{
-                false: theme.colors.borderInteractive,
-                true: theme.colors.primary,
-              }}
-              thumbColor={theme.colors.surface}
-              ios_backgroundColor={theme.colors.borderInteractive}
+            <View
+              pointerEvents="none"
               accessible={false}
-              importantForAccessibility="no"
-            />
+              importantForAccessibility="no-hide-descendants"
+              style={[
+                styles.switchTrack,
+                isDarkMode ? styles.switchTrackOn : styles.switchTrackOff,
+                isSigningOut && styles.switchTrackDisabled,
+              ]}
+            >
+              <Animated.View
+                style={[
+                  styles.switchThumb,
+                  isDarkMode ? styles.switchThumbOn : styles.switchThumbOff,
+                  { transform: [{ translateX: thumbTranslateX }] },
+                ]}
+              />
+            </View>
           </Pressable>
         </View>
 
@@ -300,6 +328,39 @@ const createStyles = (theme: Theme) =>
     preferenceCaption: {
       ...theme.typography.bodySmall,
       color: theme.colors.textSecondary,
+    },
+    switchTrack: {
+      width: SWITCH_TRACK_WIDTH,
+      height: SWITCH_TRACK_HEIGHT,
+      borderRadius: theme.radii.pill,
+      padding: SWITCH_PADDING,
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    switchTrackOff: {
+      backgroundColor: theme.colors.borderInteractive,
+    },
+    switchTrackOn: {
+      backgroundColor: theme.colors.primary,
+    },
+    switchTrackDisabled: {
+      opacity: 0.6,
+    },
+    switchThumb: {
+      width: SWITCH_THUMB_SIZE,
+      height: SWITCH_THUMB_SIZE,
+      borderRadius: theme.radii.pill,
+      shadowColor: theme.colors.textPrimary,
+      shadowOpacity: 0.16,
+      shadowRadius: 2,
+      shadowOffset: { width: 0, height: 1 },
+      elevation: 2,
+    },
+    switchThumbOff: {
+      backgroundColor: theme.colors.surface,
+    },
+    switchThumbOn: {
+      backgroundColor: theme.colors.onPrimary,
     },
     footer: {
       alignItems: 'center',

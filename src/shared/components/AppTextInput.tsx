@@ -1,6 +1,7 @@
 import { useState, type ComponentRef, type RefObject } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -150,6 +151,8 @@ const createStyles = (theme: Theme) =>
     focused: {
       borderWidth: 2,
       borderColor: theme.colors.focusBorder,
+      paddingLeft: theme.spacing.base - 1,
+      paddingRight: theme.spacing.xs - 1,
     },
     errorBorder: {
       borderWidth: 1.5,
@@ -161,10 +164,14 @@ const createStyles = (theme: Theme) =>
     },
     input: {
       flex: 1,
-      ...theme.typography.body,
+      minHeight: theme.sizes.touchTargetMin,
+      fontSize: theme.typography.body.fontSize,
+      fontWeight: theme.typography.body.fontWeight,
       color: theme.colors.textPrimary,
-      paddingVertical: theme.spacing.md,
+      paddingVertical: Platform.OS === 'ios' ? 10 : theme.spacing.sm,
       paddingRight: theme.spacing.sm,
+      textAlignVertical: 'center',
+      includeFontPadding: false,
     },
     disabledText: {
       color: theme.colors.disabledForeground,
