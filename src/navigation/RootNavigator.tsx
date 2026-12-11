@@ -65,6 +65,7 @@ export function RootNavigator() {
       return;
     }
 
+    activeRunIdRef.current += 1;
     setIsSigningOut(true);
     try {
       await logoutSession();

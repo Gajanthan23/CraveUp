@@ -361,10 +361,6 @@ export function toRecipeSummary(recipe: LocalCuratedRecipe): RecipeSummary {
   };
 }
 
-export function getAllLocalRecipeSummaries(): RecipeSummary[] {
-  return SRI_LANKAN_RECIPES.map(toRecipeSummary);
-}
-
 export function getLocalRecipeDetailsById(mealId: string): RecipeDetails | null {
   const normalized = mealId.trim();
   const match = SRI_LANKAN_RECIPES.find((item) => item.mealId === normalized);
@@ -409,22 +405,4 @@ export function getMatchingLocalRecipes(params: {
       .toLowerCase();
     return haystack.includes(normalizedQuery);
   }).map(toRecipeSummary);
-}
-
-export function mergeRecipesWithLocal(
-  apiRecipes: RecipeSummary[],
-  localRecipes: RecipeSummary[],
-): RecipeSummary[] {
-  const seen = new Set<string>();
-  const merged: RecipeSummary[] = [];
-
-  for (const item of [...localRecipes, ...apiRecipes]) {
-    if (seen.has(item.mealId)) {
-      continue;
-    }
-    seen.add(item.mealId);
-    merged.push(item);
-  }
-
-  return merged;
 }

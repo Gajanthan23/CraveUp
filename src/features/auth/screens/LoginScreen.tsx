@@ -62,6 +62,9 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
     setIsSubmitting(true);
     setApiError(null);
     dispatch(clearLoginNotice());
+    if (route.params?.notice !== undefined) {
+      navigation.setParams({ notice: undefined });
+    }
 
     try {
       const user = await loginAndPersistSession({
