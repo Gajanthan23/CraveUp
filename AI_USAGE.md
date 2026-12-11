@@ -205,6 +205,19 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/shared/components/__tests__/AppButton.test.tsx`, `src/shared/components/__tests__/ErrorState.test.tsx`
   - `AI_USAGE.md`
 
+### Phase 04.A — Authentication Navigation and Native Auth Screen Layouts (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 03 PR #2 merge commit (`ca76fa1`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/04-navigation`.
+  - Implemented typed React Navigation contracts in `src/navigation/types.ts` (`LoginNoticeCode`, `AuthStackParamList`, `MainTabParamList`, `MainStackParamList` with `RecipeDetails: { mealId: string }`, and typed screen-prop helpers).
+  - Implemented `AuthStack` (`createNativeStackNavigator`) and `RootNavigator` (rendering `AuthStack` as the active flow prior to Phase 05 authentication-state gating) and integrated `NavigationContainer` with a CraveUp light navigation theme in `App.tsx` while preserving `SafeAreaProvider` and Redux `Provider`.
+  - Built native `LoginScreen` and `RegisterScreen` layouts under `src/features/auth/screens/` following `docs/design/screen-specifications.md` and `docs/design/wireframes/auth-preview.html`, reusing centralized theme tokens, `ScreenContainer`, `AppButton`, `AppTextInput`, and `@expo/vector-icons/Feather`, with typed navigation and back navigation between Login and Registration (no fake auth sessions, validation, DummyJSON calls, or persistence yet).
+  - Verified `npx tsc --noEmit`, `npm run lint`, `npm test` (4/4 passing), `git diff --check`, and Expo Go server startup; physical iPhone verification of Login, Registration, and back navigation remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/navigation/types.ts`, `src/navigation/AuthStack.tsx`, `src/navigation/RootNavigator.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`
+  - `App.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
