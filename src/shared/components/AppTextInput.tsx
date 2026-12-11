@@ -25,6 +25,7 @@ export type AppTextInputProps = {
   autoCorrect?: boolean;
   keyboardType?: KeyboardTypeOptions;
   returnKeyType?: ReturnKeyTypeOptions;
+  onBlur?: () => void;
   onSubmitEditing?: () => void;
   testID?: string;
 };
@@ -43,6 +44,7 @@ export function AppTextInput({
   autoCorrect = false,
   keyboardType,
   returnKeyType,
+  onBlur,
   onSubmitEditing,
   testID,
 }: AppTextInputProps) {
@@ -76,7 +78,10 @@ export function AppTextInput({
           returnKeyType={returnKeyType}
           onSubmitEditing={onSubmitEditing}
           onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onBlur={() => {
+            setFocused(false);
+            onBlur?.();
+          }}
           accessibilityLabel={label}
           accessibilityHint={error ?? helperText}
           testID={testID}
