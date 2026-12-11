@@ -6,7 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { AuthScreenProps, LoginNoticeCode } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
-import { AppTextInput } from '../../../shared/components/AppTextInput';
+import { AppTextInput, type AppTextInputRef } from '../../../shared/components/AppTextInput';
+import { InlineBanner, type InlineBannerTone } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
 import { isAuthRequestError } from '../api/authService';
@@ -15,19 +16,14 @@ import { clearLoginNotice, setAuthenticated } from '../store/authSlice';
 import type { AuthRequestError } from '../types';
 import { loginSchema, type LoginFormValues } from '../validation/authSchemas';
 
-const NOTICE_CONTENT: Record<
-  LoginNoticeCode,
-  { tone: 'success' | 'error'; icon: 'check-circle' | 'alert-circle'; message: string }
-> = {
+const NOTICE_CONTENT: Record<LoginNoticeCode, { tone: InlineBannerTone; message: string }> = {
   registration_simulated: {
     tone: 'success',
-    icon: 'check-circle',
     message:
       'Registration simulated via DummyJSON. Accounts are not saved permanently — please sign in using supported DummyJSON credentials below.',
   },
   session_expired: {
     tone: 'error',
-    icon: 'alert-circle',
     message: 'Your session has expired. Please sign in again.',
   },
 };
@@ -38,6 +34,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<AuthRequestError | null>(null);
   const isSubmittingRef = useRef(false);
+  const passwordInputRef = useRef<AppTextInputRef | null>(null);
 
   const {
     control,
@@ -112,49 +109,20 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
         </View>
 
         {notice ? (
-          <View
-            style={[
-              styles.banner,
-              notice.tone === 'success' ? styles.successBanner : styles.errorBanner,
-            ]}
-            accessibilityLiveRegion="polite"
+          <InlineBanner
+            tone={notice.tone}
+            message={notice.message}
             testID="login-notice-banner"
-          >
-            <Feather
-              name={notice.icon}
-              size={theme.sizes.iconSupporting}
-              color={notice.tone === 'success' ? theme.colors.success : theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text
-              style={[
-                styles.bannerText,
-                notice.tone === 'success' ? styles.successText : styles.errorText,
-              ]}
-            >
-              {notice.message}
-            </Text>
-          </View>
+          />
         ) : null}
 
         {apiError ? (
-          <View
-            style={[styles.banner, styles.errorBanner]}
-            accessibilityLiveRegion="polite"
+          <InlineBanner
+            tone="error"
+            iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
+            message={apiError.message}
             testID="login-error-banner"
-          >
-            <Feather
-              name={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={[styles.bannerText, styles.errorText]} accessibilityRole="alert">
-              {apiError.message}
-            </Text>
-          </View>
+          />
         ) : null}
 
         <View style={styles.form}>
@@ -173,6 +141,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
+                onSubmitEditing={() => passwordInputRef.current?.focus()}
                 testID="login-username-input"
               />
             )}
@@ -195,6 +164,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="done"
+                inputRef={passwordInputRef}
                 onSubmitEditing={handleFormSubmit}
                 testID="login-password-input"
               />
@@ -240,6 +210,9 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
 
 const styles = StyleSheet.create({
   content: {
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     gap: theme.spacing.sectionSpacing,
     paddingTop: theme.spacing.sm,
     paddingBottom: theme.spacing.lg,
@@ -268,35 +241,6 @@ const styles = StyleSheet.create({
   subtitle: {
     ...theme.typography.body,
     color: theme.colors.textSecondary,
-  },
-  banner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radii.input,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  successBanner: {
-    backgroundColor: theme.colors.successSurface,
-    borderColor: theme.colors.success,
-  },
-  errorBanner: {
-    backgroundColor: theme.colors.errorSurface,
-    borderColor: theme.colors.error,
-  },
-  bannerText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textPrimary,
-  },
-  successText: {
-    color: theme.colors.success,
-  },
-  errorText: {
-    color: theme.colors.error,
   },
   form: {
     gap: theme.spacing.base,

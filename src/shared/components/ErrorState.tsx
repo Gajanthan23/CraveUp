@@ -35,7 +35,9 @@ export function ErrorState({
           importantForAccessibility="no"
         />
       </View>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
       <Text style={styles.message}>{message}</Text>
       <View style={styles.actions}>
         {onRetry ? (

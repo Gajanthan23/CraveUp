@@ -5,7 +5,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { AuthScreenProps } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
-import { AppTextInput } from '../../../shared/components/AppTextInput';
+import { AppTextInput, type AppTextInputRef } from '../../../shared/components/AppTextInput';
+import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
 import { isAuthRequestError, requestDummyJsonRegister } from '../api/authService';
@@ -16,6 +17,12 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState<AuthRequestError | null>(null);
   const isSubmittingRef = useRef(false);
+
+  const lastNameRef = useRef<AppTextInputRef | null>(null);
+  const usernameRef = useRef<AppTextInputRef | null>(null);
+  const emailRef = useRef<AppTextInputRef | null>(null);
+  const passwordRef = useRef<AppTextInputRef | null>(null);
+  const confirmPasswordRef = useRef<AppTextInputRef | null>(null);
 
   const {
     control,
@@ -115,38 +122,19 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
           </Text>
         </View>
 
-        <View style={styles.noticeBanner}>
-          <Feather
-            name="info"
-            size={theme.sizes.iconSupporting}
-            color={theme.colors.textSecondary}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-          <Text style={styles.noticeText}>
-            <Text style={styles.noticeTitle}>Simulated Registration: </Text>
-            Uses DummyJSON POST /users/add. New accounts are not permanently saved and cannot be
-            used to authenticate; actual sign-in requires supported DummyJSON credentials.
-          </Text>
-        </View>
+        <InlineBanner
+          tone="info"
+          title="Simulated Registration:"
+          message="Uses DummyJSON POST /users/add. New accounts are not permanently saved and cannot be used to authenticate; actual sign-in requires supported DummyJSON credentials."
+        />
 
         {apiError ? (
-          <View
-            style={[styles.noticeBanner, styles.errorBanner]}
-            accessibilityLiveRegion="polite"
+          <InlineBanner
+            tone="error"
+            iconName={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
+            message={apiError.message}
             testID="register-error-banner"
-          >
-            <Feather
-              name={apiError.kind === 'network' ? 'wifi-off' : 'alert-circle'}
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={[styles.noticeText, styles.errorText]} accessibilityRole="alert">
-              {apiError.message}
-            </Text>
-          </View>
+          />
         ) : null}
 
         <View style={styles.form}>
@@ -164,6 +152,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 disabled={isSubmitting}
                 autoCapitalize="words"
                 returnKeyType="next"
+                onSubmitEditing={() => lastNameRef.current?.focus()}
                 testID="register-first-name-input"
               />
             )}
@@ -183,6 +172,8 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 disabled={isSubmitting}
                 autoCapitalize="words"
                 returnKeyType="next"
+                inputRef={lastNameRef}
+                onSubmitEditing={() => usernameRef.current?.focus()}
                 testID="register-last-name-input"
               />
             )}
@@ -203,6 +194,8 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
+                inputRef={usernameRef}
+                onSubmitEditing={() => emailRef.current?.focus()}
                 testID="register-username-input"
               />
             )}
@@ -224,6 +217,8 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
+                inputRef={emailRef}
+                onSubmitEditing={() => passwordRef.current?.focus()}
                 testID="register-email-input"
               />
             )}
@@ -246,6 +241,8 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="next"
+                inputRef={passwordRef}
+                onSubmitEditing={() => confirmPasswordRef.current?.focus()}
                 testID="register-password-input"
               />
             )}
@@ -268,6 +265,7 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="done"
+                inputRef={confirmPasswordRef}
                 onSubmitEditing={handleFormSubmit}
                 testID="register-confirm-password-input"
               />
@@ -299,6 +297,9 @@ export function RegisterScreen({ navigation }: AuthScreenProps<'Register'>) {
 
 const styles = StyleSheet.create({
   content: {
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
     gap: theme.spacing.sectionSpacing,
     paddingBottom: theme.spacing.lg,
   },
@@ -323,32 +324,6 @@ const styles = StyleSheet.create({
   subtitle: {
     ...theme.typography.body,
     color: theme.colors.textSecondary,
-  },
-  noticeBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radii.input,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surfaceSubtle,
-  },
-  errorBanner: {
-    backgroundColor: theme.colors.errorSurface,
-    borderColor: theme.colors.error,
-  },
-  noticeText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  noticeTitle: {
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
-  },
-  errorText: {
-    color: theme.colors.error,
   },
   form: {
     gap: theme.spacing.base,

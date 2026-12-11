@@ -18,6 +18,7 @@ export function MainTabs() {
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: theme.colors.primary,
         tabBarInactiveTintColor: theme.colors.textSecondary,
         tabBarStyle: {
@@ -26,7 +27,7 @@ export function MainTabs() {
           borderTopWidth: 1,
           paddingTop: theme.spacing.xs,
           paddingBottom: bottomInset,
-          height: 56 + bottomInset,
+          minHeight: 56 + bottomInset,
         },
         tabBarItemStyle: {
           minHeight: theme.sizes.touchTargetMin,

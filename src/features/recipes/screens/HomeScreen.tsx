@@ -1,8 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import Feather from '@expo/vector-icons/Feather';
 import {
   FlatList,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -15,8 +13,10 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
+import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { theme } from '../../../shared/theme/theme';
 import {
   dismissPersistenceError,
@@ -38,6 +38,10 @@ import type { RecipeSummary } from '../types';
 
 const TWO_COLUMN_BREAKPOINT = 600;
 
+function ListItemSeparator() {
+  return <View style={styles.separator} />;
+}
+
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
@@ -46,6 +50,10 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
 
   const { width } = useWindowDimensions();
   const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
+  const twoColumnCardWidth = useMemo(
+    () => (width - theme.spacing.screenPaddingHorizontal * 2 - theme.spacing.cardGap) / 2,
+    [width],
+  );
 
   const { rawQuery, debouncedQuery, isDebouncing, setRawQuery, clearSearch } = useDebouncedSearch();
   const [selectedCategory, setSelectedCategory] = useState<string>(ALL_CATEGORY);
@@ -149,11 +157,11 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
         onPress={handleOpenRecipe}
         isFavourite={favouriteIds.has(item.mealId)}
         onToggleFavourite={handleToggleFavourite}
-        style={numColumns === 2 ? styles.gridCard : undefined}
+        style={numColumns === 2 ? { width: twoColumnCardWidth } : undefined}
         testID={`recipe-card-${item.mealId}`}
       />
     ),
-    [favouriteIds, handleOpenRecipe, handleToggleFavourite, numColumns],
+    [favouriteIds, handleOpenRecipe, handleToggleFavourite, numColumns, twoColumnCardWidth],
   );
 
   const noResultsMessage =
@@ -162,6 +170,12 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       : debouncedQuery.length > 0
         ? `No recipes matched "${debouncedQuery}".`
         : `No recipes were found in ${selectedCategory}.`;
+
+  const resultMeta = isDebouncing
+    ? 'Searching...'
+    : viewState.recipes.length === 1
+      ? '1 recipe'
+      : `${viewState.recipes.length} recipes`;
 
   const renderBody = () => {
     if (viewState.status === 'loading') {
@@ -232,23 +246,19 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
         renderItem={renderItem}
         numColumns={numColumns}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         ListHeaderComponent={
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle} accessibilityRole="header" numberOfLines={2}>
-              {viewState.sectionTitle}
-            </Text>
-            <Text style={styles.sectionCount} testID="home-results-count">
-              {isDebouncing
-                ? 'Searching...'
-                : viewState.recipes.length === 1
-                  ? '1 recipe'
-                  : `${viewState.recipes.length} recipes`}
-            </Text>
+          <View style={styles.sectionHeaderWrap}>
+            <SectionHeader
+              title={viewState.sectionTitle}
+              meta={resultMeta}
+              metaTestID="home-results-count"
+            />
           </View>
         }
         contentContainerStyle={styles.listContent}
         columnWrapperStyle={numColumns === 2 ? styles.columnWrapper : undefined}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={ListItemSeparator}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -273,7 +283,7 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
             Crave<Text style={styles.wordmarkAccent}>Up</Text>
           </Text>
           {user?.firstName ? (
-            <Text style={styles.greeting} testID="home-user-greeting">
+            <Text style={styles.greeting} numberOfLines={1} testID="home-user-greeting">
               Hi, {user.firstName}
             </Text>
           ) : null}
@@ -311,47 +321,20 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
         </ScrollView>
 
         {viewState.showRefreshErrorBanner ? (
-          <View style={styles.errorBanner} accessibilityLiveRegion="polite">
-            <Feather
-              name="wifi-off"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={styles.errorBannerText} accessibilityRole="alert">
-              Unable to refresh recipes. Showing previously loaded dishes.
-            </Text>
-          </View>
+          <InlineBanner
+            tone="error"
+            iconName="wifi-off"
+            message="Unable to refresh recipes. Showing previously loaded dishes."
+          />
         ) : null}
 
         {persistenceError ? (
-          <View style={styles.errorBanner} accessibilityLiveRegion="polite">
-            <Feather
-              name="alert-circle"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={styles.errorBannerText} accessibilityRole="alert">
-              {persistenceError}
-            </Text>
-            <Pressable
-              onPress={() => dispatch(dismissPersistenceError())}
-              accessibilityRole="button"
-              accessibilityLabel="Dismiss error"
-              style={styles.dismissButton}
-            >
-              <Feather
-                name="x"
-                size={theme.sizes.iconSupporting}
-                color={theme.colors.error}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-            </Pressable>
-          </View>
+          <InlineBanner
+            tone="error"
+            message={persistenceError}
+            onDismiss={() => dispatch(dismissPersistenceError())}
+            dismissLabel="Dismiss error"
+          />
         ) : null}
       </View>
 
@@ -381,6 +364,7 @@ const styles = StyleSheet.create({
     color: theme.colors.primary,
   },
   greeting: {
+    flexShrink: 1,
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
   },
@@ -409,49 +393,11 @@ const styles = StyleSheet.create({
     paddingTop: theme.spacing.xs,
     paddingBottom: theme.spacing.lg,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
+  sectionHeaderWrap: {
     marginBottom: theme.spacing.md,
-  },
-  sectionTitle: {
-    flex: 1,
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-  },
-  sectionCount: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.errorSurface,
-    borderWidth: 1,
-    borderColor: theme.colors.error,
-    borderRadius: theme.radii.input,
-    padding: theme.spacing.md,
-  },
-  errorBannerText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.error,
-  },
-  dismissButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -theme.spacing.sm,
   },
   columnWrapper: {
     gap: theme.spacing.cardGap,
-  },
-  gridCard: {
-    flex: 1,
   },
   separator: {
     height: theme.spacing.cardGap,

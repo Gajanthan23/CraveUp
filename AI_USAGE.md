@@ -313,6 +313,19 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/recipes/api/recipesApi.ts`, `src/features/recipes/utils/normalizeRecipes.ts`, `src/features/recipes/screens/HomeScreen.tsx`
   - `src/features/search/__tests__/smartSearch.test.tsx`, `AI_USAGE.md`
 
+### Phase 10 — UI Refinement Across All Six Native Screens (2026-12-11)
+
+- **How AI Was Used:**
+  - Verified Phase 09 PR #8 merge commit (`ab8d4c8`) on `main`, synchronized `main` with `origin/main` (`--ff-only`), and created branch `feat/10-ui-refinement`.
+  - Audited all six native screens (`Login`, `Register`, `Home`, `RecipeDetails`, `Favourites`, `Profile`) and shared UI primitives against the approved Phase 02 designs without altering working authentication, API, favourites, Smart Search, or navigation logic.
+  - Extracted shared `InlineBanner` (`src/shared/components/InlineBanner.tsx`) and `SectionHeader` (`src/shared/components/SectionHeader.tsx`) to eliminate duplicated inline banner/header styling across all six screens and standardize spacing, icons, contrast, and `48 × 48` dismiss targets.
+  - Improved responsiveness and keyboard/accessibility ergonomics: added `AppTextInputRef` keyboard `Next` focus progression on `LoginScreen` and `RegisterScreen`, `keyboardDismissMode="on-drag"` on scroll views/lists, centered responsive max-width editorial containers on wide viewports, exact 2-column card widths preventing odd-item stretch on `HomeScreen` and `FavouritesScreen`, flexible `minHeight` + `tabBarHideOnKeyboard` on `MainTabs`, wrapping ingredient rows on `RecipeDetailsScreen`, and `accessibilityRole="header"` on `EmptyState`/`ErrorState` titles.
+  - Verified `npx tsc --noEmit`, `npm run lint`, `npm test` (42/42 passing), `git diff --check`, and Expo Go server health; physical iPhone visual verification remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/shared/components/InlineBanner.tsx`, `src/shared/components/SectionHeader.tsx`
+  - `src/shared/components/AppTextInput.tsx`, `src/shared/components/ScreenContainer.tsx`, `src/shared/components/EmptyState.tsx`, `src/shared/components/ErrorState.tsx`, `src/navigation/MainTabs.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples
