@@ -36,7 +36,7 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const displayProfile = getUserDisplayProfile(user);
   const displayName = displayProfile.fullName;
   const initials = displayProfile.initials;
-  const showAvatarImage = Boolean(user?.image) && !avatarFailed;
+  const showAvatarImage = Boolean(displayProfile.avatarUrl) && !avatarFailed;
 
   const handleToggleDarkMode = () => {
     void dispatch(toggleAndPersistThemeMode());
@@ -94,9 +94,9 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
         </Text>
 
         <View style={styles.card}>
-          {showAvatarImage && user?.image ? (
+          {showAvatarImage && displayProfile.avatarUrl ? (
             <Image
-              source={{ uri: user.image }}
+              source={{ uri: displayProfile.avatarUrl }}
               style={styles.avatarImage}
               onError={() => setAvatarFailed(true)}
               accessibilityLabel={`${displayName} avatar`}
@@ -113,14 +113,14 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
             <Text style={styles.displayName} numberOfLines={2} testID="profile-display-name">
               {displayName}
             </Text>
-            {user?.username ? (
+            {displayProfile.username ? (
               <Text style={styles.metaText} numberOfLines={1} testID="profile-username">
-                @{user.username}
+                @{displayProfile.username}
               </Text>
             ) : null}
-            {user?.email ? (
+            {displayProfile.email ? (
               <Text style={styles.metaText} numberOfLines={2} testID="profile-email">
-                {user.email}
+                {displayProfile.email}
               </Text>
             ) : null}
           </View>

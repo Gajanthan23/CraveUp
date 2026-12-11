@@ -354,6 +354,17 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `src/features/recipes/screens/HomeScreen.tsx`, `src/features/recipes/screens/RecipeDetailsScreen.tsx`, `src/features/favourites/screens/FavouritesScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`
   - `src/features/favourites/__tests__/favourites.test.ts`, `AI_USAGE.md`
 
+### Demo Login Credential Alias and Personalized Demo Profile Update (2026-12-11)
+
+- **How AI Was Used:**
+  - Added an internal demo credential alias (`resolveDemoLoginCredentials` in `src/features/auth/api/authService.ts`) mapping strictly `gajanthan` / `Gajanthan@123` to the existing DummyJSON demo account (`emilys`) while preserving real `POST /auth/login` authentication, rejecting wrong passwords, and keeping normal DummyJSON accounts untouched.
+  - Updated `getUserDisplayProfile` (`src/features/auth/utils/userDisplay.ts`), `LoginScreen.tsx` (helper card clearly stating it is a demo credential alias, not a newly registered DummyJSON account), and `ProfileScreen.tsx` to display `Gajanthan Sivaanbu`, `@gajanthan`, `gajanthan.sivaanbu@example.com`, and `GS` initials avatar strictly for the demo account (persisting automatically after `/auth/me` session restoration).
+  - Updated `userDisplay.test.ts`, added `authService.test.ts`, and verified `npx tsc --noEmit`, `npm run lint`, `npm test` (55/55 passing), and live DummyJSON authentication/rejection.
+- **Files Produced / Updated:**
+  - `src/features/auth/api/authService.ts`, `src/features/auth/api/__tests__/authService.test.ts`
+  - `src/features/auth/utils/userDisplay.ts`, `src/features/auth/utils/__tests__/userDisplay.test.ts`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `AI_USAGE.md`
+
 ---
 
 ## Genuine AI Correction Examples

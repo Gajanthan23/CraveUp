@@ -11,6 +11,43 @@ import type {
 
 export const DUMMYJSON_BASE_URL = 'https://dummyjson.com/';
 
+/**
+ * Demo credential alias for assignment demonstration only.
+ * These are NOT newly registered DummyJSON credentials: this exact pair is mapped
+ * internally to the public DummyJSON demo account (`emilys`) while retaining real
+ * `POST /auth/login` authentication and rejecting any incorrect password.
+ */
+export const DEMO_LOGIN_ALIAS = {
+  username: 'gajanthan',
+  password: 'Gajanthan@123',
+} as const;
+
+const DUMMYJSON_DEMO_TARGET = {
+  username: 'emilys',
+  password: 'emilyspass',
+} as const;
+
+export function resolveDemoLoginCredentials(
+  username: string,
+  password: string,
+): { username: string; password: string } {
+  const trimmedUsername = username.trim();
+  if (
+    trimmedUsername === DEMO_LOGIN_ALIAS.username &&
+    password === DEMO_LOGIN_ALIAS.password
+  ) {
+    return {
+      username: DUMMYJSON_DEMO_TARGET.username,
+      password: DUMMYJSON_DEMO_TARGET.password,
+    };
+  }
+
+  return {
+    username: trimmedUsername,
+    password,
+  };
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -112,6 +149,7 @@ async function parseJsonSafe(response: Response): Promise<unknown> {
  * completely outside Redux actions, state, caches, and logs.
  */
 export async function requestDummyJsonLogin(payload: LoginRequest): Promise<LoginSuccessResult> {
+  const resolvedCredentials = resolveDemoLoginCredentials(payload.username, payload.password);
   let response: Response;
 
   try {
@@ -121,8 +159,8 @@ export async function requestDummyJsonLogin(payload: LoginRequest): Promise<Logi
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        username: payload.username.trim(),
-        password: payload.password,
+        username: resolvedCredentials.username,
+        password: resolvedCredentials.password,
         ...(payload.expiresInMins !== undefined ? { expiresInMins: payload.expiresInMins } : {}),
       }),
     });

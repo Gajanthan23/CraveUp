@@ -191,9 +191,15 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
               accessible={false}
               importantForAccessibility="no"
             />
-            <Text style={styles.demoTitle}>DummyJSON Demo Account (For Testing)</Text>
+            <Text style={styles.demoTitle}>Demo Account (Alias for DummyJSON Demo)</Text>
           </View>
-          <Text style={styles.demoCredentials}>Username: emilys · Password: emilyspass</Text>
+          <Text style={styles.demoCredentials}>
+            Username: gajanthan · Password: Gajanthan@123
+          </Text>
+          <Text style={styles.demoCredentials}>
+            Demo credential alias mapped internally to the DummyJSON demo account (not a newly
+            registered DummyJSON account).
+          </Text>
         </View>
 
         <View style={styles.switchRow}>
