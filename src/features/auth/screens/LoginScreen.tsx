@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { StyleSheet, Text, View } from 'react-native';
+import { useDevNavigationPreview } from '../../../navigation/DevNavigationPreviewContext';
 import type { AuthScreenProps, LoginNoticeCode } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { AppTextInput } from '../../../shared/components/AppTextInput';
@@ -28,6 +29,7 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [phaseNoteVisible, setPhaseNoteVisible] = useState(false);
+  const devPreview = useDevNavigationPreview();
 
   const noticeCode = route.params?.notice;
   const notice = noticeCode ? NOTICE_CONTENT[noticeCode] : undefined;
@@ -147,6 +149,23 @@ export function LoginScreen({ navigation, route }: AuthScreenProps<'Login'>) {
             testID="login-create-account-button"
           />
         </View>
+
+        {__DEV__ && devPreview ? (
+          <View style={styles.devPreviewCard}>
+            <Text style={styles.devPreviewLabel}>DEV NAVIGATION PREVIEW</Text>
+            <Text style={styles.devPreviewText}>
+              Temporary development control to inspect MainTabs and RecipeDetails before Phase 05
+              authentication is wired. Unavailable in release builds.
+            </Text>
+            <AppButton
+              label="Preview Main Navigation (DEV)"
+              variant="secondary"
+              leftIcon="compass"
+              onPress={devPreview.openMainPreview}
+              testID="dev-open-main-preview-button"
+            />
+          </View>
+        ) : null}
       </View>
     </ScreenContainer>
   );
@@ -243,6 +262,22 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
   },
   switchPrompt: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSecondary,
+  },
+  devPreviewCard: {
+    backgroundColor: theme.colors.surfaceSubtle,
+    borderWidth: 1,
+    borderColor: theme.colors.borderInteractive,
+    borderRadius: theme.radii.card,
+    padding: theme.spacing.base,
+    gap: theme.spacing.sm,
+  },
+  devPreviewLabel: {
+    ...theme.typography.caption,
+    color: theme.colors.primary,
+  },
+  devPreviewText: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
   },
