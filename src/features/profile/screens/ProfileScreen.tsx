@@ -5,7 +5,9 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { mealApi } from '../../../shared/api/mealApi';
 import { AppButton } from '../../../shared/components/AppButton';
+import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { theme } from '../../../shared/theme/theme';
 import { isAuthRequestError } from '../../auth/api/authService';
 import { logoutSession } from '../../auth/services/sessionManager';
@@ -101,16 +103,16 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
             </View>
           )}
           <View style={styles.identityBody}>
-            <Text style={styles.displayName} testID="profile-display-name">
+            <Text style={styles.displayName} numberOfLines={2} testID="profile-display-name">
               {displayName}
             </Text>
             {user?.username ? (
-              <Text style={styles.metaText} testID="profile-username">
+              <Text style={styles.metaText} numberOfLines={1} testID="profile-username">
                 @{user.username}
               </Text>
             ) : null}
             {user?.email ? (
-              <Text style={styles.metaText} testID="profile-email">
+              <Text style={styles.metaText} numberOfLines={2} testID="profile-email">
                 {user.email}
               </Text>
             ) : null}
@@ -118,9 +120,7 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">
-            Appearance
-          </Text>
+          <SectionHeader title="Appearance" />
           <View style={styles.preferenceRow}>
             <View style={styles.preferenceIcon}>
               <Feather
@@ -142,22 +142,11 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
 
         <View style={styles.section}>
           {logoutError ? (
-            <View
-              style={styles.errorBanner}
-              accessibilityLiveRegion="polite"
+            <InlineBanner
+              tone="error"
+              message={logoutError}
               testID="profile-logout-error-banner"
-            >
-              <Feather
-                name="alert-circle"
-                size={theme.sizes.iconSupporting}
-                color={theme.colors.error}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-              <Text style={styles.errorText} accessibilityRole="alert">
-                {logoutError}
-              </Text>
-            </View>
+            />
           ) : null}
 
           <AppButton
@@ -183,6 +172,9 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
 
 const styles = StyleSheet.create({
   content: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
     gap: theme.spacing.sectionSpacing,
     paddingBottom: theme.spacing.lg,
   },
@@ -235,10 +227,6 @@ const styles = StyleSheet.create({
   section: {
     gap: theme.spacing.cardGap,
   },
-  sectionTitle: {
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-  },
   preferenceRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -269,21 +257,6 @@ const styles = StyleSheet.create({
   preferenceCaption: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.md,
-    borderRadius: theme.radii.input,
-    borderWidth: 1,
-    borderColor: theme.colors.error,
-    backgroundColor: theme.colors.errorSurface,
-  },
-  errorText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.error,
   },
   footer: {
     alignItems: 'center',

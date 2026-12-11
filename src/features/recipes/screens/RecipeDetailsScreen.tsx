@@ -14,8 +14,10 @@ import type { MainStackScreenProps } from '../../../navigation/types';
 import { AppButton } from '../../../shared/components/AppButton';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
+import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
+import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { theme } from '../../../shared/theme/theme';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import {
@@ -82,7 +84,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
           importantForAccessibility="no"
         />
       </Pressable>
-      <Text style={styles.headerTitle} accessibilityRole="header">
+      <Text style={styles.headerTitle} accessibilityRole="header" numberOfLines={1}>
         Recipe Details
       </Text>
       {favouriteControl ? (
@@ -203,32 +205,12 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
         {renderHeaderBar({ title: recipe.title, onToggle: handleToggleFavourite })}
 
         {persistenceError ? (
-          <View style={styles.linkErrorBanner} accessibilityLiveRegion="polite">
-            <Feather
-              name="alert-circle"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-            <Text style={styles.linkErrorText} accessibilityRole="alert">
-              {persistenceError}
-            </Text>
-            <Pressable
-              onPress={() => dispatch(dismissPersistenceError())}
-              accessibilityRole="button"
-              accessibilityLabel="Dismiss error"
-              style={styles.dismissButton}
-            >
-              <Feather
-                name="x"
-                size={theme.sizes.iconSupporting}
-                color={theme.colors.error}
-                accessible={false}
-                importantForAccessibility="no"
-              />
-            </Pressable>
-          </View>
+          <InlineBanner
+            tone="error"
+            message={persistenceError}
+            onDismiss={() => dispatch(dismissPersistenceError())}
+            dismissLabel="Dismiss error"
+          />
         ) : null}
 
         <View style={[styles.heroFrame, isWideViewport && styles.heroFrameWide]}>
@@ -276,18 +258,16 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
         </View>
 
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle} accessibilityRole="header">
-              Ingredients
-            </Text>
-            {recipe.ingredients.length > 0 ? (
-              <Text style={styles.sectionCount}>
-                {recipe.ingredients.length === 1
+          <SectionHeader
+            title="Ingredients"
+            meta={
+              recipe.ingredients.length > 0
+                ? recipe.ingredients.length === 1
                   ? '1 item'
-                  : `${recipe.ingredients.length} items`}
-              </Text>
-            ) : null}
-          </View>
+                  : `${recipe.ingredients.length} items`
+                : undefined
+            }
+          />
 
           {recipe.ingredients.length > 0 ? (
             <View style={styles.ingredientsCard} testID="recipe-details-ingredients">
@@ -316,9 +296,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">
-            Instructions
-          </Text>
+          <SectionHeader title="Instructions" />
 
           {recipe.instructions.length > 0 ? (
             <View style={styles.instructionsBlock} testID="recipe-details-instructions">
@@ -339,23 +317,15 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
 
         {hasLinks ? (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle} accessibilityRole="header">
-              Resources
-            </Text>
+            <SectionHeader title="Resources" />
 
             {linkError ? (
-              <View style={styles.linkErrorBanner} accessibilityLiveRegion="polite">
-                <Feather
-                  name="alert-circle"
-                  size={theme.sizes.iconSupporting}
-                  color={theme.colors.error}
-                  accessible={false}
-                  importantForAccessibility="no"
-                />
-                <Text style={styles.linkErrorText} accessibilityRole="alert">
-                  {linkError}
-                </Text>
-              </View>
+              <InlineBanner
+                tone="error"
+                message={linkError}
+                onDismiss={() => setLinkError(null)}
+                dismissLabel="Dismiss link error"
+              />
             ) : null}
 
             <View style={styles.linksGroup}>
@@ -392,6 +362,9 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
 const styles = StyleSheet.create({
   stateWrapper: {
     flex: 1,
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
     paddingTop: theme.spacing.base,
   },
   centeredState: {
@@ -400,6 +373,9 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xl,
   },
   content: {
+    width: '100%',
+    maxWidth: 720,
+    alignSelf: 'center',
     gap: theme.spacing.sectionSpacing,
     paddingBottom: theme.spacing.lg,
   },
@@ -407,6 +383,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: theme.spacing.sm,
   },
   backButton: {
     width: theme.sizes.touchTargetMin,
@@ -420,6 +397,8 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surfaceSubtle,
   },
   headerTitle: {
+    flex: 1,
+    textAlign: 'center',
     ...theme.typography.h3,
     color: theme.colors.textPrimary,
   },
@@ -481,20 +460,6 @@ const styles = StyleSheet.create({
   section: {
     gap: theme.spacing.md,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: theme.spacing.sm,
-  },
-  sectionTitle: {
-    ...theme.typography.h3,
-    color: theme.colors.textPrimary,
-  },
-  sectionCount: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
   ingredientsCard: {
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
@@ -504,9 +469,11 @@ const styles = StyleSheet.create({
   },
   ingredientRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
-    gap: theme.spacing.base,
+    columnGap: theme.spacing.base,
+    rowGap: theme.spacing.xs,
     paddingVertical: theme.spacing.md,
   },
   ingredientDivider: {
@@ -514,17 +481,16 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.colors.border,
   },
   ingredientName: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     ...theme.typography.body,
     color: theme.colors.textPrimary,
   },
   ingredientMeasure: {
     flexShrink: 1,
-    maxWidth: '45%',
     ...theme.typography.bodySmall,
     color: theme.colors.textSecondary,
     textAlign: 'right',
-    paddingTop: 2,
   },
   instructionsBlock: {
     gap: theme.spacing.md,
@@ -546,27 +512,5 @@ const styles = StyleSheet.create({
   },
   linksGroup: {
     gap: theme.spacing.md,
-  },
-  linkErrorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.errorSurface,
-    borderWidth: 1,
-    borderColor: theme.colors.error,
-    borderRadius: theme.radii.input,
-    padding: theme.spacing.md,
-  },
-  linkErrorText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.error,
-  },
-  dismissButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -theme.spacing.sm,
   },
 });

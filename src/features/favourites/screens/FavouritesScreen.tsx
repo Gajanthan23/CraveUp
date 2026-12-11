@@ -1,8 +1,6 @@
-import { useCallback } from 'react';
-import Feather from '@expo/vector-icons/Feather';
+import { useCallback, useMemo } from 'react';
 import {
   FlatList,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +11,7 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import type { MainTabScreenProps } from '../../../navigation/types';
 import { EmptyState } from '../../../shared/components/EmptyState';
 import { ErrorState } from '../../../shared/components/ErrorState';
+import { InlineBanner } from '../../../shared/components/InlineBanner';
 import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { theme } from '../../../shared/theme/theme';
@@ -35,6 +34,10 @@ import {
 
 const TWO_COLUMN_BREAKPOINT = 600;
 
+function ListItemSeparator() {
+  return <View style={styles.separator} />;
+}
+
 export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'>) {
   const dispatch = useAppDispatch();
   const userId = useAppSelector((state) => state.auth.user?.id);
@@ -47,6 +50,10 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
 
   const { width } = useWindowDimensions();
   const numColumns = width >= TWO_COLUMN_BREAKPOINT ? 2 : 1;
+  const twoColumnCardWidth = useMemo(
+    () => (width - theme.spacing.screenPaddingHorizontal * 2 - theme.spacing.cardGap) / 2,
+    [width],
+  );
 
   const handleOpenRecipe = useCallback(
     (mealId: string) => {
@@ -68,7 +75,7 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
     }
   }, [dispatch, userId]);
 
-  const renderHeader = () => (
+  const headerContent = (
     <View style={styles.headerBlock}>
       <View style={styles.titleRow}>
         <Text style={styles.heading} accessibilityRole="header">
@@ -83,59 +90,21 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
       <Text style={styles.subtitle}>Saved recipes ready whenever you cook.</Text>
 
       {malformedNotice ? (
-        <View style={styles.infoBanner} accessibilityLiveRegion="polite">
-          <Feather
-            name="info"
-            size={theme.sizes.iconSupporting}
-            color={theme.colors.textSecondary}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-          <Text style={styles.infoBannerText}>{malformedNotice}</Text>
-          <Pressable
-            onPress={() => dispatch(dismissMalformedNotice())}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss notice"
-            style={styles.dismissButton}
-          >
-            <Feather
-              name="x"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.textSecondary}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-          </Pressable>
-        </View>
+        <InlineBanner
+          tone="info"
+          message={malformedNotice}
+          onDismiss={() => dispatch(dismissMalformedNotice())}
+          dismissLabel="Dismiss notice"
+        />
       ) : null}
 
       {persistenceError ? (
-        <View style={styles.errorBanner} accessibilityLiveRegion="polite">
-          <Feather
-            name="alert-circle"
-            size={theme.sizes.iconSupporting}
-            color={theme.colors.error}
-            accessible={false}
-            importantForAccessibility="no"
-          />
-          <Text style={styles.errorBannerText} accessibilityRole="alert">
-            {persistenceError}
-          </Text>
-          <Pressable
-            onPress={() => dispatch(dismissPersistenceError())}
-            accessibilityRole="button"
-            accessibilityLabel="Dismiss error"
-            style={styles.dismissButton}
-          >
-            <Feather
-              name="x"
-              size={theme.sizes.iconSupporting}
-              color={theme.colors.error}
-              accessible={false}
-              importantForAccessibility="no"
-            />
-          </Pressable>
-        </View>
+        <InlineBanner
+          tone="error"
+          message={persistenceError}
+          onDismiss={() => dispatch(dismissPersistenceError())}
+          dismissLabel="Dismiss error"
+        />
       ) : null}
     </View>
   );
@@ -147,18 +116,18 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
         onPress={handleOpenRecipe}
         isFavourite
         onToggleFavourite={handleRemoveFavourite}
-        style={numColumns === 2 ? styles.gridCard : undefined}
+        style={numColumns === 2 ? { width: twoColumnCardWidth } : undefined}
         testID={`favourite-card-${item.mealId}`}
       />
     ),
-    [handleOpenRecipe, handleRemoveFavourite, numColumns],
+    [handleOpenRecipe, handleRemoveFavourite, numColumns, twoColumnCardWidth],
   );
 
   if (status === 'loading' || status === 'idle') {
     return (
       <ScreenContainer edges={['top', 'left', 'right']}>
         <View style={styles.stateWrapper}>
-          {renderHeader()}
+          {headerContent}
           <View style={styles.centeredState}>
             <LoadingState
               message="Loading your favourites..."
@@ -174,7 +143,7 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
     return (
       <ScreenContainer edges={['top', 'left', 'right']}>
         <View style={styles.stateWrapper}>
-          {renderHeader()}
+          {headerContent}
           <View style={styles.centeredState}>
             <ErrorState
               title="Unable to load favourites"
@@ -197,7 +166,7 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
     return (
       <ScreenContainer edges={['top', 'left', 'right']}>
         <View style={styles.stateWrapper}>
-          {renderHeader()}
+          {headerContent}
           <View style={styles.centeredState}>
             <EmptyState
               title="No saved recipes yet"
@@ -221,10 +190,10 @@ export function FavouritesScreen({ navigation }: MainTabScreenProps<'Favourites'
         keyExtractor={(item) => item.mealId}
         renderItem={renderItem}
         numColumns={numColumns}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={headerContent}
         contentContainerStyle={styles.listContent}
         columnWrapperStyle={numColumns === 2 ? styles.columnWrapper : undefined}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={ListItemSeparator}
         showsVerticalScrollIndicator={false}
         testID="favourites-list"
       />
@@ -270,48 +239,8 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     color: theme.colors.textSecondary,
   },
-  infoBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radii.input,
-    padding: theme.spacing.md,
-  },
-  infoBannerText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSecondary,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.errorSurface,
-    borderWidth: 1,
-    borderColor: theme.colors.error,
-    borderRadius: theme.radii.input,
-    padding: theme.spacing.md,
-  },
-  errorBannerText: {
-    flex: 1,
-    ...theme.typography.bodySmall,
-    color: theme.colors.error,
-  },
-  dismissButton: {
-    width: theme.sizes.touchTargetMin,
-    height: theme.sizes.touchTargetMin,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: -theme.spacing.sm,
-  },
   columnWrapper: {
     gap: theme.spacing.cardGap,
-  },
-  gridCard: {
-    flex: 1,
   },
   separator: {
     height: theme.spacing.cardGap,
