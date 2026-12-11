@@ -12,17 +12,8 @@ import { theme } from '../../../shared/theme/theme';
 import { isAuthRequestError } from '../../auth/api/authService';
 import { logoutSession } from '../../auth/services/sessionManager';
 import { setUnauthenticated } from '../../auth/store/authSlice';
+import { getUserDisplayProfile } from '../../auth/utils/userDisplay';
 import { clearInMemoryFavourites } from '../../favourites/store/favouritesSlice';
-
-function getUserInitials(firstName?: string, lastName?: string, username?: string): string {
-  const first = firstName?.trim().charAt(0) ?? '';
-  const last = lastName?.trim().charAt(0) ?? '';
-  const combined = `${first}${last}`.toUpperCase();
-  if (combined.length > 0) {
-    return combined;
-  }
-  return username?.trim().charAt(0).toUpperCase() || 'U';
-}
 
 export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const dispatch = useAppDispatch();
@@ -31,8 +22,9 @@ export function ProfileScreen(_props: MainTabScreenProps<'Profile'>) {
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
-  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'CraveUp User';
-  const initials = getUserInitials(user?.firstName, user?.lastName, user?.username);
+  const displayProfile = getUserDisplayProfile(user);
+  const displayName = displayProfile.fullName;
+  const initials = displayProfile.initials;
   const showAvatarImage = Boolean(user?.image) && !avatarFailed;
 
   const performSignOut = async () => {
