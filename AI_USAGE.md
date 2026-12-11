@@ -245,6 +245,21 @@ This document provides a truthful, chronological record of how AI tools were use
   - `src/app/store.ts`, `src/shared/components/AppTextInput.tsx`
   - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `AI_USAGE.md`
 
+### Phase 05.B — Secure Session Management, Auth-Gated Navigation, and Logout (2026-12-11)
+
+- **How AI Was Used:**
+  - Continued on `feat/05-authentication` after student confirmation of Phase 05.A physical iPhone verification.
+  - Applied the credential-handling security correction: removed the redundant RTK Query `authApi` slice (`src/features/auth/api/authApi.ts`) and its reducer/middleware from `src/app/store.ts`, routing all password-bearing and token-bearing DummyJSON requests (`POST /auth/login`, `POST /users/add`, `GET /auth/me`, `POST /auth/refresh`) through dedicated functions in `src/features/auth/api/authService.ts` so credentials and tokens never enter Redux actions, state, caches, or logs.
+  - Implemented Expo SecureStore token storage (`src/features/auth/storage/tokenStorage.ts`), session lifecycle orchestration (`src/features/auth/services/sessionManager.ts` handling startup `/auth/me` validation, `/auth/refresh` recovery, invalid-session clearing vs. temporary network preservation, and truthful SecureStore failure handling), and sanitized Redux `authSlice` (`src/features/auth/store/authSlice.ts`).
+  - Updated `RootNavigator` with startup loading, recoverable bootstrap error (Retry + Sign out), and declarative `AuthStack`/`MainStack` switching; removed `DevNavigationPreviewContext` and all temporary DEV preview controls; wired `LoginScreen`, `RegisterScreen`, `HomeScreen` (user greeting), and `ProfileScreen` (authenticated profile with avatar/initials fallback and confirmed SecureStore-backed Sign out).
+  - Added 9 mocked automated tests in `src/features/auth/services/__tests__/sessionManager.test.ts` covering startup restoration, token refresh, invalid/expired sessions, temporary network errors, and SecureStore read/write/delete failures; verified `npx tsc --noEmit`, `npm run lint`, `npm test` (18/18 passing), and `git diff --check`. Physical iPhone verification of Phase 05.B remains pending student confirmation.
+- **Files Produced / Updated:**
+  - `src/features/auth/types.ts`, `src/features/auth/api/authService.ts`, `src/features/auth/storage/tokenStorage.ts`, `src/features/auth/services/sessionManager.ts`, `src/features/auth/store/authSlice.ts`
+  - `src/app/store.ts`, `src/navigation/RootNavigator.tsx`
+  - `src/features/auth/screens/LoginScreen.tsx`, `src/features/auth/screens/RegisterScreen.tsx`, `src/features/profile/screens/ProfileScreen.tsx`, `src/features/recipes/screens/HomeScreen.tsx`
+  - `src/features/auth/services/__tests__/sessionManager.test.ts`, `AI_USAGE.md`
+  - Removed: `src/features/auth/api/authApi.ts`, `src/navigation/DevNavigationPreviewContext.ts`
+
 ---
 
 ## Genuine AI Correction Examples
@@ -255,3 +270,10 @@ This document provides a truthful, chronological record of how AI tools were use
 - **What AI Initially Suggested:** In Phase 02.1 (`docs/planning/product-requirements.md`, commit `941d724`), while documenting DummyJSON's non-persistent registration limitation, the AI proposed creating *"a simulated local registration session (with a locally generated/mock token persisted in SecureStore)"* as one implementation option.
 - **Why It Was Corrected:** The student reviewed this option and explicitly rejected generating artificial authentication tokens or creating a local simulated authenticated session. Minting fake client-side tokens undermines the integrity of real token persistence in Expo SecureStore, cannot be validated against DummyJSON, and blurs the distinction between simulated registration and real authentication.
 - **Corrected Approach:** Recorded in `docs/planning/technical-decisions.md` (`DEC-003`, commit `cf8f4e5`) and aligned across `docs/planning/product-requirements.md` and `docs/planning/rubric-traceability.md` (commit `ee8d788`): registration uses DummyJSON `POST /users/add`, clearly informs the user of the non-persistent limitation, and redirects to Login. Actual login requires supported DummyJSON credentials, and only real tokens returned by `POST /auth/login` are persisted in Expo SecureStore (never in `AsyncStorage`).
+
+### Correction 2 — Removing RTK Query Authentication Mutations to Prevent Credential and Token Exposure in Redux
+
+- **Phase & Traceability:** Identified during review between Phase 05.A (`bf560ff`) and Phase 05.B on `feat/05-authentication`.
+- **What AI Initially Implemented:** In Phase 05.A (`bf560ff`), AI created a separate DummyJSON RTK Query API slice (`src/features/auth/api/authApi.ts`) defining `loginUser` (`POST /auth/login`) and `registerUser` (`POST /users/add`) mutations registered in `src/app/store.ts`, even while introducing a separate `requestDummyJsonLogin` function in `authService.ts`.
+- **Why It Was Corrected:** RTK Query records mutation `originalArgs` inside Redux state (`state.<api>.mutations`), meaning password-bearing authentication mutations or unused auth endpoints risk leaking credentials into Redux DevTools, state snapshots, or caches, and left redundant API configuration registered in the store.
+- **Corrected Approach:** In Phase 05.B, `src/features/auth/api/authApi.ts` and its store reducer/middleware were removed entirely. All password-bearing and token-bearing DummyJSON requests (`POST /auth/login`, `POST /users/add`, `GET /auth/me`, `POST /auth/refresh`) are handled exclusively by dedicated async functions in `src/features/auth/api/authService.ts` paired with `expo-secure-store` (`tokenStorage.ts`), while Redux `authSlice` stores only sanitized user metadata and session lifecycle status.
