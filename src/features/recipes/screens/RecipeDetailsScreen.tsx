@@ -27,13 +27,17 @@ import {
 } from '../../favourites/store/favouritesSlice';
 import { toggleFavouriteAndPersist } from '../../favourites/store/favouritesThunks';
 import { useGetRecipeDetailsByIdQuery } from '../api/recipesApi';
+import { getLocalRecipeDetailsById, isLocalRecipeId } from '../data/sriLankanRecipes';
 import { isValidMealId } from '../utils/normalizeRecipeDetails';
 
 export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<'RecipeDetails'>) {
   const dispatch = useAppDispatch();
   const rawMealId = route.params?.mealId;
-  const validId = isValidMealId(rawMealId);
-  const normalizedMealId = validId ? rawMealId.trim() : '';
+  const trimmedMealId = typeof rawMealId === 'string' ? rawMealId.trim() : '';
+  const isLocal = isLocalRecipeId(trimmedMealId);
+  const localRecipe = isLocal ? getLocalRecipeDetailsById(trimmedMealId) : null;
+  const validApiId = !isLocal && isValidMealId(trimmedMealId);
+  const normalizedMealId = isLocal || validApiId ? trimmedMealId : '';
 
   const isFavourite = useAppSelector((state) => selectIsFavourite(state, normalizedMealId));
   const persistenceError = useAppSelector(selectFavouritesPersistenceError);
@@ -43,7 +47,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
 
   const { currentData, isLoading, isFetching, isError, refetch } = useGetRecipeDetailsByIdQuery(
     normalizedMealId,
-    { skip: !validId },
+    { skip: !validApiId },
   );
 
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
@@ -101,7 +105,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     </View>
   );
 
-  if (!validId) {
+  if (!isLocal && !validApiId) {
     return (
       <ScreenContainer>
         <View style={styles.stateWrapper}>
@@ -121,7 +125,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     );
   }
 
-  if (isLoading || (isFetching && !currentData)) {
+  if (!isLocal && (isLoading || (isFetching && !currentData))) {
     return (
       <ScreenContainer>
         <View style={styles.stateWrapper}>
@@ -134,7 +138,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     );
   }
 
-  if (isError || currentData?.kind === 'malformed') {
+  if (!isLocal && (isError || currentData?.kind === 'malformed')) {
     const errorMessage =
       currentData?.kind === 'malformed'
         ? 'Received an unexpected recipe format from TheMealDB. Try again or return to the list.'
@@ -163,7 +167,13 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     );
   }
 
-  if (!currentData || currentData.kind === 'not_found') {
+  const resolvedRecipe = isLocal
+    ? localRecipe
+    : currentData?.kind === 'found'
+      ? currentData.recipe
+      : null;
+
+  if (!resolvedRecipe) {
     return (
       <ScreenContainer>
         <View style={styles.stateWrapper}>
@@ -183,7 +193,7 @@ export function RecipeDetailsScreen({ navigation, route }: MainStackScreenProps<
     );
   }
 
-  const { recipe } = currentData;
+  const recipe = resolvedRecipe;
   const showHeroImage = Boolean(recipe.imageUrl) && failedImageUrl !== recipe.imageUrl;
   const hasLinks = Boolean(recipe.sourceUrl || recipe.youtubeUrl);
 

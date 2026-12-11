@@ -88,6 +88,7 @@ export function resolveSmartSearchViewState(params: {
   selectedCategory: string;
   searchQueryState: ActiveQuerySnapshot;
   categoryQueryState: ActiveQuerySnapshot;
+  supplementalRecipes?: RecipeSummary[];
 }): SmartSearchViewState {
   const normalizedRaw = normalizeSearchQuery(params.rawQuery);
   const settledQuery = normalizeSearchQuery(params.debouncedQuery);
@@ -136,10 +137,21 @@ export function resolveSmartSearchViewState(params: {
   }
 
   const baseRecipes = activeQuery.currentData ?? [];
-  const filteredRecipes =
+  const filteredApiRecipes =
     mode === 'search' ? filterRecipesByCategory(baseRecipes, category) : baseRecipes;
 
-  if (filteredRecipes.length === 0) {
+  const supplemental = params.supplementalRecipes ?? [];
+  const seenIds = new Set<string>();
+  const combinedRecipes: RecipeSummary[] = [];
+  for (const recipe of [...supplemental, ...filteredApiRecipes]) {
+    if (seenIds.has(recipe.mealId)) {
+      continue;
+    }
+    seenIds.add(recipe.mealId);
+    combinedRecipes.push(recipe);
+  }
+
+  if (combinedRecipes.length === 0) {
     return {
       mode,
       status: hasActiveFilters ? 'no_results' : 'empty_default',
@@ -154,7 +166,7 @@ export function resolveSmartSearchViewState(params: {
   return {
     mode,
     status: 'ready',
-    recipes: filteredRecipes,
+    recipes: combinedRecipes,
     sectionTitle,
     isPendingSearch,
     hasActiveFilters,

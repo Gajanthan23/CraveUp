@@ -18,6 +18,7 @@ import { LoadingState } from '../../../shared/components/LoadingState';
 import { ScreenContainer } from '../../../shared/components/ScreenContainer';
 import { SectionHeader } from '../../../shared/components/SectionHeader';
 import { theme } from '../../../shared/theme/theme';
+import { getUserDisplayProfile } from '../../auth/utils/userDisplay';
 import {
   dismissPersistenceError,
   selectFavouriteItems,
@@ -34,6 +35,7 @@ import {
   useSearchRecipesQuery,
 } from '../api/recipesApi';
 import { RecipeCard } from '../components/RecipeCard';
+import { getMatchingLocalRecipes } from '../data/sriLankanRecipes';
 import type { RecipeSummary } from '../types';
 
 const TWO_COLUMN_BREAKPOINT = 600;
@@ -45,6 +47,7 @@ function ListItemSeparator() {
 export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
+  const displayProfile = getUserDisplayProfile(user);
   const favouriteItems = useAppSelector(selectFavouriteItems);
   const persistenceError = useAppSelector(selectFavouritesPersistenceError);
 
@@ -69,6 +72,15 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
     skip: !isCategoryOnlyMode,
   });
 
+  const localMatchingRecipes = useMemo(
+    () =>
+      getMatchingLocalRecipes({
+        query: debouncedQuery,
+        category: selectedCategory,
+      }),
+    [debouncedQuery, selectedCategory],
+  );
+
   const viewState = useMemo(
     () =>
       resolveSmartSearchViewState({
@@ -85,6 +97,7 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
           isFetching: categoryQuery.isFetching,
           isError: categoryQuery.isError,
         },
+        supplementalRecipes: localMatchingRecipes,
       }),
     [
       rawQuery,
@@ -96,6 +109,7 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
       categoryQuery.currentData,
       categoryQuery.isFetching,
       categoryQuery.isError,
+      localMatchingRecipes,
     ],
   );
 
@@ -282,9 +296,9 @@ export function HomeScreen({ navigation }: MainTabScreenProps<'Home'>) {
           <Text style={styles.wordmark} accessibilityRole="header">
             Crave<Text style={styles.wordmarkAccent}>Up</Text>
           </Text>
-          {user?.firstName ? (
+          {displayProfile.firstName ? (
             <Text style={styles.greeting} numberOfLines={1} testID="home-user-greeting">
-              Hi, {user.firstName}
+              Hi, {displayProfile.firstName}
             </Text>
           ) : null}
         </View>
